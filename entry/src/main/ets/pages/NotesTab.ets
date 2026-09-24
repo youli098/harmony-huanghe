@@ -1,5 +1,5 @@
 import { router } from '@kit.ArkUI';
-import { Site } from '../model/Site';
+import { Site, ContentRef, ContentKind, siteRef, contentKey } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { userStore, NoteEntry, DocEntry } from '../data/UserStore';
 import { siteIcon, typeFill } from '../data/SiteIcon';
@@ -41,6 +41,9 @@ export struct NotesTab {
   @State isNew: boolean = false;
   @State editId: string = '';
   @State editSiteId: string = '';
+  @State editKind: string = 'site';
+  @State editItemKey: string = '';
+  @State editTitle: string = '';
   @State editText: string = '';
   @State editTag: string = '研学心得';
   // 知识文档查看弹层
@@ -90,7 +93,9 @@ export struct NotesTab {
         }
         const site: Site | undefined = SiteRepository.getById(n.siteId);
         const siteName: string = site ? site.name : '';
-        return n.text.indexOf(kw) >= 0 || siteName.indexOf(kw) >= 0 || n.tag.indexOf(kw) >= 0;
+        const target: string = n.title !== undefined ? n.title : '';
+        return n.text.indexOf(kw) >= 0 || siteName.indexOf(kw) >= 0 || n.tag.indexOf(kw) >= 0
+          || target.indexOf(kw) >= 0;
       })
       .sort((a: NoteEntry, b: NoteEntry) => this.sortDesc ? b.ts - a.ts : a.ts - b.ts);
   }
@@ -190,6 +195,9 @@ export struct NotesTab {
     this.isNew = true;
     this.editId = `n${Date.now()}`;
     this.editSiteId = '';
+    this.editKind = 'site';
+    this.editItemKey = '';
+    this.editTitle = '';
     this.editText = '';
     this.editTag = NOTE_TAG_OPTIONS[0];
     this.openSheet();
@@ -199,6 +207,9 @@ export struct NotesTab {
     this.isNew = false;
     this.editId = n.id;
     this.editSiteId = n.siteId;
+    this.editKind = n.kind !== undefined ? n.kind : 'site';
+    this.editItemKey = n.itemKey !== undefined ? n.itemKey : n.siteId;
+    this.editTitle = n.title !== undefined ? n.title : '';
     this.editText = n.text;
     this.editTag = n.tag;
     this.openSheet();
@@ -231,7 +242,26 @@ export struct NotesTab {
     if (this.editSiteId.length === 0 || this.editText.trim().length === 0) {
       return;
     }
-    await userStore.saveNote(this.editId, this.editSiteId, this.editText.trim(), this.editTag);
+    const site: Site | undefined = SiteRepository.getById(this.editSiteId);
+    let kind: ContentKind = 'site';
+    if (this.editKind === 'relic') {
+      kind = 'relic';
+    } else if (this.editKind === 'discovery') {
+      kind = 'discovery';
+    } else if (this.editKind === 'event') {
+      kind = 'event';
+    } else if (this.editKind === 'poem') {
+      kind = 'poem';
+    }
+    const itemKey: string = this.editItemKey.length > 0 ? this.editItemKey : this.editSiteId;
+    const title: string = this.editTitle.length > 0 ? this.editTitle : (site ? site.name : this.editSiteId);
+    const ref: ContentRef = {
+      kind: kind,
+      siteId: this.editSiteId,
+      itemKey: itemKey,
+      title: title
+    };
+    await userStore.saveNote(ref, this.editId, this.editText.trim(), this.editTag);
     this.closeSheet();
     await this.reload();
   }
@@ -260,7 +290,8 @@ export struct NotesTab {
     content += `合并 ${notes.length} 条笔记 · 生成于 ${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}\n`;
     content += '━━━━━━━━━━━━━━━━\n\n';
     notes.forEach((n: NoteEntry, i: number) => {
-      content += `${i + 1}. 【${n.tag}】${n.text}\n   —— ${this.fmtTime(n.ts)}\n\n`;
+      const target = n.title !== undefined && n.title.length > 0 ? ` → ${n.title}` : '';
+      content += `${i + 1}. 【${n.tag}】${target} ${n.text}\n   —— ${this.fmtTime(n.ts)}\n\n`;
     });
     await userStore.saveDoc({ siteId: siteId, siteName: siteName, content: content, ts: Date.now() });
     this.mergeMsg = `已把 ${siteName} 的 ${notes.length} 条笔记合并为知识文档`;
@@ -359,6 +390,24 @@ export struct NotesTab {
           .onClick(() => {
             this.removeNote(n.id);
           })
+      }
+      .width('100%')
+
+      Row({ space: 6 }) {
+        Text(n.kind !== undefined && n.kind !== 'site'
+          ? (n.kind === 'relic' ? '文物' : n.kind === 'discovery' ? '发现'
+            : n.kind === 'event' ? '事件' : '诗词')
+          : '遗址')
+          .fontSize(9)
+          .fontColor('#FFFFFF')
+          .padding({ left: 5, right: 5, top: 1, bottom: 1 })
+          .borderRadius(4)
+          .backgroundColor(Theme.primary)
+        Text(n.title !== undefined && n.title.length > 0 ? n.title : SiteRepository.getById(n.siteId)?.name ?? n.siteId)
+          .fontSize(11)
+          .fontColor(Theme.primaryDeep)
+          .layoutWeight(1)
+          .maxLines(1)
       }
       .width('100%')
 

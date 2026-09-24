@@ -2,14 +2,20 @@ import { distributedKVStore } from '@kit.ArkData';
 import { common } from '@kit.AbilityKit';
 import { distributedDeviceManager } from '@kit.DistributedServiceKit';
 import { BusinessError } from '@kit.BasicServicesKit';
+import { ContentKind, ContentRef, contentKey } from '../model/Site';
 import { logInfo, logError } from '../utils/Logger';
 
-const BUNDLE_NAME: string = 'com.example.huanghememory';
+const BUNDLE_NAME: string = 'cn.huanghe.memory';
 const STORE_ID: string = 'user_data_store';
 
 /** KVStore 中收藏条目的值结构（JSON 字符串存储，兼容跨设备同步） */
 export interface FavEntry {
+  /** 复合键 kind:siteId:itemKey，兼容旧数据时为 siteId */
   id: string;
+  kind: ContentKind;
+  siteId: string;
+  itemKey: string;
+  title: string;
   ts: number;
   tags: string[];
 }
@@ -18,6 +24,9 @@ export interface FavEntry {
 export interface NoteEntry {
   id: string;
   siteId: string;
+  kind: ContentKind;
+  itemKey: string;
+  title: string;
   text: string;
   ts: number;
   tag: string;
@@ -48,8 +57,21 @@ export interface DocEntry {
 }
 
 /** 分布式备份包（加分项：分布式备份与恢复）
- *  PDF 要求覆盖「收藏、笔记、主题标签及知识图谱」：
- *  收藏(favs 含自定义主题标签)、笔记、协同共建、知识文档、个人资料 */
+ *  赛题要求覆盖「收藏、笔记、主题标签及知识图谱」，并完整迁移学习进度：
+ *  收藏(favs 含自定义主题标签)、笔记、协同共建、知识文档、个人资料、学习进度、知识图谱快照 */
+export interface KnowledgeGraphNode {
+  siteId: string;
+  title: string;
+  tags: string[];
+  percent: number;
+}
+
+export interface KnowledgeGraphSnapshot {
+  tags: string[];
+  nodes: KnowledgeGraphNode[];
+  ts: number;
+}
+
 export interface BackupPackage {
   ts: number;
   device: string;
@@ -58,6 +80,8 @@ export interface BackupPackage {
   coedits: CoEditEntry[];
   docs: DocEntry[];
   profile: ProfileEntry | null;
+  progresses: ProgressEntry[];
+  graph: KnowledgeGraphSnapshot;
 }
 
 /** KVStore 中学习进度条目的值结构 */
@@ -79,9 +103,10 @@ export interface ProfileEntry {
  * 用户数据分布式存储（赛题必做功能 2/3 正式版，由 P0 的 DistributedSync 演化）
  *
  * Key 设计（前缀分区，便于 getEntries 前缀查询）：
- *   fav:{siteId}          -> FavEntry JSON（收藏）
- *   note:{noteId}         -> NoteEntry JSON（笔记）
- *   progress:{siteId}     -> number 字符串（学习进度）
+ *   fav:{kind}:{siteId}:{itemKey} -> FavEntry JSON（收藏；旧 fav:{siteId} 读作 kind=site）
+ *   note:{noteId}         -> NoteEntry JSON（笔记，内嵌 ContentRef）
+ *   progress:{siteId}     -> ProgressEntry JSON（学习进度）
+ *   graph:snapshot        -> KnowledgeGraphSnapshot JSON（知识图谱快照）
  *   profile:local         -> ProfileEntry JSON（个人资料：头像/昵称/签名）
  *   coedit:{siteId}       -> CoEditEntry JSON（协同共建，多端共同编辑）
  *   backup:latest         -> BackupPackage JSON（分布式备份包）
@@ -305,30 +330,74 @@ export class UserStore {
     return this.kvStore;
   }
 
-  // ===== 收藏 =====
-  async addFav(siteId: string, tags: string[]): Promise<void> {
-    this.assertReady();
-    const fav: FavEntry = { id: siteId, ts: Date.now(), tags: tags };
-    await this.putAndCache(`fav:${siteId}`, JSON.stringify(fav));
-    this.triggerSync();
-    logInfo('addFav: ' + siteId);
+  // ===== 收藏（内容条目级：site / relic / discovery / event / poem）=====
+  private favKey(ref: ContentRef): string {
+    return `fav:${contentKey(ref)}`;
   }
 
-  async removeFav(siteId: string): Promise<void> {
-    const store = this.assertReady();
-    await store.delete(`fav:${siteId}`);
+  private toFav(ref: ContentRef, tags: string[]): FavEntry {
+    return {
+      id: contentKey(ref),
+      kind: ref.kind,
+      siteId: ref.siteId,
+      itemKey: ref.itemKey,
+      title: ref.title,
+      ts: Date.now(),
+      tags: tags
+    };
+  }
+
+  /** 旧数据归一：fav:{siteId} 视为遗址级收藏 */
+  private normalizeFav(raw: FavEntry, fallbackKey: string): FavEntry {
+    if (raw.kind !== undefined && raw.siteId !== undefined && raw.itemKey !== undefined) {
+      return raw;
+    }
+    const siteId: string = raw.siteId !== undefined ? raw.siteId : raw.id;
+    return {
+      id: `site:${siteId}:${siteId}`,
+      kind: 'site',
+      siteId: siteId,
+      itemKey: siteId,
+      title: siteId,
+      ts: raw.ts,
+      tags: raw.tags !== undefined ? raw.tags : []
+    };
+  }
+
+  async addFav(ref: ContentRef, tags: string[]): Promise<void> {
+    this.assertReady();
+    const fav: FavEntry = this.toFav(ref, tags);
+    await this.putAndCache(this.favKey(ref), JSON.stringify(fav));
     this.triggerSync();
-    logInfo('removeFav: ' + siteId);
+    logInfo('addFav: ' + fav.id);
+  }
+
+  async removeFav(ref: ContentRef): Promise<void> {
+    const store = this.assertReady();
+    await store.delete(this.favKey(ref));
+    // 兼容清理旧式 fav:{siteId}
+    if (ref.kind === 'site') {
+      await store.delete(`fav:${ref.siteId}`);
+    }
+    this.triggerSync();
+    logInfo('removeFav: ' + contentKey(ref));
   }
 
   /** 读单个收藏（无则返回 null，用于详情页收藏态判断） */
-  async getFav(siteId: string): Promise<FavEntry | null> {
+  async getFav(ref: ContentRef): Promise<FavEntry | null> {
     const store = this.assertReady();
     try {
-      const v = await store.get(`fav:${siteId}`);
+      const v = await store.get(this.favKey(ref));
       if (typeof v === 'string') {
-        this.rememberTs(`fav:${siteId}`, v);
-        return JSON.parse(v) as FavEntry;
+        this.rememberTs(this.favKey(ref), v);
+        return this.normalizeFav(JSON.parse(v) as FavEntry, contentKey(ref));
+      }
+      if (ref.kind === 'site') {
+        const legacy = await store.get(`fav:${ref.siteId}`);
+        if (typeof legacy === 'string') {
+          this.rememberTs(`fav:${ref.siteId}`, legacy);
+          return this.normalizeFav(JSON.parse(legacy) as FavEntry, contentKey(ref));
+        }
       }
       return null;
     } catch (e) {
@@ -336,7 +405,7 @@ export class UserStore {
     }
   }
 
-  /** 全部收藏（前缀查询） */
+  /** 全部收藏（前缀查询，含旧式 key 归一） */
   async getAllFavs(): Promise<FavEntry[]> {
     const store = this.assertReady();
     const out: FavEntry[] = [];
@@ -345,7 +414,7 @@ export class UserStore {
       entries.forEach((e: distributedKVStore.Entry) => {
         if (typeof e.value.value === 'string') {
           this.rememberTs(e.key, e.value.value as string);
-          out.push(JSON.parse(e.value.value as string) as FavEntry);
+          out.push(this.normalizeFav(JSON.parse(e.value.value as string) as FavEntry, e.key));
         }
       });
     } catch (e) {
@@ -354,10 +423,19 @@ export class UserStore {
     return out;
   }
 
-  // ===== 笔记 =====
-  async saveNote(noteId: string, siteId: string, text: string, tag: string): Promise<void> {
+  // ===== 笔记（任意内容条目）=====
+  async saveNote(ref: ContentRef, noteId: string, text: string, tag: string): Promise<void> {
     this.assertReady();
-    const note: NoteEntry = { id: noteId, siteId: siteId, text: text, ts: Date.now(), tag: tag };
+    const note: NoteEntry = {
+      id: noteId,
+      siteId: ref.siteId,
+      kind: ref.kind,
+      itemKey: ref.itemKey,
+      title: ref.title,
+      text: text,
+      ts: Date.now(),
+      tag: tag
+    };
     await this.putAndCache(`note:${noteId}`, JSON.stringify(note));
     this.bumpNotesTick();
     this.triggerSync();
@@ -504,30 +582,108 @@ export class UserStore {
     return out;
   }
 
+  // ===== 知识图谱快照（主题标签 + 节点状态，供备份/恢复）=====
+  async buildGraphSnapshot(favs: FavEntry[], progresses: ProgressEntry[]): Promise<KnowledgeGraphSnapshot> {
+    const tagSet: string[] = [];
+    const nodeMap: Map<string, KnowledgeGraphNode> = new Map();
+    favs.forEach((f: FavEntry) => {
+      f.tags.forEach((t: string) => {
+        if (t.length > 0 && tagSet.indexOf(t) < 0) {
+          tagSet.push(t);
+        }
+      });
+      if (f.kind === 'site' || f.kind === undefined) {
+        const prev = nodeMap.get(f.siteId);
+        const tags = f.tags;
+        if (prev) {
+          tags.forEach((t: string) => {
+            if (prev.tags.indexOf(t) < 0) {
+              prev.tags.push(t);
+            }
+          });
+        } else {
+          nodeMap.set(f.siteId, {
+            siteId: f.siteId,
+            title: f.title,
+            tags: tags,
+            percent: 0
+          });
+        }
+      }
+    });
+    progresses.forEach((p: ProgressEntry) => {
+      const prev = nodeMap.get(p.siteId);
+      if (prev) {
+        prev.percent = p.percent;
+      } else {
+        nodeMap.set(p.siteId, {
+          siteId: p.siteId,
+          title: p.siteId,
+          tags: [],
+          percent: p.percent
+        });
+      }
+    });
+    const nodes: KnowledgeGraphNode[] = [];
+    nodeMap.forEach((n: KnowledgeGraphNode) => {
+      nodes.push(n);
+    });
+    return { tags: tagSet, nodes: nodes, ts: Date.now() };
+  }
+
+  async saveGraphSnapshot(graph: KnowledgeGraphSnapshot): Promise<void> {
+    this.assertReady();
+    await this.putAndCache('graph:snapshot', JSON.stringify(graph));
+    this.triggerSync();
+  }
+
+  async getGraphSnapshot(): Promise<KnowledgeGraphSnapshot | null> {
+    const store = this.assertReady();
+    try {
+      const v = await store.get('graph:snapshot');
+      if (typeof v === 'string') {
+        this.rememberTs('graph:snapshot', v);
+        return JSON.parse(v) as KnowledgeGraphSnapshot;
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   // ===== 分布式备份与恢复 =====
   /**
    * 把本机全部档案数据打包写入分布式数据库（backup:latest + backup:{ts} 快照）。
    * 写入后由 autoSync 自动扩散到同账号设备，另一台设备点「恢复」即可一键迁移。
+   * 覆盖：收藏、笔记、共建、文档、资料、学习进度、知识图谱快照。
    */
   async backupAll(): Promise<string> {
     const store = this.assertReady();
     const profile: ProfileEntry | null = await this.getProfile();
+    const favs: FavEntry[] = await this.getAllFavs();
+    const notes: NoteEntry[] = await this.getAllNotes();
+    const progresses: ProgressEntry[] = await this.getAllProgress();
+    const graph: KnowledgeGraphSnapshot = await this.buildGraphSnapshot(favs, progresses);
     const pkg: BackupPackage = {
       ts: Date.now(),
       device: this.localDeviceName(),
-      favs: await this.getAllFavs(),
-      notes: await this.getAllNotes(),
+      favs: favs,
+      notes: notes,
       coedits: await this.getAllCoEdits(),
       docs: await this.getAllDocs(),
-      profile: profile
+      profile: profile,
+      progresses: progresses,
+      graph: graph
     };
     const json: string = JSON.stringify(pkg);
     await this.putAndCache('backup:latest', json);
     await this.putAndCache(`backup:${pkg.ts}`, json);
+    await this.saveGraphSnapshot(graph);
     this.triggerSync();
-    const total: number = pkg.favs.length + pkg.notes.length + pkg.coedits.length + pkg.docs.length;
+    const total: number = pkg.favs.length + pkg.notes.length + pkg.coedits.length + pkg.docs.length
+      + pkg.progresses.length;
     logInfo(`backupAll done, ${total} records`);
-    return `已备份 ${total} 条记录（收藏 ${pkg.favs.length} / 笔记 ${pkg.notes.length} / 共建 ${pkg.coedits.length} / 文档 ${pkg.docs.length}）`;
+    return `已备份 ${total} 条（收藏 ${pkg.favs.length} / 笔记 ${pkg.notes.length} / 共建 ${pkg.coedits.length} / 文档 ${pkg.docs.length} / 进度 ${pkg.progresses.length} / 图谱节点 ${graph.nodes.length}）`;
   }
 
   /** 读取最近一次备份包信息（不写入任何数据，用于界面展示） */
@@ -548,6 +704,7 @@ export class UserStore {
   /**
    * 从最近备份包恢复到本机。逐条 put 回 KVStore，
    * 恢复后这些记录会被 autoSync 重新同步，实现「换机不丢档案」。
+   * 兼容旧包（无 progresses / graph）。
    */
   async restoreLatest(): Promise<string> {
     const store = this.assertReady();
@@ -555,11 +712,12 @@ export class UserStore {
     if (!pkg) {
       return '未找到可恢复的备份';
     }
-    // 兼容旧版备份包（无 docs / profile 字段）
     const docs: DocEntry[] = pkg.docs ? pkg.docs : [];
+    const progresses: ProgressEntry[] = pkg.progresses ? pkg.progresses : [];
     let n: number = 0;
     for (let i = 0; i < pkg.favs.length; i++) {
-      await this.putAndCache(`fav:${pkg.favs[i].id}`, JSON.stringify(pkg.favs[i]));
+      const f = this.normalizeFav(pkg.favs[i], pkg.favs[i].id);
+      await this.putAndCache(`fav:${f.id}`, JSON.stringify(f));
       n++;
     }
     for (let i = 0; i < pkg.notes.length; i++) {
@@ -574,8 +732,21 @@ export class UserStore {
       await this.putAndCache(`doc:${docs[i].siteId}`, JSON.stringify(docs[i]));
       n++;
     }
+    for (let i = 0; i < progresses.length; i++) {
+      await this.putAndCache(`progress:${progresses[i].siteId}`, JSON.stringify(progresses[i]));
+      n++;
+    }
     if (pkg.profile) {
       await this.putAndCache('profile:local', JSON.stringify(pkg.profile));
+      n++;
+    }
+    if (pkg.graph) {
+      await this.saveGraphSnapshot(pkg.graph);
+      n++;
+    } else {
+      const g = await this.buildGraphSnapshot(pkg.favs, progresses);
+      await this.saveGraphSnapshot(g);
+      n++;
     }
     logInfo(`restoreLatest done, ${n} records from ${pkg.device}`);
     return `已从 ${pkg.device} 的备份恢复 ${n} 条记录`;

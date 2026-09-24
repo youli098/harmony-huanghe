@@ -101,8 +101,10 @@ export struct MineTab {
     }
     const pkg: BackupPackage | null = await userStore.getBackupInfo();
     if (pkg) {
-      const total: number = pkg.favs.length + pkg.notes.length + pkg.coedits.length;
-      this.backupText = `${new Date(pkg.ts).toLocaleString()} · 来自 ${pkg.device} · ${total} 条`;
+      const progN: number = pkg.progresses ? pkg.progresses.length : 0;
+      const graphN: number = pkg.graph && pkg.graph.nodes ? pkg.graph.nodes.length : 0;
+      const total: number = pkg.favs.length + pkg.notes.length + pkg.coedits.length + progN + (pkg.graph ? 1 : 0);
+      this.backupText = `${new Date(pkg.ts).toLocaleString()} · 来自 ${pkg.device} · ${total} 条（含进度 ${progN} / 图谱节点 ${graphN}）`;
     } else {
       this.backupText = '暂无备份';
     }
@@ -645,10 +647,20 @@ export struct MineTab {
             ForEach(this.filteredFavs(), (f: FavEntry) => {
               Row({ space: 10 }) {
                 Column({ space: 3 }) {
-                  Text(this.siteName(f.id))
-                    .fontSize(14)
-                    .fontWeight(FontWeight.Bold)
-                    .fontColor(Theme.text)
+                  Row({ space: 6 }) {
+                    Text(f.kind === 'relic' ? '文物' : f.kind === 'discovery' ? '发现'
+                      : f.kind === 'event' ? '事件' : f.kind === 'poem' ? '诗词' : '遗址')
+                      .fontSize(9)
+                      .fontColor('#FFFFFF')
+                      .padding({ left: 5, right: 5, top: 1, bottom: 1 })
+                      .borderRadius(4)
+                      .backgroundColor(f.kind === 'relic' ? '#B45309' : '#D97706')
+                    Text(f.title !== undefined && f.title.length > 0 ? f.title : this.siteName(f.siteId))
+                      .fontSize(14)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(Theme.text)
+                  }
+                  .width('100%')
                   Text(f.tags.length > 0 ? f.tags.join(' · ') : '未分类')
                     .fontSize(10)
                     .fontColor(Theme.primaryDeep)
@@ -663,7 +675,7 @@ export struct MineTab {
                   .backgroundColor(Theme.primary)
                   .borderRadius(12)
                   .onClick(() => {
-                    this.openDetail(f.id);
+                    this.openDetail(f.siteId);
                   })
               }
               .width('100%')
@@ -672,7 +684,7 @@ export struct MineTab {
               .backgroundColor(Theme.inputBg)
               .id(`mine_${f.id}`)
               .onClick(() => {
-                this.openDetail(f.id);
+                this.openDetail(f.siteId);
               })
             }, (f: FavEntry) => `${f.id}_${f.ts}`)
           }

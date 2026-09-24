@@ -112,8 +112,16 @@ export class SiteRepository {
             inTags = true;
           }
         });
+        let inRelics: boolean = false;
+        if (s.relics) {
+          s.relics.forEach((r) => {
+            if (r.name.indexOf(kw) >= 0 || r.summary.indexOf(kw) >= 0) {
+              inRelics = true;
+            }
+          });
+        }
         return inName || inSummary || inCity || inDesc || inLoc || inPeriod
-          || inType || inEra || inDiscovery || inEvents || inPoems || inTourism || inTags;
+          || inType || inEra || inDiscovery || inEvents || inPoems || inTourism || inTags || inRelics;
       });
     }
     // 按年代轴排序（仰韶→宋）

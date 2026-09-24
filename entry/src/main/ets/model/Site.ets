@@ -1,7 +1,8 @@
 /**
- * 遗址数据模型（赛题一核心 schema v1）
+ * 遗址数据模型（赛题一核心 schema v2 · 内容条目）
  *
- * 设计依据：赛题原文要求详情页包含「图文介绍、考古发现、历史事件、相关诗词及现代文旅信息」
+ * 设计依据：赛题原文要求详情页包含「图文介绍、考古发现、历史事件、相关诗词及现代文旅信息」；
+ * 收藏/笔记粒度覆盖「遗址、文物条目」与「任意内容条目」。
  * 三维度：era 年代 / type 类型 / city 城市 —— 对应 Explore 页筛选器
  */
 
@@ -12,6 +13,22 @@ export const ERAS: string[] = ['仰韶', '龙山', '夏商', '周', '汉唐', '�
 export const TYPES: string[] = ['都城遗址', '聚落遗址', '墓葬群', '窑址', '古建筑', '石窟寺'];
 // 城市：赛题原文沿线五市（安阳不在列表内，已移除）
 export const CITIES: string[] = ['三门峡', '洛阳', '郑州', '开封', '濮阳'];
+
+/** 内容条目类型：遗址 / 文物 / 考古发现 / 历史事件 / 相关诗词 */
+export type ContentKind = 'site' | 'relic' | 'discovery' | 'event' | 'poem';
+
+/** 统一内容引用：收藏与笔记的挂载点 */
+export interface ContentRef {
+  kind: ContentKind;
+  siteId: string;
+  itemKey: string;
+  title: string;
+}
+
+/** 复合键：fav:{kind}:{siteId}:{itemKey} */
+export function contentKey(ref: ContentRef): string {
+  return `${ref.kind}:${ref.siteId}:${ref.itemKey}`;
+}
 
 export interface SitePoem {
   title: string;
@@ -34,6 +51,13 @@ export interface SiteTourism {
   tips: string;
 }
 
+/** 文物条目（赛题必做 2：可收藏的「文物条目」） */
+export interface SiteRelic {
+  id: string;
+  name: string;
+  summary: string;
+}
+
 export interface Site {
   id: string;
   name: string;
@@ -49,6 +73,7 @@ export interface Site {
   poems: SitePoem[];
   tourism: SiteTourism;
   tags: string[];
+  relics: SiteRelic[];
 }
 
 export interface SitesFile {
@@ -60,4 +85,31 @@ export interface SitesFile {
 export function eraOrder(era: string): number {
   const idx = ERAS.indexOf(era);
   return idx >= 0 ? idx : 99;
+}
+
+/** 从站点构建各类 ContentRef */
+export function siteRef(site: Site): ContentRef {
+  return { kind: 'site', siteId: site.id, itemKey: site.id, title: site.name };
+}
+
+export function relicRef(site: Site, relic: SiteRelic): ContentRef {
+  return { kind: 'relic', siteId: site.id, itemKey: relic.id, title: relic.name };
+}
+
+export function discoveryRef(site: Site, index: number): ContentRef {
+  const text = site.discovery[index] ?? '';
+  const title = text.length > 18 ? `${text.substring(0, 18)}…` : text;
+  return { kind: 'discovery', siteId: site.id, itemKey: `d${index}`, title: title };
+}
+
+export function eventRef(site: Site, index: number): ContentRef {
+  const ev = site.events[index];
+  const title = ev ? `${ev.year} ${ev.title}` : `e${index}`;
+  return { kind: 'event', siteId: site.id, itemKey: `e${index}`, title: title };
+}
+
+export function poemRef(site: Site, index: number): ContentRef {
+  const p = site.poems[index];
+  const title = p ? `${p.title}·${p.author}` : `p${index}`;
+  return { kind: 'poem', siteId: site.id, itemKey: `p${index}`, title: title };
 }

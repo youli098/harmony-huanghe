@@ -1,5 +1,8 @@
 import { common } from '@kit.AbilityKit';
-import { Site, SiteEvent, SitePoem } from '../model/Site';
+import {
+  Site, SiteEvent, SitePoem, SiteRelic, ContentRef,
+  siteRef, relicRef, discoveryRef, eventRef, poemRef, contentKey
+} from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { userStore, NoteEntry, FavEntry, ProgressEntry } from '../data/UserStore';
 import { BehaviorHint } from '../data/SiteRepository';
@@ -37,7 +40,10 @@ export struct SiteDetail {
   @State noteTag: string = '';
   @State showNoteInput: boolean = false;
   @State recommendations: Site[] = [];
+  @State relatedRelics: SiteRelic[] = [];
   @State myNotes: NoteEntry[] = [];
+  @State noteTarget: ContentRef | null = null;
+  @State itemFavKeys: string[] = [];
 
   onSiteIdChange(): void {
     this.reloadSite();
@@ -55,10 +61,31 @@ export struct SiteDetail {
     if (this.site) {
       this.recommendations = SiteRepository.recommend(this.site, 3);
       this.loadBehaviorRecommend();
+      this.buildRelatedRelics();
     }
     this.loadFavState();
     this.loadMyNotes();
     this.markLearned();
+  }
+
+  /** 推荐遗址的关联文物（赛题：推荐遗址或文物） */
+  private buildRelatedRelics(): void {
+    const out: SiteRelic[] = [];
+    this.recommendations.forEach((s: Site) => {
+      s.relics.forEach((r: SiteRelic, i: number) => {
+        if (i < 2 && out.length < 4) {
+          out.push(r);
+        }
+      });
+    });
+    if (this.site) {
+      this.site.relics.forEach((r: SiteRelic) => {
+        if (out.length < 4 && out.findIndex((x: SiteRelic) => x.id === r.id) < 0) {
+          out.push(r);
+        }
+      });
+    }
+    this.relatedRelics = out;
   }
 
   private closeOverlay(): void {
@@ -110,7 +137,9 @@ export struct SiteDetail {
       const progs: ProgressEntry[] = await userStore.getAllProgress();
       const favIds: string[] = [];
       favs.forEach((f: FavEntry) => {
-        favIds.push(f.id);
+        if (f.siteId.length > 0 && favIds.indexOf(f.siteId) < 0) {
+          favIds.push(f.siteId);
+        }
       });
       const viewedIds: string[] = [];
       progs.forEach((p: ProgressEntry) => {
@@ -126,28 +155,69 @@ export struct SiteDetail {
   }
 
   async loadFavState(): Promise<void> {
-    if (!userStore.isReady || this.siteId.length === 0) {
+    if (!userStore.isReady || this.siteId.length === 0 || !this.site) {
       return;
     }
-    const fav = await userStore.getFav(this.siteId);
+    const ref = siteRef(this.site);
+    const fav = await userStore.getFav(ref);
     this.isFav = fav !== null;
     this.favTags = fav ? fav.tags : [];
+    const all = await userStore.getAllFavs();
+    const keys: string[] = [];
+    all.forEach((f: FavEntry) => {
+      keys.push(f.id);
+    });
+    this.itemFavKeys = keys;
+  }
+
+  private siteContentRef(): ContentRef {
+    if (!this.site) {
+      return { kind: 'site', siteId: this.siteId, itemKey: this.siteId, title: this.siteId };
+    }
+    return siteRef(this.site);
   }
 
   async toggleFav(): Promise<void> {
-    if (!userStore.isReady) {
+    if (!userStore.isReady || !this.site) {
       return;
     }
+    const ref = siteRef(this.site);
     if (this.isFav) {
-      await userStore.removeFav(this.siteId);
+      await userStore.removeFav(ref);
       this.isFav = false;
       this.favTags = [];
     } else {
-      // 默认先打「待实地探访」，用户可在下方标签区自由增删（含自定义主题标签）
       this.favTags = ['待实地探访'];
-      await userStore.addFav(this.siteId, this.favTags);
+      await userStore.addFav(ref, this.favTags);
       this.isFav = true;
     }
+    await this.loadFavState();
+  }
+
+  /** 内容条目级收藏（文物/发现/事件/诗词） */
+  async toggleItemFav(ref: ContentRef): Promise<void> {
+    if (!userStore.isReady) {
+      return;
+    }
+    const key = contentKey(ref);
+    const existing = await userStore.getFav(ref);
+    if (existing) {
+      await userStore.removeFav(ref);
+    } else {
+      await userStore.addFav(ref, ['研究资料']);
+    }
+    await this.loadFavState();
+  }
+
+  isItemFav(ref: ContentRef): boolean {
+    return this.itemFavKeys.indexOf(contentKey(ref)) >= 0;
+  }
+
+  openNoteFor(ref: ContentRef): void {
+    this.noteTarget = ref;
+    this.noteText = '';
+    this.noteTag = '';
+    this.showNoteInput = true;
   }
 
   /**
@@ -155,11 +225,14 @@ export struct SiteDetail {
    * 每次变更立即写回 KVStore，随 autoSync 跨设备同步
    */
   async toggleFavTag(tag: string): Promise<void> {
-    // 未收藏时也能打标签：自动收藏并带上该标签
+    if (!this.site) {
+      return;
+    }
+    const ref = siteRef(this.site);
     if (!this.isFav) {
       this.isFav = true;
       this.favTags = [tag];
-      await userStore.addFav(this.siteId, this.favTags);
+      await userStore.addFav(ref, this.favTags);
       return;
     }
     const idx: number = this.favTags.indexOf(tag);
@@ -170,13 +243,13 @@ export struct SiteDetail {
     } else {
       this.favTags = this.favTags.concat([tag]);
     }
-    await userStore.addFav(this.siteId, this.favTags);
+    await userStore.addFav(ref, this.favTags);
   }
 
   /** 添加自定义主题标签并立即选中；未收藏则自动收藏 */
   async addCustomTag(): Promise<void> {
     const t: string = this.customTag.trim();
-    if (t.length === 0 || t.length > 8) {
+    if (t.length === 0 || t.length > 8 || !this.site) {
       return;
     }
     this.customTag = '';
@@ -186,16 +259,18 @@ export struct SiteDetail {
     if (!this.isFav) {
       this.isFav = true;
     }
-    await userStore.addFav(this.siteId, this.favTags);
+    await userStore.addFav(siteRef(this.site), this.favTags);
   }
 
   async saveNote(): Promise<void> {
     if (!userStore.isReady || this.noteText.trim().length === 0) {
       return;
     }
-    await userStore.saveNote(`n${Date.now()}`, this.siteId, this.noteText.trim(), this.noteTag);
+    const ref = this.noteTarget !== null ? this.noteTarget : this.siteContentRef();
+    await userStore.saveNote(ref, `n${Date.now()}`, this.noteText.trim(), this.noteTag);
     this.noteText = '';
     this.noteTag = '';
+    this.noteTarget = null;
     this.showNoteInput = false;
     await this.loadMyNotes();
   }
@@ -214,6 +289,27 @@ export struct SiteDetail {
   openDetail(id: string): void {
     // 详情内推荐：切换 Overlay 目标，不 push 路由
     AppStorage.setOrCreate('navOverlaySite', id);
+  }
+
+  /** 内容条目右侧：收藏 + 笔记 */
+  @Builder
+  itemActions(ref: ContentRef) {
+    Row({ space: 4 }) {
+      Text(this.isItemFav(ref) ? '★' : '☆')
+        .fontSize(14)
+        .fontColor(this.isItemFav(ref) ? Theme.primary : Theme.text2)
+        .padding(2)
+        .onClick(() => {
+          this.toggleItemFav(ref);
+        })
+      Text('✎')
+        .fontSize(13)
+        .fontColor(Theme.primary)
+        .padding(2)
+        .onClick(() => {
+          this.openNoteFor(ref);
+        })
+    }
   }
 
   /** 构建知识节点网络：同年代 3 + 同城市 2 + 同类型 2，去重、不含自身，最多 7 个 */
@@ -613,7 +709,7 @@ export struct SiteDetail {
               if (this.site.discovery.length > 0) {
                 Column({ space: 6 }) {
                   this.sectionTitle('考古发现')
-                  ForEach(this.site.discovery, (d: string) => {
+                  ForEach(this.site.discovery, (d: string, idx: number) => {
                     Row({ space: 8 }) {
                       Text('●')
                         .fontSize(5)
@@ -624,10 +720,42 @@ export struct SiteDetail {
                         .fontColor(Theme.text)
                         .lineHeight(20)
                         .layoutWeight(1)
+                      this.itemActions(discoveryRef(this.site as Site, idx))
                     }
                     .alignItems(VerticalAlign.Top)
                     .width('100%')
-                  }, (d: string) => d)
+                  }, (d: string, idx: number) => `d${idx}_${d}`)
+                }
+                .alignItems(HorizontalAlign.Start)
+                .width('100%')
+              }
+
+              // 文物条目（赛题必做 2：可收藏文物）
+              if (this.site.relics && this.site.relics.length > 0) {
+                Column({ space: 8 }) {
+                  this.sectionTitle('文物条目')
+                  ForEach(this.site.relics, (r: SiteRelic) => {
+                    Column({ space: 4 }) {
+                      Row({ space: 8 }) {
+                        Text(r.name)
+                          .fontSize(13)
+                          .fontWeight(FontWeight.Bold)
+                          .fontColor(Theme.text)
+                          .layoutWeight(1)
+                        this.itemActions(relicRef(this.site as Site, r))
+                      }
+                      .width('100%')
+                      Text(r.summary)
+                        .fontSize(12)
+                        .fontColor(Theme.text2)
+                        .lineHeight(18)
+                    }
+                    .alignItems(HorizontalAlign.Start)
+                    .width('100%')
+                    .padding(10)
+                    .borderRadius(RADIUS_MD)
+                    .backgroundColor(Theme.primarySoft)
+                  }, (r: SiteRelic) => r.id)
                 }
                 .alignItems(HorizontalAlign.Start)
                 .width('100%')
@@ -637,7 +765,7 @@ export struct SiteDetail {
               if (this.site.events.length > 0) {
                 Column({ space: 8 }) {
                   this.sectionTitle('历史事件')
-                  ForEach(this.site.events, (ev: SiteEvent) => {
+                  ForEach(this.site.events, (ev: SiteEvent, idx: number) => {
                     Column({ space: 3 }) {
                       Row({ space: 8 }) {
                         Text(ev.year)
@@ -650,7 +778,10 @@ export struct SiteDetail {
                           .fontSize(13)
                           .fontWeight(FontWeight.Bold)
                           .fontColor(Theme.text)
+                          .layoutWeight(1)
+                        this.itemActions(eventRef(this.site as Site, idx))
                       }
+                      .width('100%')
                       Text(ev.desc)
                         .fontSize(12)
                         .fontColor(Theme.text2)
@@ -661,7 +792,7 @@ export struct SiteDetail {
                     .padding(10)
                     .borderRadius(RADIUS_MD)
                     .backgroundColor(Theme.primarySoft)
-                  }, (ev: SiteEvent) => ev.year + ev.title)
+                  }, (ev: SiteEvent, idx: number) => `e${idx}_${ev.year}${ev.title}`)
                 }
                 .alignItems(HorizontalAlign.Start)
                 .width('100%')
@@ -671,12 +802,18 @@ export struct SiteDetail {
               if (this.site.poems.length > 0) {
                 Column({ space: 8 }) {
                   this.sectionTitle('相关诗词')
-                  ForEach(this.site.poems, (p: SitePoem) => {
+                  ForEach(this.site.poems, (p: SitePoem, idx: number) => {
                     Column({ space: 6 }) {
-                      Text(p.content)
-                        .fontSize(14)
-                        .fontColor(Theme.text)
-                        .lineHeight(26)
+                      Row() {
+                        Text(p.content)
+                          .fontSize(14)
+                          .fontColor(Theme.text)
+                          .lineHeight(26)
+                          .layoutWeight(1)
+                        this.itemActions(poemRef(this.site as Site, idx))
+                      }
+                      .width('100%')
+                      .alignItems(VerticalAlign.Top)
                       Row() {
                         Text(`— ${p.author}《${p.title}》`)
                           .fontSize(11)
@@ -702,7 +839,7 @@ export struct SiteDetail {
                 saturation: Theme.saturation
               })
                     .border({ width: 1, color: Theme.glassBorder })
-                  }, (p: SitePoem) => p.title)
+                  }, (p: SitePoem, idx: number) => `p${idx}_${p.title}`)
                 }
                 .alignItems(HorizontalAlign.Start)
                 .width('100%')
@@ -737,6 +874,35 @@ export struct SiteDetail {
                 })
 
               // 相关推荐（赛题 F5：智能关联推荐 + 关联原因标注）
+              if (this.relatedRelics.length > 0) {
+                Column({ space: 8 }) {
+                  Text('相关文物')
+                    .fontSize(15)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(Theme.text)
+                    .width('100%')
+                  ForEach(this.relatedRelics, (r: SiteRelic) => {
+                    Row({ space: 8 }) {
+                      Text(r.name)
+                        .fontSize(13)
+                        .fontWeight(FontWeight.Bold)
+                        .fontColor(Theme.text)
+                      Text(r.summary)
+                        .fontSize(11)
+                        .fontColor(Theme.text2)
+                        .layoutWeight(1)
+                        .maxLines(2)
+                    }
+                    .width('100%')
+                    .padding(8)
+                    .borderRadius(RADIUS_MD)
+                    .backgroundColor(Theme.primarySoft)
+                  }, (r: SiteRelic) => r.id)
+                }
+                .alignItems(HorizontalAlign.Start)
+                .width('100%')
+              }
+
               if (this.recommendations.length > 0) {
                 Column({ space: 8 }) {
                   Row() {
@@ -772,7 +938,7 @@ export struct SiteDetail {
                             .fontSize(11)
                             .fontColor(Theme.text2)
                             .layoutWeight(1)
-                          if (r.era === this.site!.era) {
+                          if (r.era === this.site.era) {
                             Text('同年代')
                               .fontSize(9)
                               .fontColor('#FFFFFF')
