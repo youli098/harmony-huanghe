@@ -50,6 +50,7 @@ for s in data['sites']:
             'id': rid,
             'name': name,
             'summary': f'「{s["name"]}」相关{name}：{summary}。',
+            'siteId': s['id'],
         })
         relic_count += 1
     s['relics'] = relics

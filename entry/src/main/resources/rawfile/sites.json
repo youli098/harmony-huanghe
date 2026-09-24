@@ -59,12 +59,14 @@
         {
           "id": "yangshao_r1",
           "name": "彩陶盆",
-          "summary": "「仰韶村遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「仰韶村遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "yangshao"
         },
         {
           "id": "yangshao_r2",
           "name": "尖底瓶",
-          "summary": "「仰韶村遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「仰韶村遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "yangshao"
         }
       ]
     },
@@ -123,12 +125,14 @@
         {
           "id": "beiyangping_r1",
           "name": "彩陶盆",
-          "summary": "「北阳平遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「北阳平遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "beiyangping"
         },
         {
           "id": "beiyangping_r2",
           "name": "尖底瓶",
-          "summary": "「北阳平遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「北阳平遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "beiyangping"
         }
       ]
     },
@@ -184,12 +188,14 @@
         {
           "id": "miaodigou_r1",
           "name": "彩陶盆",
-          "summary": "「庙底沟遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「庙底沟遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "miaodigou"
         },
         {
           "id": "miaodigou_r2",
           "name": "尖底瓶",
-          "summary": "「庙底沟遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「庙底沟遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "miaodigou"
         }
       ]
     },
@@ -251,12 +257,14 @@
         {
           "id": "xipo_r1",
           "name": "彩陶盆",
-          "summary": "「西坡遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「西坡遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "xipo"
         },
         {
           "id": "xipo_r2",
           "name": "尖底瓶",
-          "summary": "「西坡遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「西坡遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "xipo"
         }
       ]
     },
@@ -323,17 +331,20 @@
         {
           "id": "hangu_pass_r1",
           "name": "碑刻",
-          "summary": "「函谷关」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「函谷关」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "hangu_pass"
         },
         {
           "id": "hangu_pass_r2",
           "name": "琉璃构件",
-          "summary": "「函谷关」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「函谷关」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "hangu_pass"
         },
         {
           "id": "hangu_pass_r3",
           "name": "匾额题记",
-          "summary": "「函谷关」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「函谷关」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "hangu_pass"
         }
       ]
     },
@@ -392,17 +403,20 @@
         {
           "id": "huitai_r1",
           "name": "碑刻",
-          "summary": "「秦赵会盟台」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「秦赵会盟台」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "huitai"
         },
         {
           "id": "huitai_r2",
           "name": "琉璃构件",
-          "summary": "「秦赵会盟台」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「秦赵会盟台」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "huitai"
         },
         {
           "id": "huitai_r3",
           "name": "匾额题记",
-          "summary": "「秦赵会盟台」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「秦赵会盟台」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "huitai"
         }
       ]
     },
@@ -459,12 +473,14 @@
         {
           "id": "guoguo_r1",
           "name": "随葬陶器",
-          "summary": "「虢国墓地」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。"
+          "summary": "「虢国墓地」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。",
+          "siteId": "guoguo"
         },
         {
           "id": "guoguo_r2",
           "name": "玉殓器",
-          "summary": "「虢国墓地」相关玉殓器：随葬玉器，见于较高等级墓葬。"
+          "summary": "「虢国墓地」相关玉殓器：随葬玉器，见于较高等级墓葬。",
+          "siteId": "guoguo"
         }
       ]
     },
@@ -522,17 +538,20 @@
         {
           "id": "kongxiang_r1",
           "name": "碑刻",
-          "summary": "「空相寺」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「空相寺」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "kongxiang"
         },
         {
           "id": "kongxiang_r2",
           "name": "琉璃构件",
-          "summary": "「空相寺」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「空相寺」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "kongxiang"
         },
         {
           "id": "kongxiang_r3",
           "name": "匾额题记",
-          "summary": "「空相寺」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「空相寺」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "kongxiang"
         }
       ]
     },
@@ -599,17 +618,20 @@
         {
           "id": "hongqing_grottoes_r1",
           "name": "造像碑",
-          "summary": "「鸿庆寺石窟」相关造像碑：窟龛造像碑刻，代表石窟雕刻艺术。"
+          "summary": "「鸿庆寺石窟」相关造像碑：窟龛造像碑刻，代表石窟雕刻艺术。",
+          "siteId": "hongqing_grottoes"
         },
         {
           "id": "hongqing_grottoes_r2",
           "name": "礼佛图浮雕",
-          "summary": "「鸿庆寺石窟」相关礼佛图浮雕：供养礼佛题材浮雕，反映信仰与艺术交流。"
+          "summary": "「鸿庆寺石窟」相关礼佛图浮雕：供养礼佛题材浮雕，反映信仰与艺术交流。",
+          "siteId": "hongqing_grottoes"
         },
         {
           "id": "hongqing_grottoes_r3",
           "name": "题记刻石",
-          "summary": "「鸿庆寺石窟」相关题记刻石：窟区题记刻石，保存营建或巡礼信息。"
+          "summary": "「鸿庆寺石窟」相关题记刻石：窟区题记刻石，保存营建或巡礼信息。",
+          "siteId": "hongqing_grottoes"
         }
       ]
     },
@@ -671,12 +693,14 @@
         {
           "id": "wangwan_r1",
           "name": "彩陶盆",
-          "summary": "「王湾遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「王湾遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "wangwan"
         },
         {
           "id": "wangwan_r2",
           "name": "尖底瓶",
-          "summary": "「王湾遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「王湾遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "wangwan"
         }
       ]
     },
@@ -735,12 +759,14 @@
         {
           "id": "suyang_r1",
           "name": "彩陶盆",
-          "summary": "「苏羊遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「苏羊遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "suyang"
         },
         {
           "id": "suyang_r2",
           "name": "尖底瓶",
-          "summary": "「苏羊遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「苏羊遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "suyang"
         }
       ]
     },
@@ -797,17 +823,20 @@
         {
           "id": "erlitou_r1",
           "name": "青铜礼器",
-          "summary": "「二里头遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「二里头遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "erlitou"
         },
         {
           "id": "erlitou_r2",
           "name": "卜骨",
-          "summary": "「二里头遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「二里头遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "erlitou"
         },
         {
           "id": "erlitou_r3",
           "name": "玉礼器",
-          "summary": "「二里头遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「二里头遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "erlitou"
         }
       ]
     },
@@ -859,17 +888,20 @@
         {
           "id": "yanshi_shangcheng_r1",
           "name": "青铜礼器",
-          "summary": "「偃师商城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「偃师商城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "yanshi_shangcheng"
         },
         {
           "id": "yanshi_shangcheng_r2",
           "name": "卜骨",
-          "summary": "「偃师商城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「偃师商城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "yanshi_shangcheng"
         },
         {
           "id": "yanshi_shangcheng_r3",
           "name": "玉礼器",
-          "summary": "「偃师商城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「偃师商城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "yanshi_shangcheng"
         }
       ]
     },
@@ -931,17 +963,20 @@
         {
           "id": "eastzhou_capital_r1",
           "name": "青铜礼器",
-          "summary": "「东周王城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「东周王城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "eastzhou_capital"
         },
         {
           "id": "eastzhou_capital_r2",
           "name": "卜骨",
-          "summary": "「东周王城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「东周王城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "eastzhou_capital"
         },
         {
           "id": "eastzhou_capital_r3",
           "name": "玉礼器",
-          "summary": "「东周王城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「东周王城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "eastzhou_capital"
         }
       ]
     },
@@ -1005,12 +1040,14 @@
         {
           "id": "jincun_r1",
           "name": "随葬陶器",
-          "summary": "「金村东周王陵」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。"
+          "summary": "「金村东周王陵」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。",
+          "siteId": "jincun"
         },
         {
           "id": "jincun_r2",
           "name": "玉殓器",
-          "summary": "「金村东周王陵」相关玉殓器：随葬玉器，见于较高等级墓葬。"
+          "summary": "「金村东周王陵」相关玉殓器：随葬玉器，见于较高等级墓葬。",
+          "siteId": "jincun"
         }
       ]
     },
@@ -1074,17 +1111,20 @@
         {
           "id": "hanjia_cang_r1",
           "name": "青铜礼器",
-          "summary": "「含嘉仓城遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「含嘉仓城遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "hanjia_cang"
         },
         {
           "id": "hanjia_cang_r2",
           "name": "卜骨",
-          "summary": "「含嘉仓城遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「含嘉仓城遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "hanjia_cang"
         },
         {
           "id": "hanjia_cang_r3",
           "name": "玉礼器",
-          "summary": "「含嘉仓城遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「含嘉仓城遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "hanjia_cang"
         }
       ]
     },
@@ -1142,17 +1182,20 @@
         {
           "id": "han_hangu_r1",
           "name": "碑刻",
-          "summary": "「汉函谷关」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「汉函谷关」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "han_hangu"
         },
         {
           "id": "han_hangu_r2",
           "name": "琉璃构件",
-          "summary": "「汉函谷关」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「汉函谷关」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "han_hangu"
         },
         {
           "id": "han_hangu_r3",
           "name": "匾额题记",
-          "summary": "「汉函谷关」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「汉函谷关」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "han_hangu"
         }
       ]
     },
@@ -1209,17 +1252,20 @@
         {
           "id": "hanwei_luoyang_r1",
           "name": "青铜礼器",
-          "summary": "「汉魏洛阳城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「汉魏洛阳城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "hanwei_luoyang"
         },
         {
           "id": "hanwei_luoyang_r2",
           "name": "卜骨",
-          "summary": "「汉魏洛阳城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「汉魏洛阳城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "hanwei_luoyang"
         },
         {
           "id": "hanwei_luoyang_r3",
           "name": "玉礼器",
-          "summary": "「汉魏洛阳城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「汉魏洛阳城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "hanwei_luoyang"
         }
       ]
     },
@@ -1287,17 +1333,20 @@
         {
           "id": "baima_temple_r1",
           "name": "碑刻",
-          "summary": "「白马寺」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「白马寺」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "baima_temple"
         },
         {
           "id": "baima_temple_r2",
           "name": "琉璃构件",
-          "summary": "「白马寺」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「白马寺」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "baima_temple"
         },
         {
           "id": "baima_temple_r3",
           "name": "匾额题记",
-          "summary": "「白马寺」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「白马寺」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "baima_temple"
         }
       ]
     },
@@ -1359,12 +1408,14 @@
         {
           "id": "mangshan_tombs_r1",
           "name": "随葬陶器",
-          "summary": "「邙山陵墓群」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。"
+          "summary": "「邙山陵墓群」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。",
+          "siteId": "mangshan_tombs"
         },
         {
           "id": "mangshan_tombs_r2",
           "name": "玉殓器",
-          "summary": "「邙山陵墓群」相关玉殓器：随葬玉器，见于较高等级墓葬。"
+          "summary": "「邙山陵墓群」相关玉殓器：随葬玉器，见于较高等级墓葬。",
+          "siteId": "mangshan_tombs"
         }
       ]
     },
@@ -1428,17 +1479,20 @@
         {
           "id": "suitang_luoyang_r1",
           "name": "青铜礼器",
-          "summary": "「隋唐洛阳城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「隋唐洛阳城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "suitang_luoyang"
         },
         {
           "id": "suitang_luoyang_r2",
           "name": "卜骨",
-          "summary": "「隋唐洛阳城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「隋唐洛阳城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "suitang_luoyang"
         },
         {
           "id": "suitang_luoyang_r3",
           "name": "玉礼器",
-          "summary": "「隋唐洛阳城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「隋唐洛阳城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "suitang_luoyang"
         }
       ]
     },
@@ -1495,17 +1549,20 @@
         {
           "id": "longmen_r1",
           "name": "造像碑",
-          "summary": "「龙门石窟」相关造像碑：窟龛造像碑刻，代表石窟雕刻艺术。"
+          "summary": "「龙门石窟」相关造像碑：窟龛造像碑刻，代表石窟雕刻艺术。",
+          "siteId": "longmen"
         },
         {
           "id": "longmen_r2",
           "name": "礼佛图浮雕",
-          "summary": "「龙门石窟」相关礼佛图浮雕：供养礼佛题材浮雕，反映信仰与艺术交流。"
+          "summary": "「龙门石窟」相关礼佛图浮雕：供养礼佛题材浮雕，反映信仰与艺术交流。",
+          "siteId": "longmen"
         },
         {
           "id": "longmen_r3",
           "name": "题记刻石",
-          "summary": "「龙门石窟」相关题记刻石：窟区题记刻石，保存营建或巡礼信息。"
+          "summary": "「龙门石窟」相关题记刻石：窟区题记刻石，保存营建或巡礼信息。",
+          "siteId": "longmen"
         }
       ]
     },
@@ -1557,12 +1614,14 @@
         {
           "id": "shuanghuaishu_r1",
           "name": "彩陶盆",
-          "summary": "「双槐树遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「双槐树遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "shuanghuaishu"
         },
         {
           "id": "shuanghuaishu_r2",
           "name": "尖底瓶",
-          "summary": "「双槐树遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「双槐树遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "shuanghuaishu"
         }
       ]
     },
@@ -1614,12 +1673,14 @@
         {
           "id": "dahe_r1",
           "name": "彩陶盆",
-          "summary": "「大河村遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「大河村遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "dahe"
         },
         {
           "id": "dahe_r2",
           "name": "尖底瓶",
-          "summary": "「大河村遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「大河村遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "dahe"
         }
       ]
     },
@@ -1683,12 +1744,14 @@
         {
           "id": "xishan_r1",
           "name": "彩陶盆",
-          "summary": "「西山古城」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「西山古城」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "xishan"
         },
         {
           "id": "xishan_r2",
           "name": "尖底瓶",
-          "summary": "「西山古城」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「西山古城」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "xishan"
         }
       ]
     },
@@ -1747,12 +1810,14 @@
         {
           "id": "qingtai_r1",
           "name": "彩陶盆",
-          "summary": "「青台遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「青台遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "qingtai"
         },
         {
           "id": "qingtai_r2",
           "name": "尖底瓶",
-          "summary": "「青台遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「青台遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "qingtai"
         }
       ]
     },
@@ -1810,17 +1875,20 @@
         {
           "id": "wangchenggang_r1",
           "name": "青铜礼器",
-          "summary": "「王城岗遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「王城岗遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "wangchenggang"
         },
         {
           "id": "wangchenggang_r2",
           "name": "卜骨",
-          "summary": "「王城岗遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「王城岗遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "wangchenggang"
         },
         {
           "id": "wangchenggang_r3",
           "name": "玉礼器",
-          "summary": "「王城岗遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「王城岗遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "wangchenggang"
         }
       ]
     },
@@ -1882,17 +1950,20 @@
         {
           "id": "xiaoshuangqiao_r1",
           "name": "青铜礼器",
-          "summary": "「小双桥遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「小双桥遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "xiaoshuangqiao"
         },
         {
           "id": "xiaoshuangqiao_r2",
           "name": "卜骨",
-          "summary": "「小双桥遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「小双桥遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "xiaoshuangqiao"
         },
         {
           "id": "xiaoshuangqiao_r3",
           "name": "玉礼器",
-          "summary": "「小双桥遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「小双桥遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "xiaoshuangqiao"
         }
       ]
     },
@@ -1949,17 +2020,20 @@
         {
           "id": "zhengzhou_shangcheng_r1",
           "name": "青铜礼器",
-          "summary": "「郑州商城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「郑州商城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "zhengzhou_shangcheng"
         },
         {
           "id": "zhengzhou_shangcheng_r2",
           "name": "卜骨",
-          "summary": "「郑州商城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「郑州商城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "zhengzhou_shangcheng"
         },
         {
           "id": "zhengzhou_shangcheng_r3",
           "name": "玉礼器",
-          "summary": "「郑州商城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「郑州商城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "zhengzhou_shangcheng"
         }
       ]
     },
@@ -2021,17 +2095,20 @@
         {
           "id": "zhenghan_city_r1",
           "name": "青铜礼器",
-          "summary": "「郑韩故城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「郑韩故城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "zhenghan_city"
         },
         {
           "id": "zhenghan_city_r2",
           "name": "卜骨",
-          "summary": "「郑韩故城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「郑韩故城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "zhenghan_city"
         },
         {
           "id": "zhenghan_city_r3",
           "name": "玉礼器",
-          "summary": "「郑韩故城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「郑韩故城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "zhenghan_city"
         }
       ]
     },
@@ -2101,12 +2178,14 @@
         {
           "id": "zheng_chekeng_r1",
           "name": "随葬陶器",
-          "summary": "「郑韩故城车马坑」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。"
+          "summary": "「郑韩故城车马坑」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。",
+          "siteId": "zheng_chekeng"
         },
         {
           "id": "zheng_chekeng_r2",
           "name": "玉殓器",
-          "summary": "「郑韩故城车马坑」相关玉殓器：随葬玉器，见于较高等级墓葬。"
+          "summary": "「郑韩故城车马坑」相关玉殓器：随葬玉器，见于较高等级墓葬。",
+          "siteId": "zheng_chekeng"
         }
       ]
     },
@@ -2168,17 +2247,20 @@
         {
           "id": "zhongyue_temple_r1",
           "name": "碑刻",
-          "summary": "「中岳庙」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「中岳庙」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "zhongyue_temple"
         },
         {
           "id": "zhongyue_temple_r2",
           "name": "琉璃构件",
-          "summary": "「中岳庙」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「中岳庙」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "zhongyue_temple"
         },
         {
           "id": "zhongyue_temple_r3",
           "name": "匾额题记",
-          "summary": "「中岳庙」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「中岳庙」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "zhongyue_temple"
         }
       ]
     },
@@ -2237,17 +2319,20 @@
         {
           "id": "guandu_r1",
           "name": "碑刻",
-          "summary": "「官渡古战场」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「官渡古战场」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "guandu"
         },
         {
           "id": "guandu_r2",
           "name": "琉璃构件",
-          "summary": "「官渡古战场」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「官渡古战场」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "guandu"
         },
         {
           "id": "guandu_r3",
           "name": "匾额题记",
-          "summary": "「官渡古战场」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「官渡古战场」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "guandu"
         }
       ]
     },
@@ -2309,17 +2394,20 @@
         {
           "id": "shaolin_temple_r1",
           "name": "碑刻",
-          "summary": "「少林寺」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「少林寺」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "shaolin_temple"
         },
         {
           "id": "shaolin_temple_r2",
           "name": "琉璃构件",
-          "summary": "「少林寺」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「少林寺」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "shaolin_temple"
         },
         {
           "id": "shaolin_temple_r3",
           "name": "匾额题记",
-          "summary": "「少林寺」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「少林寺」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "shaolin_temple"
         }
       ]
     },
@@ -2382,17 +2470,20 @@
         {
           "id": "songyue_pagoda_r1",
           "name": "碑刻",
-          "summary": "「嵩岳寺塔」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「嵩岳寺塔」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "songyue_pagoda"
         },
         {
           "id": "songyue_pagoda_r2",
           "name": "琉璃构件",
-          "summary": "「嵩岳寺塔」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「嵩岳寺塔」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "songyue_pagoda"
         },
         {
           "id": "songyue_pagoda_r3",
           "name": "匾额题记",
-          "summary": "「嵩岳寺塔」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「嵩岳寺塔」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "songyue_pagoda"
         }
       ]
     },
@@ -2456,17 +2547,20 @@
         {
           "id": "gongyi_grottoes_r1",
           "name": "造像碑",
-          "summary": "「巩义石窟寺」相关造像碑：窟龛造像碑刻，代表石窟雕刻艺术。"
+          "summary": "「巩义石窟寺」相关造像碑：窟龛造像碑刻，代表石窟雕刻艺术。",
+          "siteId": "gongyi_grottoes"
         },
         {
           "id": "gongyi_grottoes_r2",
           "name": "礼佛图浮雕",
-          "summary": "「巩义石窟寺」相关礼佛图浮雕：供养礼佛题材浮雕，反映信仰与艺术交流。"
+          "summary": "「巩义石窟寺」相关礼佛图浮雕：供养礼佛题材浮雕，反映信仰与艺术交流。",
+          "siteId": "gongyi_grottoes"
         },
         {
           "id": "gongyi_grottoes_r3",
           "name": "题记刻石",
-          "summary": "「巩义石窟寺」相关题记刻石：窟区题记刻石，保存营建或巡礼信息。"
+          "summary": "「巩义石窟寺」相关题记刻石：窟区题记刻石，保存营建或巡礼信息。",
+          "siteId": "gongyi_grottoes"
         }
       ]
     },
@@ -2535,12 +2629,14 @@
         {
           "id": "gongyi_kiln_r1",
           "name": "青瓷残片",
-          "summary": "「巩义窑址」相关青瓷残片：窑址堆积中的典型青瓷器残件。"
+          "summary": "「巩义窑址」相关青瓷残片：窑址堆积中的典型青瓷器残件。",
+          "siteId": "gongyi_kiln"
         },
         {
           "id": "gongyi_kiln_r2",
           "name": "窑具",
-          "summary": "「巩义窑址」相关窑具：支钉、垫饼等装烧用具，反映装烧工艺。"
+          "summary": "「巩义窑址」相关窑具：支钉、垫饼等装烧用具，反映装烧工艺。",
+          "siteId": "gongyi_kiln"
         }
       ]
     },
@@ -2602,17 +2698,20 @@
         {
           "id": "dufu_hometown_r1",
           "name": "碑刻",
-          "summary": "「杜甫故里」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「杜甫故里」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "dufu_hometown"
         },
         {
           "id": "dufu_hometown_r2",
           "name": "琉璃构件",
-          "summary": "「杜甫故里」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「杜甫故里」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "dufu_hometown"
         },
         {
           "id": "dufu_hometown_r3",
           "name": "匾额题记",
-          "summary": "「杜甫故里」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「杜甫故里」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "dufu_hometown"
         }
       ]
     },
@@ -2671,17 +2770,20 @@
         {
           "id": "hulao_r1",
           "name": "碑刻",
-          "summary": "「虎牢关」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「虎牢关」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "hulao"
         },
         {
           "id": "hulao_r2",
           "name": "琉璃构件",
-          "summary": "「虎牢关」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「虎牢关」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "hulao"
         },
         {
           "id": "hulao_r3",
           "name": "匾额题记",
-          "summary": "「虎牢关」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「虎牢关」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "hulao"
         }
       ]
     },
@@ -2733,12 +2835,14 @@
         {
           "id": "song_ling_r1",
           "name": "随葬陶器",
-          "summary": "「北宋皇陵」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。"
+          "summary": "「北宋皇陵」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。",
+          "siteId": "song_ling"
         },
         {
           "id": "song_ling_r2",
           "name": "玉殓器",
-          "summary": "「北宋皇陵」相关玉殓器：随葬玉器，见于较高等级墓葬。"
+          "summary": "「北宋皇陵」相关玉殓器：随葬玉器，见于较高等级墓葬。",
+          "siteId": "song_ling"
         }
       ]
     },
@@ -2802,17 +2906,20 @@
         {
           "id": "songyang_academy_r1",
           "name": "碑刻",
-          "summary": "「嵩阳书院」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「嵩阳书院」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "songyang_academy"
         },
         {
           "id": "songyang_academy_r2",
           "name": "琉璃构件",
-          "summary": "「嵩阳书院」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「嵩阳书院」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "songyang_academy"
         },
         {
           "id": "songyang_academy_r3",
           "name": "匾额题记",
-          "summary": "「嵩阳书院」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「嵩阳书院」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "songyang_academy"
         }
       ]
     },
@@ -2876,17 +2983,20 @@
         {
           "id": "qifeng_r1",
           "name": "青铜礼器",
-          "summary": "「启封故城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「启封故城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "qifeng"
         },
         {
           "id": "qifeng_r2",
           "name": "卜骨",
-          "summary": "「启封故城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「启封故城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "qifeng"
         },
         {
           "id": "qifeng_r3",
           "name": "玉礼器",
-          "summary": "「启封故城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「启封故城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "qifeng"
         }
       ]
     },
@@ -2950,17 +3060,20 @@
         {
           "id": "dongjing_r1",
           "name": "青铜礼器",
-          "summary": "「北宋东京城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「北宋东京城」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "dongjing"
         },
         {
           "id": "dongjing_r2",
           "name": "卜骨",
-          "summary": "「北宋东京城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「北宋东京城」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "dongjing"
         },
         {
           "id": "dongjing_r3",
           "name": "玉礼器",
-          "summary": "「北宋东京城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「北宋东京城」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "dongjing"
         }
       ]
     },
@@ -3024,17 +3137,20 @@
         {
           "id": "chengluo_r1",
           "name": "青铜礼器",
-          "summary": "「城摞城遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「城摞城遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "chengluo"
         },
         {
           "id": "chengluo_r2",
           "name": "卜骨",
-          "summary": "「城摞城遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「城摞城遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "chengluo"
         },
         {
           "id": "chengluo_r3",
           "name": "玉礼器",
-          "summary": "「城摞城遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「城摞城遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "chengluo"
         }
       ]
     },
@@ -3096,17 +3212,20 @@
         {
           "id": "daxiangguo_temple_r1",
           "name": "碑刻",
-          "summary": "「大相国寺」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「大相国寺」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "daxiangguo_temple"
         },
         {
           "id": "daxiangguo_temple_r2",
           "name": "琉璃构件",
-          "summary": "「大相国寺」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「大相国寺」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "daxiangguo_temple"
         },
         {
           "id": "daxiangguo_temple_r3",
           "name": "匾额题记",
-          "summary": "「大相国寺」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「大相国寺」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "daxiangguo_temple"
         }
       ]
     },
@@ -3168,17 +3287,20 @@
         {
           "id": "zhouqiao_r1",
           "name": "碑刻",
-          "summary": "「州桥遗址」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「州桥遗址」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "zhouqiao"
         },
         {
           "id": "zhouqiao_r2",
           "name": "琉璃构件",
-          "summary": "「州桥遗址」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「州桥遗址」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "zhouqiao"
         },
         {
           "id": "zhouqiao_r3",
           "name": "匾额题记",
-          "summary": "「州桥遗址」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「州桥遗址」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "zhouqiao"
         }
       ]
     },
@@ -3230,17 +3352,20 @@
         {
           "id": "kaifeng_wall_r1",
           "name": "碑刻",
-          "summary": "「开封城墙」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「开封城墙」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "kaifeng_wall"
         },
         {
           "id": "kaifeng_wall_r2",
           "name": "琉璃构件",
-          "summary": "「开封城墙」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「开封城墙」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "kaifeng_wall"
         },
         {
           "id": "kaifeng_wall_r3",
           "name": "匾额题记",
-          "summary": "「开封城墙」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「开封城墙」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "kaifeng_wall"
         }
       ]
     },
@@ -3299,17 +3424,20 @@
         {
           "id": "yuefei_zhuxian_r1",
           "name": "碑刻",
-          "summary": "「朱仙镇岳飞庙」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「朱仙镇岳飞庙」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "yuefei_zhuxian"
         },
         {
           "id": "yuefei_zhuxian_r2",
           "name": "琉璃构件",
-          "summary": "「朱仙镇岳飞庙」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「朱仙镇岳飞庙」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "yuefei_zhuxian"
         },
         {
           "id": "yuefei_zhuxian_r3",
           "name": "匾额题记",
-          "summary": "「朱仙镇岳飞庙」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「朱仙镇岳飞庙」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "yuefei_zhuxian"
         }
       ]
     },
@@ -3371,17 +3499,20 @@
         {
           "id": "fanta_r1",
           "name": "碑刻",
-          "summary": "「繁塔」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「繁塔」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "fanta"
         },
         {
           "id": "fanta_r2",
           "name": "琉璃构件",
-          "summary": "「繁塔」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「繁塔」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "fanta"
         },
         {
           "id": "fanta_r3",
           "name": "匾额题记",
-          "summary": "「繁塔」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「繁塔」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "fanta"
         }
       ]
     },
@@ -3444,17 +3575,20 @@
         {
           "id": "iron_pagoda_r1",
           "name": "碑刻",
-          "summary": "「铁塔」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「铁塔」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "iron_pagoda"
         },
         {
           "id": "iron_pagoda_r2",
           "name": "琉璃构件",
-          "summary": "「铁塔」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「铁塔」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "iron_pagoda"
         },
         {
           "id": "iron_pagoda_r3",
           "name": "匾额题记",
-          "summary": "「铁塔」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「铁塔」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "iron_pagoda"
         }
       ]
     },
@@ -3506,12 +3640,14 @@
         {
           "id": "xishuipo_r1",
           "name": "随葬陶器",
-          "summary": "「西水坡遗址」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。"
+          "summary": "「西水坡遗址」相关随葬陶器：墓葬组合陶器，反映葬俗与器用制度。",
+          "siteId": "xishuipo"
         },
         {
           "id": "xishuipo_r2",
           "name": "玉殓器",
-          "summary": "「西水坡遗址」相关玉殓器：随葬玉器，见于较高等级墓葬。"
+          "summary": "「西水坡遗址」相关玉殓器：随葬玉器，见于较高等级墓葬。",
+          "siteId": "xishuipo"
         }
       ]
     },
@@ -3573,12 +3709,14 @@
         {
           "id": "tieqiu_r1",
           "name": "彩陶盆",
-          "summary": "「铁丘遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「铁丘遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "tieqiu"
         },
         {
           "id": "tieqiu_r2",
           "name": "尖底瓶",
-          "summary": "「铁丘遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「铁丘遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "tieqiu"
         }
       ]
     },
@@ -3636,12 +3774,14 @@
         {
           "id": "mazhuang_r1",
           "name": "彩陶盆",
-          "summary": "「马庄遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。"
+          "summary": "「马庄遗址」相关彩陶盆：典型彩陶器，见于遗址生活区堆积。",
+          "siteId": "mazhuang"
         },
         {
           "id": "mazhuang_r2",
           "name": "尖底瓶",
-          "summary": "「马庄遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。"
+          "summary": "「马庄遗址」相关尖底瓶：汲水陶器，反映先民日常取水与陶器工艺。",
+          "siteId": "mazhuang"
         }
       ]
     },
@@ -3706,17 +3846,20 @@
         {
           "id": "zilu_tomb_r1",
           "name": "碑刻",
-          "summary": "「子路墓祠」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「子路墓祠」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "zilu_tomb"
         },
         {
           "id": "zilu_tomb_r2",
           "name": "琉璃构件",
-          "summary": "「子路墓祠」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「子路墓祠」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "zilu_tomb"
         },
         {
           "id": "zilu_tomb_r3",
           "name": "匾额题记",
-          "summary": "「子路墓祠」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「子路墓祠」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "zilu_tomb"
         }
       ]
     },
@@ -3768,17 +3911,20 @@
         {
           "id": "qicheng_r1",
           "name": "青铜礼器",
-          "summary": "「戚城遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「戚城遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "qicheng"
         },
         {
           "id": "qicheng_r2",
           "name": "卜骨",
-          "summary": "「戚城遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「戚城遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "qicheng"
         },
         {
           "id": "qicheng_r3",
           "name": "玉礼器",
-          "summary": "「戚城遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「戚城遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "qicheng"
         }
       ]
     },
@@ -3840,17 +3986,20 @@
         {
           "id": "gaocheng_r1",
           "name": "青铜礼器",
-          "summary": "「高城遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。"
+          "summary": "「高城遗址」相关青铜礼器：都邑祭祀与礼仪用器，象征早期国家礼制。",
+          "siteId": "gaocheng"
         },
         {
           "id": "gaocheng_r2",
           "name": "卜骨",
-          "summary": "「高城遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。"
+          "summary": "「高城遗址」相关卜骨：占卜遗存，见于都邑宗庙或宫殿区相关堆积。",
+          "siteId": "gaocheng"
         },
         {
           "id": "gaocheng_r3",
           "name": "玉礼器",
-          "summary": "「高城遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。"
+          "summary": "「高城遗址」相关玉礼器：玉璧/玉璋等礼玉，体现都邑等级与祭祀体系。",
+          "siteId": "gaocheng"
         }
       ]
     },
@@ -3909,17 +4058,20 @@
         {
           "id": "huiluan_r1",
           "name": "碑刻",
-          "summary": "「回銮碑」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。"
+          "summary": "「回銮碑」相关碑刻：建筑相关碑记，载营建沿革或捐修信息。",
+          "siteId": "huiluan"
         },
         {
           "id": "huiluan_r2",
           "name": "琉璃构件",
-          "summary": "「回銮碑」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。"
+          "summary": "「回銮碑」相关琉璃构件：屋面琉璃瓦件或脊饰，体现建筑等级。",
+          "siteId": "huiluan"
         },
         {
           "id": "huiluan_r3",
           "name": "匾额题记",
-          "summary": "「回銮碑」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。"
+          "summary": "「回銮碑」相关匾额题记：建筑本体匾联或墙垣题记，具历史信息。",
+          "siteId": "huiluan"
         }
       ]
     }

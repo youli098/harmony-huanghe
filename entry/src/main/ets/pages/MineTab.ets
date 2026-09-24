@@ -655,7 +655,9 @@ export struct MineTab {
                       .padding({ left: 5, right: 5, top: 1, bottom: 1 })
                       .borderRadius(4)
                       .backgroundColor(f.kind === 'relic' ? '#B45309' : '#D97706')
-                    Text(f.title !== undefined && f.title.length > 0 ? f.title : this.siteName(f.siteId))
+                    Text(f.title !== undefined && f.title.length > 0
+                      ? (f.kind === 'site' || f.kind === undefined ? this.siteName(f.siteId) : f.title)
+                      : this.siteName(f.siteId))
                       .fontSize(14)
                       .fontWeight(FontWeight.Bold)
                       .fontColor(Theme.text)

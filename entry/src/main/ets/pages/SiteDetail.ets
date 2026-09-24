@@ -220,6 +220,11 @@ export struct SiteDetail {
     this.showNoteInput = true;
   }
 
+  clearNoteTarget(): void {
+    this.noteTarget = null;
+    this.showNoteInput = false;
+  }
+
   /**
    * 切换一个收藏标签（含自定义主题标签，加分项 1：自定义文化主题标签灵活归类）
    * 每次变更立即写回 KVStore，随 autoSync 跨设备同步
@@ -591,6 +596,21 @@ export struct SiteDetail {
                 }
 
                 // 写笔记（标签可选：默认沿用上方选中的标签）
+                if (this.noteTarget !== null) {
+                  Row({ space: 6 }) {
+                    Text(`笔记目标：${this.noteTarget.title}`)
+                      .fontSize(10)
+                      .fontColor(Theme.primaryDeep)
+                      .layoutWeight(1)
+                    Text('取消')
+                      .fontSize(10)
+                      .fontColor(Theme.text2)
+                      .onClick(() => {
+                        this.clearNoteTarget();
+                      })
+                  }
+                  .width('100%')
+                }
                 Text(this.noteTag.length > 0 ? `笔记将带标签「${this.noteTag}」` : '笔记标签可选，不选也可保存')
                   .fontSize(10)
                   .fontColor(Theme.text2)
@@ -892,11 +912,20 @@ export struct SiteDetail {
                         .fontColor(Theme.text2)
                         .layoutWeight(1)
                         .maxLines(2)
+                      Text('进遗址 ›')
+                        .fontSize(10)
+                        .fontColor(Theme.primary)
                     }
                     .width('100%')
                     .padding(8)
                     .borderRadius(RADIUS_MD)
                     .backgroundColor(Theme.primarySoft)
+                    .onClick(() => {
+                      const sid = r.siteId.length > 0 ? r.siteId : (this.site ? this.site.id : '');
+                      if (sid.length > 0) {
+                        this.openDetail(sid);
+                      }
+                    })
                   }, (r: SiteRelic) => r.id)
                 }
                 .alignItems(HorizontalAlign.Start)

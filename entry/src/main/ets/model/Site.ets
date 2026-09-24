@@ -56,6 +56,8 @@ export interface SiteRelic {
   id: string;
   name: string;
   summary: string;
+  /** 所属遗址 id（跨站推荐回跳用） */
+  siteId: string;
 }
 
 export interface Site {

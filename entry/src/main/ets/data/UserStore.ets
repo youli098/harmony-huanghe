@@ -347,18 +347,31 @@ export class UserStore {
     };
   }
 
-  /** 旧数据归一：fav:{siteId} 视为遗址级收藏 */
+  /** 旧数据归一：fav:{siteId} 视为遗址级收藏；title 回填遗址名 */
   private normalizeFav(raw: FavEntry, fallbackKey: string): FavEntry {
-    if (raw.kind !== undefined && raw.siteId !== undefined && raw.itemKey !== undefined) {
+    const hasKind: boolean = raw.kind !== undefined && raw.siteId !== undefined && raw.itemKey !== undefined;
+    if (hasKind) {
       return raw;
     }
-    const siteId: string = raw.siteId !== undefined ? raw.siteId : raw.id;
+    let siteId: string = raw.siteId !== undefined ? raw.siteId : raw.id;
+    // 旧 key 形如 fav:{siteId}
+    if (fallbackKey.indexOf('fav:') === 0) {
+      const rest: string = fallbackKey.substring(4);
+      if (rest.indexOf(':') < 0 && rest.length > 0) {
+        siteId = rest;
+      }
+    }
+    let title: string = siteId;
+    // 尝试从内容仓解析遗址名（UserStore 不直接依赖 SiteRepository，用 id 前缀兜底）
+    if (raw.title !== undefined && raw.title.length > 0 && raw.title !== raw.id) {
+      title = raw.title;
+    }
     return {
       id: `site:${siteId}:${siteId}`,
       kind: 'site',
       siteId: siteId,
       itemKey: siteId,
-      title: siteId,
+      title: title,
       ts: raw.ts,
       tags: raw.tags !== undefined ? raw.tags : []
     };
@@ -405,21 +418,29 @@ export class UserStore {
     }
   }
 
-  /** 全部收藏（前缀查询，含旧式 key 归一） */
+  /** 全部收藏（前缀查询，含旧式 key 归一；按归一后 id 去重，避免旧/新键双份） */
   async getAllFavs(): Promise<FavEntry[]> {
     const store = this.assertReady();
-    const out: FavEntry[] = [];
+    const byId: Map<string, FavEntry> = new Map();
     try {
       const entries = await store.getEntries('fav:');
       entries.forEach((e: distributedKVStore.Entry) => {
         if (typeof e.value.value === 'string') {
           this.rememberTs(e.key, e.value.value as string);
-          out.push(this.normalizeFav(JSON.parse(e.value.value as string) as FavEntry, e.key));
+          const f = this.normalizeFav(JSON.parse(e.value.value as string) as FavEntry, e.key);
+          // 同一内容的新键优先于旧键
+          if (!byId.has(f.id) || e.key.indexOf(f.id) >= 0) {
+            byId.set(f.id, f);
+          }
         }
       });
     } catch (e) {
       logError('getAllFavs failed', e as Error);
     }
+    const out: FavEntry[] = [];
+    byId.forEach((f: FavEntry) => {
+      out.push(f);
+    });
     return out;
   }
 
@@ -594,7 +615,10 @@ export class UserStore {
       });
       if (f.kind === 'site' || f.kind === undefined) {
         const prev = nodeMap.get(f.siteId);
-        const tags = f.tags;
+        const tags: string[] = [];
+        f.tags.forEach((t: string) => {
+          tags.push(t);
+        });
         if (prev) {
           tags.forEach((t: string) => {
             if (prev.tags.indexOf(t) < 0) {

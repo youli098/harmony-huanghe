@@ -50,6 +50,8 @@ for s in sites:
         ids.append(r.get('id', ''))
         if not r.get('name'):
             errors.append(f"empty relic name in {s['id']}")
+        if r.get('siteId') != s.get('id'):
+            errors.append(f"relic {r.get('id')} siteId mismatch")
 if missing:
     errors.append(f'{missing} sites with <2 relics')
 else:
