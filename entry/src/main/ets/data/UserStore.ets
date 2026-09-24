@@ -727,10 +727,10 @@ export class UserStore {
     await this.putAndCache(`backup:${pkg.ts}`, json);
     await this.saveGraphSnapshot(graph);
     this.triggerSync();
-    const total: number = pkg.favs.length + pkg.notes.length + pkg.coedits.length + pkg.docs.length
-      + pkg.progresses.length;
+    const total: number = favs.length + notes.length + pkg.coedits.length + pkg.docs.length
+      + progresses.length;
     logInfo(`backupAll done, ${total} records`);
-    return `已备份 ${total} 条（收藏 ${pkg.favs.length} / 笔记 ${pkg.notes.length} / 共建 ${pkg.coedits.length} / 文档 ${pkg.docs.length} / 进度 ${pkg.progresses.length} / 图谱节点 ${graph.nodes.length}）`;
+    return `已备份 ${total} 条（收藏 ${favs.length} / 笔记 ${notes.length} / 共建 ${pkg.coedits.length} / 文档 ${pkg.docs.length} / 进度 ${progresses.length} / 图谱节点 ${graph.nodes.length}）`;
   }
 
   /** 读取最近一次备份包信息（不写入任何数据，用于界面展示） */
