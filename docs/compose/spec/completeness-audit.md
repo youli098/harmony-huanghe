@@ -3,7 +3,7 @@ feature: completeness-audit
 status: delivered
 updated: 2026-09-14
 branch: compose/completeness-audit
-commits: 2c6470e..2c6470e
+commits: 2c6470e..2c6470e  # docs commit 08dde58 excluded
 ---
 
 # 黄河记忆 · 全项目完整性审计
