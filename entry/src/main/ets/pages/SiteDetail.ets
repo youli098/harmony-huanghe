@@ -320,11 +320,16 @@ export struct SiteDetail {
   /** 构建知识节点网络：同年代 3 + 同城市 2 + 同类型 2，去重、不含自身，最多 7 个 */
   private graphNodes(): GraphNode[] {
     const out: GraphNode[] = [];
-    if (!this.site) {
+    const cur: Site | null = this.site;
+    if (cur === null) {
       return out;
     }
+    const selfId: string = cur.id;
+    const selfEra: string = cur.era;
+    const selfCity: string = cur.city;
+    const selfType: string = cur.type;
     const push = (s: Site, rel: string): void => {
-      if (out.length >= 7 || s.id === this.site!.id) {
+      if (out.length >= 7 || s.id === selfId) {
         return;
       }
       let dup = false;
@@ -339,22 +344,22 @@ export struct SiteDetail {
       out.push({ id: s.id, name: s.name, rel: rel });
     };
     SiteRepository.getAll().forEach((s: Site) => {
-      if (s.era === this.site!.era && s.city === this.site!.city) {
+      if (s.era === selfEra && s.city === selfCity) {
         push(s, 'era');
       }
     });
     SiteRepository.getAll().forEach((s: Site) => {
-      if (s.era === this.site!.era && s.city !== this.site!.city) {
+      if (s.era === selfEra && s.city !== selfCity) {
         push(s, 'era');
       }
     });
     SiteRepository.getAll().forEach((s: Site) => {
-      if (s.city === this.site!.city && s.era !== this.site!.era) {
+      if (s.city === selfCity && s.era !== selfEra) {
         push(s, 'city');
       }
     });
     SiteRepository.getAll().forEach((s: Site) => {
-      if (s.type === this.site!.type && s.era !== this.site!.era && s.city !== this.site!.city) {
+      if (s.type === selfType && s.era !== selfEra && s.city !== selfCity) {
         push(s, 'type');
       }
     });
@@ -981,7 +986,7 @@ export struct SiteDetail {
                             .fontSize(11)
                             .fontColor(Theme.text2)
                             .layoutWeight(1)
-                          if (r.era === this.site.era) {
+                          if (this.site && r.era === this.site.era) {
                             Text('同年代')
                               .fontSize(9)
                               .fontColor('#FFFFFF')
@@ -989,7 +994,7 @@ export struct SiteDetail {
                               .borderRadius(6)
                               .backgroundColor('#D97706')
                           }
-                          if (r.city === this.site!.city) {
+                          if (this.site && r.city === this.site.city) {
                             Text('同城市')
                               .fontSize(9)
                               .fontColor('#FFFFFF')
@@ -997,7 +1002,7 @@ export struct SiteDetail {
                               .borderRadius(6)
                               .backgroundColor('#3A93A8')
                           }
-                          if (r.type === this.site!.type) {
+                          if (this.site && r.type === this.site.type) {
                             Text('同类型')
                               .fontSize(9)
                               .fontColor('#FFFFFF')
