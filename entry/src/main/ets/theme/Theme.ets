@@ -1,0 +1,235 @@
+/**
+ * 黄河记忆 · 全局设计规范
+ * 浅色 / 深夜，色板与 campus-assistant-kali 对齐。
+ *
+ * 毛玻璃配方（关键）：
+ *   1) 背景必须「有东西可糊」——渐变 + 光斑，不能纯色
+ *   2) 卡片底色半透明 + backgroundEffect（= CSS backdrop-filter）
+ *   3) 深夜玻璃更透（0.42~0.5），配琥珀 inset 高光描边
+ */
+
+interface Palette {
+  bg: string;
+  bg2: string;
+  bg3: string;
+  text: string;
+  text2: string;
+  text3: string;
+  primary: string;
+  primaryDeep: string;
+  primarySoft: string;
+  divider: string;
+  muted: string;
+  iconPlate: string;
+  iconInk: string;
+  /** 卡片玻璃底（半透明，必须透） */
+  glassColor: string;
+  /** 导航胶囊玻璃底（比卡片更透） */
+  navGlass: string;
+  glassBorder: string;
+  /** 玻璃上沿高光（浅色白 / 夜间琥珀） */
+  glassHighlight: string;
+  /** 卡片偏实底（暖棕，不是纯黑）——与 backgroundEffect 叠用 */
+  cardFill: string;
+  /** 底部弹层面板底色 */
+  sheetBg: string;
+  shadow: string;
+  inputBg: string;
+  scrim: string;
+  navLine: string;
+  ring: string;
+}
+
+const LIGHT: Palette = {
+  bg: '#FFFBF5',
+  bg2: '#FFF6E9',
+  bg3: '#FFEFDB',
+  text: '#3E3832',
+  text2: '#7C7367',
+  text3: '#B8AC9A',
+  primary: '#D97706',
+  primaryDeep: '#B45309',
+  primarySoft: 'rgba(217, 119, 6, 0.12)',
+  divider: '#EDE4D5',
+  muted: '#F5EFE6',
+  iconPlate: '#FFE3B3',
+  iconInk: '#5B4222',
+  // 参考 .glass --glass-bg
+  glassColor: 'rgba(255, 255, 255, 0.62)',
+  navGlass: 'rgba(255, 255, 255, 0.55)',
+  glassBorder: 'rgba(255, 255, 255, 0.65)',
+  glassHighlight: 'rgba(255, 255, 255, 0.85)',
+  cardFill: 'rgba(255, 255, 255, 0.58)',
+  sheetBg: 'rgba(255, 252, 246, 0.97)',
+  shadow: 'rgba(217, 119, 6, 0.18)',
+  inputBg: 'rgba(255, 255, 255, 0.72)',
+  scrim: 'rgba(60, 40, 10, 0.35)',
+  navLine: 'rgba(255, 255, 255, 0.95)',
+  ring: 'rgba(255, 255, 255, 0.8)',
+};
+
+const DARK: Palette = {
+  // 比参考 #1C1714 稍亮一档，避免「死黑」
+  bg: '#2A231E',
+  bg2: '#322821',
+  bg3: '#3D332A',
+  text: '#F5EFE6',
+  text2: '#B8AC9A',
+  text3: '#8A7E70',
+  primary: '#F59E0B',
+  primaryDeep: '#FCD34D',
+  primarySoft: 'rgba(245, 158, 11, 0.14)',
+  divider: '#4A3E34',
+  muted: '#3A3028',
+  iconPlate: '#4A3C2E',
+  iconInk: '#F0D9A8',
+  glassColor: 'rgba(68, 56, 46, 0.48)',
+  navGlass: 'rgba(52, 42, 34, 0.36)',
+  glassBorder: 'rgba(245, 239, 230, 0.14)',
+  glassHighlight: 'rgba(253, 230, 138, 0.28)',
+  cardFill: 'rgba(72, 58, 46, 0.55)',
+  sheetBg: 'rgba(58, 48, 40, 0.94)',
+  shadow: 'rgba(0, 0, 0, 0.42)',
+  inputBg: 'rgba(78, 64, 52, 0.72)',
+  scrim: 'rgba(0, 0, 0, 0.55)',
+  navLine: 'rgba(253, 230, 138, 0.55)',
+  ring: 'rgba(245, 239, 230, 0.14)',
+};
+
+export function isDark(): boolean {
+  return AppStorage.get<boolean>('isDark') === true;
+}
+
+function P(): Palette {
+  return isDark() ? DARK : LIGHT;
+}
+
+export class Theme {
+  static get bg(): string { return P().bg; }
+  static get bg2(): string { return P().bg2; }
+  static get bg3(): string { return P().bg3; }
+  static get text(): string { return P().text; }
+  static get text2(): string { return P().text2; }
+  static get text3(): string { return P().text3; }
+  static get primary(): string { return P().primary; }
+  static get primaryDeep(): string { return P().primaryDeep; }
+  static get primarySoft(): string { return P().primarySoft; }
+  static get divider(): string { return P().divider; }
+  static get muted(): string { return P().muted; }
+  static get iconPlate(): string { return P().iconPlate; }
+  static get iconInk(): string { return P().iconInk; }
+  static get glassColor(): string { return P().glassColor; }
+  static get navGlass(): string { return P().navGlass; }
+  static get glassBorder(): string { return P().glassBorder; }
+  static get glassHighlight(): string { return P().glassHighlight; }
+  static get cardFill(): string { return P().cardFill; }
+  static get sheetBg(): string { return P().sheetBg; }
+  static get shadowColor(): string { return P().shadow; }
+  static get inputBg(): string { return P().inputBg; }
+  static get scrim(): string { return P().scrim; }
+  static get navLine(): string { return P().navLine; }
+  static get ring(): string { return P().ring; }
+
+  /** backdrop-filter blur：参考卡片 20px / 暗色略强 */
+  static get blurRadius(): number {
+    return isDark() ? 24 : 20;
+  }
+  /** saturate：参考 180% */
+  static get saturation(): number {
+    return isDark() ? 1.8 : 1.8;
+  }
+  static get glassShadow(): ShadowOptions {
+    return {
+      radius: 32,
+      color: P().shadow,
+      offsetX: 0,
+      offsetY: 8
+    };
+  }
+}
+
+// ===== 兼容旧 import =====
+export const COLOR_TEXT: string = LIGHT.text;
+export const COLOR_TEXT_SECOND: string = LIGHT.text2;
+export const COLOR_TEXT_THIRD: string = LIGHT.text3;
+export const COLOR_PRIMARY: string = LIGHT.primary;
+export const COLOR_PRIMARY_LIGHT: string = '#F59E0B';
+export const COLOR_PRIMARY_DEEP: string = LIGHT.primaryDeep;
+export const COLOR_PRIMARY_SOFT: string = LIGHT.primarySoft;
+export const COLOR_SUCCESS: string = '#16A34A';
+export const COLOR_WARNING: string = '#EAB308';
+export const COLOR_ERROR: string = '#DC2626';
+export const COLOR_INFO: string = '#0EA5E9';
+export const COLOR_DIVIDER: string = LIGHT.divider;
+export const COLOR_MUTED_BG: string = LIGHT.muted;
+export const COLOR_BG: string = LIGHT.bg;
+export const GLASS_BG: string = LIGHT.glassColor;
+export const GLASS_BORDER_COLOR: string = LIGHT.glassBorder;
+export const GLASS_BG_STRONG: string = 'rgba(255, 255, 255, 0.78)';
+export const GLASS_BLUR_RADIUS: number = 20;
+export const GLASS_SATURATION: number = 1.8;
+export const GLASS_SHADOW: ShadowOptions = {
+  radius: 32, color: LIGHT.shadow, offsetX: 0, offsetY: 8
+};
+export const RADIUS_SM: number = 8;
+export const RADIUS_MD: number = 14;
+export const RADIUS_LG: number = 20;
+export const RADIUS_XL: number = 28;
+export const STATUS_BAR_PAD: number = 36;
+export const BLOB_BLUR: number = 60;
+
+/**
+ * 页面背景：必须「有内容可糊」。
+ * 参考 body：双 radial 琥珀光斑 + 165° 线性底。
+ * 光斑做强一点，毛玻璃才透得出磨砂质感。
+ */
+@Builder
+export function AppBackground() {
+  Stack() {
+    Column()
+      .width('100%').height('100%')
+      .linearGradient({
+        angle: 165,
+        colors: [[Theme.bg, 0], [Theme.bg2, 0.5], [Theme.bg3, 1]]
+      })
+    // 右上：参考 at 88% -8%
+    Column()
+      .width(460).height(460).borderRadius(230)
+      .backgroundColor('#F59E0B')
+      .opacity(isDark() ? 0.26 : 0.30)
+      .blur(70)
+      .position({ x: 200, y: -180 })
+    // 左上：参考 at 6% 6%
+    Column()
+      .width(320).height(320).borderRadius(160)
+      .backgroundColor('#D97706')
+      .opacity(isDark() ? 0.22 : 0.22)
+      .blur(64)
+      .position({ x: -90, y: 10 })
+    // 下中：第三光斑
+    Column()
+      .width(280).height(280).borderRadius(140)
+      .backgroundColor('#FCD34D')
+      .opacity(isDark() ? 0.18 : 0.22)
+      .blur(56)
+      .position({ x: 150, y: 460 })
+  }
+  .width('100%').height('100%')
+  .clip(true)
+  .position({ x: 0, y: 0 })
+}
+
+export function initTheme(): void {
+  if (AppStorage.get<boolean>('isDark') === undefined) {
+    AppStorage.setOrCreate('isDark', false);
+  }
+  if (AppStorage.get<number>('themeTick') === undefined) {
+    AppStorage.setOrCreate('themeTick', 0);
+  }
+}
+
+export function setDarkMode(on: boolean): void {
+  AppStorage.setOrCreate('isDark', on);
+  const t = AppStorage.get<number>('themeTick');
+  AppStorage.setOrCreate('themeTick', (t === undefined ? 0 : t) + 1);
+}

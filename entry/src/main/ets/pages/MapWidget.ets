@@ -1,0 +1,122 @@
+import { Theme, RADIUS_LG } from '../theme/Theme';
+import { SharedNav } from '../utils/SharedNav';
+
+/**
+ * 城市节点（百分比坐标，随地图自适应缩放）
+ * 底图为 AI 手绘插画 1:1，徽章叠在图上。
+ */
+interface CityPoint {
+  name: string;
+  /** 0~100，相对地图左上角 */
+  x: number;
+  y: number;
+  labelX: number;
+  labelY: number;
+  icon: string;
+}
+
+// 真实西→东：三门峡 → 洛阳 → 郑州 → 开封 → 濮阳（濮阳偏东北）
+// 百分比坐标贴合当前 map_bg 的 S 形河道（左下入图 → 右上出图）
+// 图标用单字，避免 emoji 在部分机型上发糊/缺字
+const CITY_POINTS: CityPoint[] = [
+  { name: '三门峡', x: 16, y: 74, labelX: 22, labelY: 71, icon: '峡' },
+  { name: '洛阳', x: 36, y: 72, labelX: 42, labelY: 69, icon: '洛' },
+  { name: '郑州', x: 56, y: 58, labelX: 50, labelY: 51, icon: '郑' },
+  { name: '开封', x: 72, y: 44, labelX: 78, labelY: 41, icon: '开' },
+  { name: '濮阳', x: 88, y: 28, labelX: 74, labelY: 25, icon: '濮' }
+];
+
+@Component
+export struct MapWidget {
+  @StorageLink('isDark') isDark: boolean = false;
+  @State pulse: number = 1.0;
+
+  aboutToAppear(): void {
+    this.getUIContext().animateTo({
+      duration: 1400,
+      iterations: -1,
+      playMode: PlayMode.Alternate,
+      curve: Curve.EaseInOut
+    }, () => {
+      this.pulse = 1.55;
+    });
+  }
+
+  private openCity(c: CityPoint): void {
+    SharedNav.openCity(
+      this.getUIContext(),
+      `map_city_${c.name}`,
+      c.name,
+      c.icon
+    );
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.TopStart }) {
+      // 底图：正方形自适应宽度，高度跟 aspectRatio，不再写死 320
+      Image($r('app.media.map_bg'))
+        .width('100%')
+        .aspectRatio(1)
+        .borderRadius(RADIUS_LG)
+        .objectFit(ImageFit.Cover)
+        .border({ width: 1, color: Theme.ring })
+        .shadow({ radius: 14, color: 'rgba(140, 90, 20, 0.18)', offsetX: 0, offsetY: 4 })
+
+      ForEach(CITY_POINTS, (c: CityPoint) => {
+        Stack({ alignContent: Alignment.Center }) {
+          Circle({ width: 24, height: 24 })
+            .fill('rgba(217, 119, 6, 0.20)')
+            .scale({ x: this.pulse, y: this.pulse })
+          Circle({ width: 20, height: 20 })
+            .fill('rgba(255, 255, 255, 0.94)')
+            .stroke('rgba(185, 109, 12, 0.55)')
+            .strokeWidth(1.5)
+            .shadow({ radius: 5, color: 'rgba(90, 60, 10, 0.30)', offsetX: 0, offsetY: 2 })
+          Text(c.icon)
+            .fontSize(13)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#5B4222')
+        }
+        .width(44)
+        .height(44)
+        .position({
+          x: `${c.x}%`,
+          y: `${c.y}%`
+        })
+        .translate({ x: -22, y: -22 })
+        .id(`map_city_${c.name}`)
+        .onClick(() => {
+          this.openCity(c);
+        })
+
+        Text(c.name)
+          .fontSize(10)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#5B4222')
+          .maxLines(1)
+          .padding({ left: 4, right: 4, top: 2, bottom: 2 })
+          .backgroundColor('rgba(255, 250, 240, 0.85)')
+          .borderRadius(6)
+          .position({
+            x: `${c.labelX}%`,
+            y: `${c.labelY}%`
+          })
+          // 名称标签必须自己也能点：它在节点之后绘制，会压住节点的一部分热区
+          // （例如郑州的标签正压着节点上半部），不给它回调就等于"点了没反应"
+          .onClick(() => {
+            this.openCity(c);
+          })
+      }, (c: CityPoint) => c.name)
+
+      Text('沿黄五市 · 点击城市看遗产')
+        .fontSize(10)
+        .fontColor('#6B4E26')
+        .padding({ left: 6, right: 6, top: 3, bottom: 3 })
+        .backgroundColor('rgba(255, 250, 240, 0.65)')
+        .borderRadius(8)
+        .position({ x: 10, y: 10 })
+    }
+    .width('100%')
+    .aspectRatio(1)
+  }
+}

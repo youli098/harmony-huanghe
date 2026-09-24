@@ -1,0 +1,20 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "黄河文化数字档案主模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "申忆主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "申忆"
+    },
+    {
+      "name": "distributed_reason",
+      "value": "用于在您的手机与平板之间同步收藏与笔记数据"
+    }
+  ]
+}

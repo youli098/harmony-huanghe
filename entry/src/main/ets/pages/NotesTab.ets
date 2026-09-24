@@ -1,0 +1,802 @@
+import { router } from '@kit.ArkUI';
+import { Site } from '../model/Site';
+import { SiteRepository } from '../data/SiteRepository';
+import { userStore, NoteEntry, DocEntry } from '../data/UserStore';
+import { siteIcon, typeFill } from '../data/SiteIcon';
+import {
+  Theme, RADIUS_MD, RADIUS_LG, AppBackground
+} from '../theme/Theme';
+import { Motion } from '../theme/Motion';
+import { SharedNav } from '../utils/SharedNav';
+
+/** 按遗址分组的列表项（ArkTS 禁止对象字面量当类型，显式声明） */
+interface NoteGroup {
+  siteId: string;
+  siteName: string;
+  notes: NoteEntry[];
+}
+
+/** 常用笔记标签 */
+const NOTE_TAG_OPTIONS: string[] = ['研学心得', '待考证', '随记'];
+
+/**
+ * 笔记页（导航第 3 个 Tab）：全量研学笔记的统一管理入口
+ *
+ * 功能：统计卡（总数/涉及遗址/本周新增）· 关键词搜索 · 标签筛选 ·
+ *       时间流 / 按遗址两种视图 · 卡片直达遗址详情 · 编辑 / 删除 / 新建
+ * 数据源：分布式 KVStore 的 note: 前缀，远端设备写入后经 dataChange 事件
+ *       写 AppStorage(remoteDataChanged)，本页 @Watch 自动重载 —— 跨设备改动即时可见。
+ */
+@Component
+export struct NotesTab {
+  @StorageLink('isDark') isDark: boolean = false;
+  @State allNotes: NoteEntry[] = [];
+  @State allDocs: DocEntry[] = [];
+  @State keyword: string = '';
+  @State selTag: string = '';
+  @State viewMode: string = 'time'; // 'time' | 'site' | 'doc'
+  @State sortDesc: boolean = true; // true=新→旧，false=旧→新
+  @State editOpen: boolean = false;
+  @State sheetIn: number = 0;
+  @State isNew: boolean = false;
+  @State editId: string = '';
+  @State editSiteId: string = '';
+  @State editText: string = '';
+  @State editTag: string = '研学心得';
+  // 知识文档查看弹层
+  @State docViewOpen: boolean = false;
+  @State docContent: string = '';
+  @State docSiteName: string = '';
+  @State mergeMsg: string = '';
+  @StorageProp('remoteDataChanged') @Watch('onRemoteChanged') remoteFlag: number = 0;
+  @StorageProp('notesTick') @Watch('onRemoteChanged') notesTick: number = 0;
+
+  aboutToAppear(): void {
+    // UserStore 可能稍晚 ready，轮询几次直到拿到数据
+    this.reload();
+    let tries = 0;
+    const id = setInterval(() => {
+      tries++;
+      if (userStore.isReady || tries >= 8) {
+        clearInterval(id);
+        this.reload();
+      }
+    }, 200);
+  }
+
+  /** 远端设备写入笔记后自动刷新（分布式同步可视化的一部分） */
+  onRemoteChanged(): void {
+    this.reload();
+  }
+
+  async reload(): Promise<void> {
+    if (!userStore.isReady) {
+      return;
+    }
+    this.allNotes = await userStore.getAllNotes();
+    this.allDocs = await userStore.getAllDocs();
+  }
+
+  /** 筛选后的笔记列表（可切换新→旧 / 旧→新，赛题加分项「排序」） */
+  filteredNotes(): NoteEntry[] {
+    const kw = this.keyword.trim();
+    return this.allNotes
+      .filter((n: NoteEntry) => {
+        if (this.selTag.length > 0 && n.tag !== this.selTag) {
+          return false;
+        }
+        if (kw.length === 0) {
+          return true;
+        }
+        const site: Site | undefined = SiteRepository.getById(n.siteId);
+        const siteName: string = site ? site.name : '';
+        return n.text.indexOf(kw) >= 0 || siteName.indexOf(kw) >= 0 || n.tag.indexOf(kw) >= 0;
+      })
+      .sort((a: NoteEntry, b: NoteEntry) => this.sortDesc ? b.ts - a.ts : a.ts - b.ts);
+  }
+
+  /** 筛选后的按遗址分组 */
+  groupedNotes(): NoteGroup[] {
+    const notes: NoteEntry[] = this.filteredNotes();
+    const groups: NoteGroup[] = [];
+    notes.forEach((n: NoteEntry) => {
+      let idx: number = -1;
+      groups.forEach((x: NoteGroup, i: number) => {
+        if (x.siteId === n.siteId) {
+          idx = i;
+        }
+      });
+      if (idx < 0) {
+        const site: Site | undefined = SiteRepository.getById(n.siteId);
+        const ng: NoteGroup = {
+          siteId: n.siteId,
+          siteName: site ? site.name : n.siteId,
+          notes: [n]
+        };
+        groups.push(ng);
+      } else {
+        groups[idx].notes.push(n);
+      }
+    });
+    return groups;
+  }
+
+  /** 出现过的全部标签（筛选 chips 动态生成） */
+  allTags(): string[] {
+    const tags: string[] = [];
+    this.allNotes.forEach((n: NoteEntry) => {
+      if (n.tag.length > 0 && tags.indexOf(n.tag) < 0) {
+        tags.push(n.tag);
+      }
+    });
+    return tags;
+  }
+
+  /** 毫秒时间戳 → 'yyyy-MM-dd HH:mm' */
+  fmtTime(ts: number): string {
+    const d = new Date(ts);
+    const p = (v: number): string => v < 10 ? '0' + v : '' + v;
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  /** 动态构建 Select 选项（ArkTS 严格模式不用 map 返回对象字面量） */
+  buildTagOptions(): SelectOption[] {
+    const opts: SelectOption[] = [];
+    this.allTags().forEach((t: string) => {
+      opts.push({ value: t });
+    });
+    return opts;
+  }
+
+  /** 遗址选择选项（名称+城市） */
+  buildSiteOptions(): SelectOption[] {
+    const opts: SelectOption[] = [];
+    SiteRepository.getAll().forEach((s: Site) => {
+      opts.push({ value: `${s.name}（${s.city}）` });
+    });
+    return opts;
+  }
+
+  /** 本周（近 7 天）新增数 */
+  weekCount(): number {
+    const week = Date.now() - 7 * 24 * 3600 * 1000;
+    let n = 0;
+    this.allNotes.forEach((x: NoteEntry) => {
+      if (x.ts >= week) {
+        n++;
+      }
+    });
+    return n;
+  }
+
+  openDetail(siteId: string, viewId?: string): void {
+    const s = SiteRepository.getById(siteId);
+    SharedNav.openSite(
+      this.getUIContext(),
+      viewId !== undefined && viewId.length > 0 ? viewId : `note_${siteId}`,
+      siteId,
+      s ? s.name : siteId,
+      siteIcon(siteId)
+    );
+  }
+
+  /** 图标底板按遗址类型取渐变（typeFill 入参是类型，不是 id） */
+  private siteType(siteId: string): string {
+    const s = SiteRepository.getById(siteId);
+    return s ? s.type : '';
+  }
+
+  openNew(): void {
+    this.isNew = true;
+    this.editId = `n${Date.now()}`;
+    this.editSiteId = '';
+    this.editText = '';
+    this.editTag = NOTE_TAG_OPTIONS[0];
+    this.openSheet();
+  }
+
+  openEdit(n: NoteEntry): void {
+    this.isNew = false;
+    this.editId = n.id;
+    this.editSiteId = n.siteId;
+    this.editText = n.text;
+    this.editTag = n.tag;
+    this.openSheet();
+  }
+
+  private openSheet(): void {
+    this.editOpen = true;
+    this.sheetIn = 0;
+    this.getUIContext().animateTo({
+      duration: Motion.POP_ENTER,
+      curve: Motion.EASE_OUT
+    }, () => {
+      this.sheetIn = 1;
+    });
+  }
+
+  private closeSheet(): void {
+    this.getUIContext().animateTo({
+      duration: Motion.POP_EXIT,
+      curve: Motion.EASE_IN
+    }, () => {
+      this.sheetIn = 0;
+    });
+    setTimeout(() => {
+      this.editOpen = false;
+    }, Motion.POP_EXIT);
+  }
+
+  async saveEdit(): Promise<void> {
+    if (this.editSiteId.length === 0 || this.editText.trim().length === 0) {
+      return;
+    }
+    await userStore.saveNote(this.editId, this.editSiteId, this.editText.trim(), this.editTag);
+    this.closeSheet();
+    await this.reload();
+  }
+
+  async removeNote(id: string): Promise<void> {
+    await userStore.deleteNote(id);
+    await this.reload();
+  }
+
+  /**
+   * 合并某遗址的全部笔记为一篇结构化知识文档（加分项 3：多端协同编辑「合并」能力）。
+   * 按时间升序拼接，逐条带标签与时间戳，写入 doc:{siteId} 后随分布式库跨设备同步。
+   */
+  async mergeToDoc(siteId: string): Promise<void> {
+    const site: Site | undefined = SiteRepository.getById(siteId);
+    const siteName: string = site ? site.name : siteId;
+    const notes: NoteEntry[] = this.allNotes
+      .filter((n: NoteEntry) => n.siteId === siteId)
+      .sort((a: NoteEntry, b: NoteEntry) => a.ts - b.ts);
+    if (notes.length === 0) {
+      return;
+    }
+    const p = (v: number): string => v < 10 ? '0' + v : '' + v;
+    const now = new Date();
+    let content = `《${siteName}》研学知识文档\n`;
+    content += `合并 ${notes.length} 条笔记 · 生成于 ${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}\n`;
+    content += '━━━━━━━━━━━━━━━━\n\n';
+    notes.forEach((n: NoteEntry, i: number) => {
+      content += `${i + 1}. 【${n.tag}】${n.text}\n   —— ${this.fmtTime(n.ts)}\n\n`;
+    });
+    await userStore.saveDoc({ siteId: siteId, siteName: siteName, content: content, ts: Date.now() });
+    this.mergeMsg = `已把 ${siteName} 的 ${notes.length} 条笔记合并为知识文档`;
+    await this.reload();
+    // 3 秒后清除提示
+    setTimeout(() => {
+      this.mergeMsg = '';
+    }, 3000);
+  }
+
+  async removeDoc(siteId: string): Promise<void> {
+    await userStore.deleteDoc(siteId);
+    await this.reload();
+  }
+
+  @Builder
+  statCard(icon: string, num: string, label: string) {
+    Column({ space: 2 }) {
+      Text(icon).fontSize(16)
+      Text(num)
+        .fontSize(20)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(Theme.primaryDeep)
+      Text(label)
+        .fontSize(10)
+        .fontColor(Theme.text2)
+    }
+    .layoutWeight(1)
+    .padding({ top: 10, bottom: 10 })
+    .borderRadius(RADIUS_MD)
+    .backgroundColor(Theme.glassColor)
+              .backgroundEffect({
+                radius: Theme.blurRadius,
+                color: Theme.glassColor,
+                saturation: Theme.saturation
+              })
+    .border({ width: 1, color: Theme.glassBorder })
+  }
+
+  @Builder
+  noteCard(n: NoteEntry, showSite: boolean) {
+    Column({ space: 6 }) {
+      if (showSite) {
+        // 遗址行：点击直达详情
+        Row({ space: 8 }) {
+          Stack({ alignContent: Alignment.Center }) {
+            Text(siteIcon(n.siteId)).fontSize(14)
+          }
+          .width(30)
+          .height(30)
+          .borderRadius(8)
+          .linearGradient({
+            angle: 135,
+            colors: [[typeFill(this.siteType(n.siteId)).from, 0], [typeFill(this.siteType(n.siteId)).to, 1]]
+          })
+          .border({ width: 1, color: 'rgba(255, 255, 255, 0.75)' })
+
+          Text(SiteRepository.getById(n.siteId)?.name ?? n.siteId)
+            .fontSize(13)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(Theme.text)
+            .layoutWeight(1)
+          Text('查看 ›')
+            .fontSize(11)
+            .fontColor(Theme.primary)
+        }
+        .width('100%')
+        .id(`note_${n.siteId}`)
+        .onClick(() => {
+          this.openDetail(n.siteId, `note_${n.siteId}`);
+        })
+      }
+
+      Row({ space: 6 }) {
+        Text(`# ${n.tag}`)
+          .fontSize(10)
+          .fontColor(Theme.primaryDeep)
+          .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+          .backgroundColor(Theme.primarySoft)
+          .borderRadius(8)
+        Text(this.fmtTime(n.ts))
+          .fontSize(10)
+          .fontColor(Theme.text2)
+          .layoutWeight(1)
+        // 编辑 / 删除
+        Text('✎')
+          .fontSize(14)
+          .fontColor(Theme.primary)
+          .padding(4)
+          .onClick(() => {
+            this.openEdit(n);
+          })
+        Text('🗑')
+          .fontSize(13)
+          .padding(4)
+          .onClick(() => {
+            this.removeNote(n.id);
+          })
+      }
+      .width('100%')
+
+      Text(n.text)
+        .fontSize(13)
+        .fontColor(Theme.text)
+        .width('100%')
+    }
+    .alignItems(HorizontalAlign.Start)
+    .padding(12)
+    .borderRadius(RADIUS_LG)
+    .backgroundColor(Theme.glassColor)
+              .backgroundEffect({
+                radius: Theme.blurRadius,
+                color: Theme.glassColor,
+                saturation: Theme.saturation
+              })
+    .border({ width: 1, color: Theme.glassBorder })
+    .shadow(Theme.glassShadow)
+  }
+
+  build() {
+    Stack() {
+      AppBackground()
+      Column({ space: 10 }) {
+        Row() {
+          Text('研学笔记')
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(Theme.text)
+          Blank()
+          // 新建笔记
+          Text('＋ 写笔记')
+            .fontSize(13)
+            .fontWeight(FontWeight.Bold)
+            .fontColor('#FFFFFF')
+            .padding({ left: 14, right: 14, top: 8, bottom: 8 })
+            .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
+            .borderRadius(18)
+            .shadow({ radius: 8, color: 'rgba(217, 119, 6, 0.35)', offsetX: 0, offsetY: 3 })
+            .onClick(() => {
+              this.openNew();
+            })
+        }
+        .width('100%')
+        .margin({ top: 16 })
+
+        // 统计卡
+        Row({ space: 8 }) {
+          this.statCard('📝', `${this.allNotes.length}`, '笔记总数')
+          this.statCard('🏛️', `${this.groupedNotes().length}`, '涉及遗址')
+          this.statCard('🔥', `${this.weekCount()}`, '本周新增')
+        }
+        .width('100%')
+
+        // 搜索
+        TextInput({ placeholder: '搜索笔记内容 / 遗址名 / 标签…' })
+          .height(40)
+          .borderRadius(RADIUS_MD)
+          .backgroundColor(Theme.inputBg)
+          .onChange((v: string) => {
+            this.keyword = v;
+          })
+
+        // 视图切换 + 标签筛选
+        Row({ space: 6 }) {
+          Text('时间流')
+            .fontSize(12)
+            .fontWeight(this.viewMode === 'time' ? FontWeight.Bold : FontWeight.Normal)
+            .fontColor(this.viewMode === 'time' ? '#FFFFFF' : Theme.text2)
+            .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+            .borderRadius(14)
+            .backgroundColor(this.viewMode === 'time' ? Theme.primary : Theme.primarySoft)
+            .onClick(() => {
+              this.viewMode = 'time';
+            })
+          Text('按遗址')
+            .fontSize(12)
+            .fontWeight(this.viewMode === 'site' ? FontWeight.Bold : FontWeight.Normal)
+            .fontColor(this.viewMode === 'site' ? '#FFFFFF' : Theme.text2)
+            .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+            .borderRadius(14)
+            .backgroundColor(this.viewMode === 'site' ? Theme.primary : Theme.primarySoft)
+            .onClick(() => {
+              this.viewMode = 'site';
+            })
+          Text(`文档 ${this.allDocs.length}`)
+            .fontSize(12)
+            .fontWeight(this.viewMode === 'doc' ? FontWeight.Bold : FontWeight.Normal)
+            .fontColor(this.viewMode === 'doc' ? '#FFFFFF' : Theme.text2)
+            .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+            .borderRadius(14)
+            .backgroundColor(this.viewMode === 'doc' ? 'rgba(58, 147, 168, 0.9)' : 'rgba(58, 147, 168, 0.12)')
+            .onClick(() => {
+              this.viewMode = 'doc';
+            })
+          Blank()
+          if (this.viewMode !== 'doc') {
+            Text(this.sortDesc ? '新→旧' : '旧→新')
+              .fontSize(11)
+              .fontColor(Theme.primaryDeep)
+              .padding({ left: 8, right: 8, top: 5, bottom: 5 })
+              .borderRadius(10)
+              .backgroundColor(Theme.primarySoft)
+              .onClick(() => {
+                this.sortDesc = !this.sortDesc;
+              })
+          }
+          if (this.allTags().length > 0 && this.viewMode !== 'doc') {
+            Select(this.buildTagOptions())
+              .selected(this.selTag.length === 0 ? -1 : this.allTags().indexOf(this.selTag))
+              .value(this.selTag.length === 0 ? '全部标签' : this.selTag)
+              .font({ size: 12 })
+              .fontColor(Theme.text)
+              .borderRadius(RADIUS_MD)
+              .onSelect((index: number) => {
+                this.selTag = this.allTags()[index];
+              })
+          }
+        }
+        .width('100%')
+
+        // 合并结果提示
+        if (this.mergeMsg.length > 0) {
+          Text(this.mergeMsg)
+            .fontSize(12)
+            .fontColor('#0C6E85')
+            .width('100%')
+            .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+            .borderRadius(RADIUS_MD)
+            .backgroundColor('rgba(58, 147, 168, 0.10)')
+        }
+
+        // 列表区
+        Scroll() {
+          Column({ space: 10 }) {
+            if (this.allNotes.length === 0) {
+              Column({ space: 10 }) {
+                Text('📖').fontSize(40)
+                Text('还没有笔记')
+                  .fontSize(15)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(Theme.text)
+                Text('在遗址详情页或点右上角「写笔记」，\n记录你的研学足迹')
+                  .fontSize(12)
+                  .fontColor(Theme.text2)
+                  .textAlign(TextAlign.Center)
+                Text('去探索文化遗产 →')
+                  .fontSize(13)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(Theme.primary)
+                  .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+                  .backgroundColor(Theme.primarySoft)
+                  .borderRadius(16)
+                  .onClick(() => {
+                    // 切到主容器「探索」Tab（不跳死某个城市的列表）
+                    AppStorage.setOrCreate('mainTab', 1);
+                  })
+              }
+              .width('100%')
+              .padding({ top: 50 })
+            } else if (this.filteredNotes().length === 0 && this.viewMode !== 'doc') {
+              Text('没有匹配的笔记，换个关键词或标签')
+                .fontSize(13)
+                .fontColor(Theme.text2)
+                .margin({ top: 40 })
+            } else if (this.viewMode === 'time') {
+              // 时间流
+              ForEach(this.filteredNotes(), (n: NoteEntry) => {
+                this.noteCard(n, true)
+              }, (n: NoteEntry) => n.id + n.ts)
+            } else if (this.viewMode === 'site') {
+              // 按遗址分组
+              ForEach(this.groupedNotes(), (g: NoteGroup) => {
+                Column({ space: 8 }) {
+                  Row({ space: 8 }) {
+                    Text(siteIcon(g.siteId)).fontSize(16)
+                    Text(g.siteName)
+                      .fontSize(14)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(Theme.text)
+                    Text(`${g.notes.length} 条`)
+                      .fontSize(11)
+                      .fontColor(Theme.text2)
+                    Blank()
+                    // 合并（加分项 3：多端协同编辑「合并」能力）
+                    Text('合并为文档')
+                      .fontSize(11)
+                      .fontColor('#FFFFFF')
+                      .padding({ left: 9, right: 9, top: 4, bottom: 4 })
+                      .borderRadius(10)
+                      .backgroundColor('rgba(58, 147, 168, 0.9)')
+                      .onClick(() => {
+                        this.mergeToDoc(g.siteId);
+                      })
+                    Text('详情 ›')
+                      .fontSize(11)
+                      .fontColor(Theme.primary)
+                      .id(`note_${g.siteId}`)
+                      .onClick(() => {
+                        this.openDetail(g.siteId, `note_${g.siteId}`);
+                      })
+                  }
+                  .width('100%')
+
+                  ForEach(g.notes, (n: NoteEntry) => {
+                    this.noteCard(n, false)
+                  }, (n: NoteEntry) => n.id + n.ts)
+                }
+                .width('100%')
+              }, (g: NoteGroup) => g.siteId)
+            } else {
+              // 知识文档视图
+              if (this.allDocs.length === 0) {
+                Text('还没有知识文档。\n切到「按遗址」视图，点「合并为文档」，把多条笔记整理成一篇结构化研学文档。')
+                  .fontSize(12)
+                  .fontColor(Theme.text2)
+                  .width('100%')
+                  .padding(16)
+                  .borderRadius(RADIUS_MD)
+                  .backgroundColor('rgba(58, 147, 168, 0.06)')
+              }
+              ForEach(this.allDocs, (d: DocEntry) => {
+                Column({ space: 6 }) {
+                  Row({ space: 8 }) {
+                    Text(siteIcon(d.siteId)).fontSize(16)
+                    Text(d.siteName)
+                      .fontSize(14)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(Theme.text)
+                      .layoutWeight(1)
+                    Text('删除')
+                      .fontSize(10)
+                      .fontColor(Theme.text2)
+                      .onClick(() => {
+                        this.removeDoc(d.siteId);
+                      })
+                  }
+                  .width('100%')
+
+                  Text(d.content)
+                    .fontSize(12)
+                    .fontColor(Theme.text)
+                    .lineHeight(19)
+                    .maxLines(5)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .width('100%')
+
+                  Row() {
+                    Text(new Date(d.ts).toLocaleString())
+                      .fontSize(10)
+                      .fontColor(Theme.text2)
+                      .layoutWeight(1)
+                    Text('查看全文 ›')
+                      .fontSize(11)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(Theme.primary)
+                      .onClick(() => {
+                        this.docContent = d.content;
+                        this.docSiteName = d.siteName;
+                        this.docViewOpen = true;
+                      })
+                  }
+                  .width('100%')
+                }
+                .alignItems(HorizontalAlign.Start)
+                .width('100%')
+                .padding(12)
+                .borderRadius(RADIUS_LG)
+                .backgroundColor(Theme.glassColor)
+              .backgroundEffect({
+                radius: Theme.blurRadius,
+                color: Theme.glassColor,
+                saturation: Theme.saturation
+              })
+                .border({ width: 1, color: Theme.glassBorder })
+              }, (d: DocEntry) => `${d.siteId}_${d.ts}`)
+            }
+          }
+          .padding({ bottom: 100 })
+          .width('100%')
+        }
+        .layoutWeight(1)
+        .align(Alignment.Top)
+        .scrollBar(BarState.Off)
+      }
+      .padding({ left: 16, right: 16 })
+      .width('100%')
+      .height('100%')
+
+      // ===== 编辑 / 新建弹层（澎湃：底部上浮 + 缩放展开）=====
+      if (this.editOpen) {
+        Column() {
+          Blank()
+          Column({ space: 10 }) {
+            Row() {
+              Text(this.isNew ? '写笔记' : '编辑笔记')
+                .fontSize(16)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(Theme.text)
+              Blank()
+              Text('✕')
+                .fontSize(16)
+                .fontColor(Theme.text2)
+                .onClick(() => {
+                  this.closeSheet();
+                })
+            }
+            .width('100%')
+
+            // 遗址选择（新建时必选；编辑时只读展示）
+            if (this.isNew) {
+              Select(this.buildSiteOptions())
+                .value(this.editSiteId.length === 0 ? '选择遗址' : (SiteRepository.getById(this.editSiteId)?.name ?? ''))
+                .font({ size: 13 })
+                .fontColor(Theme.text)
+                .borderRadius(RADIUS_MD)
+                .width('100%')
+                .onSelect((index: number) => {
+                  this.editSiteId = SiteRepository.getAll()[index].id;
+                })
+            } else {
+              Row({ space: 8 }) {
+                Text(siteIcon(this.editSiteId)).fontSize(14)
+                Text(SiteRepository.getById(this.editSiteId)?.name ?? this.editSiteId)
+                  .fontSize(13)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(Theme.text)
+              }
+              .width('100%')
+            }
+
+            // 正文
+            TextArea({ text: this.editText, placeholder: '记录你的所见所想…' })
+              .height(100)
+              .borderRadius(RADIUS_MD)
+              .backgroundColor(Theme.inputBg)
+              .onChange((v: string) => {
+                this.editText = v;
+              })
+
+            // 标签
+            Row({ space: 8 }) {
+              ForEach(NOTE_TAG_OPTIONS, (t: string) => {
+                Text(t)
+                  .fontSize(12)
+                  .fontWeight(this.editTag === t ? FontWeight.Bold : FontWeight.Normal)
+                  .fontColor(this.editTag === t ? '#FFFFFF' : Theme.text2)
+                  .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+                  .borderRadius(14)
+                  .backgroundColor(this.editTag === t ? Theme.primary : Theme.primarySoft)
+                  .onClick(() => {
+                    this.editTag = t;
+                  })
+              }, (t: string) => t)
+            }
+            .width('100%')
+
+            // 保存
+            Text('保存（自动同步到其他设备）')
+              .fontSize(14)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+              .textAlign(TextAlign.Center)
+              .width('100%')
+              .padding(12)
+              .borderRadius(RADIUS_MD)
+              .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
+              .opacity(this.editSiteId.length > 0 && this.editText.trim().length > 0 ? 1.0 : 0.45)
+              .onClick(() => {
+                this.saveEdit();
+              })
+          }
+          .padding(16)
+          .borderRadius({ topLeft: 20, topRight: 20 })
+          .backgroundColor(Theme.sheetBg)
+          .border({ width: 1, color: Theme.glassBorder })
+          // 避让悬浮导航胶囊（胶囊高 44 + bottom margin 14），不再与导航重合
+          .margin({ bottom: 78 })
+          // 澎湃弹层：从底部上浮 + 轻缩放展开
+          .opacity(this.sheetIn)
+          .scale({ x: 0.94 + 0.06 * this.sheetIn, y: 0.94 + 0.06 * this.sheetIn })
+          .translate({ y: (1 - this.sheetIn) * 40 })
+        }
+        .width('100%')
+        .height('100%')
+        .backgroundColor(Theme.scrim)
+        .onClick(() => {
+          // 点遮罩不关闭，避免误触丢内容；右上角 ✕ 关闭
+        })
+      }
+
+      // ===== 知识文档全文查看弹层 =====
+      if (this.docViewOpen) {
+        Column() {
+          Blank()
+          Column({ space: 10 }) {
+            Row() {
+              Text(`📄 ${this.docSiteName} · 知识文档`)
+                .fontSize(15)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(Theme.text)
+                .layoutWeight(1)
+              Text('✕')
+                .fontSize(16)
+                .fontColor(Theme.text2)
+                .onClick(() => {
+                  this.docViewOpen = false;
+                })
+            }
+            .width('100%')
+
+            Scroll() {
+              Text(this.docContent)
+                .fontSize(13)
+                .fontColor(Theme.text)
+                .lineHeight(22)
+                .width('100%')
+            }
+            .align(Alignment.Top)
+            .scrollBar(BarState.Off)
+            .height(320)
+          }
+          .padding(16)
+          .borderRadius(20)
+          .backgroundColor(Theme.sheetBg)
+          .border({ width: 1, color: Theme.glassBorder })
+          .margin({ left: 16, right: 16, bottom: 78 })
+        }
+        .width('100%')
+        .height('100%')
+        .backgroundColor(Theme.scrim)
+        .onClick(() => {
+          this.docViewOpen = false;
+        })
+      }
+    }
+    .width('100%')
+    .height('100%')
+  }
+}
