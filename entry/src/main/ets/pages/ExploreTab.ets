@@ -135,7 +135,6 @@ export struct ExploreTab {
       }
       this.closeTimer = -1;
     }, Motion.POP_EXIT);
-    }, Motion.POP_EXIT + 10);
   }
 
   /** 当前展开下拉的选项列表（首位固定「全部」） */
