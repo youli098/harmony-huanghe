@@ -399,17 +399,19 @@ export class UserStore {
   /** 读单个收藏（无则返回 null，用于详情页收藏态判断） */
   async getFav(ref: ContentRef): Promise<FavEntry | null> {
     const store = this.assertReady();
+    const key: string = this.favKey(ref);
     try {
-      const v = await store.get(this.favKey(ref));
+      const v = await store.get(key);
       if (typeof v === 'string') {
-        this.rememberTs(this.favKey(ref), v);
-        return this.normalizeFav(JSON.parse(v) as FavEntry, contentKey(ref));
+        this.rememberTs(key, v);
+        return this.normalizeFav(JSON.parse(v) as FavEntry, key);
       }
       if (ref.kind === 'site') {
-        const legacy = await store.get(`fav:${ref.siteId}`);
+        const legacyKey: string = `fav:${ref.siteId}`;
+        const legacy = await store.get(legacyKey);
         if (typeof legacy === 'string') {
-          this.rememberTs(`fav:${ref.siteId}`, legacy);
-          return this.normalizeFav(JSON.parse(legacy) as FavEntry, contentKey(ref));
+          this.rememberTs(legacyKey, legacy);
+          return this.normalizeFav(JSON.parse(legacy) as FavEntry, legacyKey);
         }
       }
       return null;

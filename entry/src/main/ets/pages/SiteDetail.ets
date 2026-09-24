@@ -611,6 +611,19 @@ export struct SiteDetail {
                   }
                   .width('100%')
                 }
+                if (!this.showNoteInput) {
+                  Text('＋ 写笔记')
+                    .fontSize(12)
+                    .fontColor('#FFFFFF')
+                    .padding({ left: 14, right: 14, top: 6, bottom: 6 })
+                    .backgroundColor(Theme.primary)
+                    .borderRadius(12)
+                    .onClick(() => {
+                      this.noteTarget = null;
+                      this.showNoteInput = true;
+                    })
+                }
+                if (this.showNoteInput) {
                 Text(this.noteTag.length > 0 ? `笔记将带标签「${this.noteTag}」` : '笔记标签可选，不选也可保存')
                   .fontSize(10)
                   .fontColor(Theme.text2)
@@ -640,6 +653,7 @@ export struct SiteDetail {
                   .onClick(() => {
                     this.saveNote();
                   })
+                }
 
                 // 本遗址笔记列表
                 if (this.myNotes.length > 0) {
