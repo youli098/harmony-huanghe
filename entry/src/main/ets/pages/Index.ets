@@ -21,6 +21,9 @@ import { Motion } from '../theme/Motion';
 struct Index {
   @State loadMsg: string = '加载中...';
   @State loaded: boolean = false;
+  /** 启动幕布透明度：1=全显；加载完成后淡出，避免「白屏→字→首页」硬切 */
+  @State splashOpacity: number = 1;
+  @State splashDone: boolean = false;
   @StorageLink('mainTab') tab: number = 0;
   @State pressTab: number = -1;
   @StorageLink('navOverlaySite') overlaySite: string = '';
@@ -91,6 +94,16 @@ struct Index {
       console.error('UserStore init failed: ' + JSON.stringify(e));
     }
     this.loaded = true;
+    // 与系统 start window 同底同图，这里只做幕布交叉淡出，避免中段跳变
+    this.getUIContext().animateTo({
+      duration: Motion.DUR_MEDIUM,
+      curve: Motion.CURVE_ENTER
+    }, () => {
+      this.splashOpacity = 0;
+    });
+    setTimeout(() => {
+      this.splashDone = true;
+    }, Motion.DUR_MEDIUM + 30);
   }
 
   @Builder
@@ -213,64 +226,82 @@ struct Index {
   }
 
   build() {
-    if (!this.loaded) {
-      Column({ space: 12 }) {
-        Text('申忆')
-          .fontSize(28)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(Theme.primary)
-        Text(this.loadMsg)
-          .fontSize(13)
-          .fontColor(Theme.text2)
-      }
-      .justifyContent(FlexAlign.Center)
-      .width('100%')
-      .height('100%')
-      .backgroundColor(Theme.bg)
-    } else {
-      Stack({ alignContent: Alignment.Bottom }) {
-        Column()
+    Stack({ alignContent: Alignment.Bottom }) {
+      if (this.loaded) {
+        // 主界面整体一个透明度，与启动幕布交叉过渡，避免局部提前露出
+        Stack({ alignContent: Alignment.Bottom }) {
+          Column()
+            .width('100%')
+            .height('100%')
+            .backgroundColor(Theme.bg)
+
+          Column() {
+            this.themedTabContent()
+          }
           .width('100%')
           .height('100%')
-          .backgroundColor(Theme.bg)
+          .padding({ top: STATUS_BAR_PAD })
 
-        Column() {
-          this.themedTabContent()
+          if (this.overlayCity.length === 0 && this.overlaySite.length === 0) {
+            this.floatingNav()
+          }
+
+          // 进：只淡入（不上移，避免顶部「跳一下」）；退：立刻消失
+          if (this.overlayCity.length > 0) {
+            CityPage()
+              .width('100%')
+              .height('100%')
+              .transition(TransitionEffect.asymmetric(
+                TransitionEffect.opacity(1)
+                  .animation({ duration: 450, curve: Curve.FastOutSlowIn }),
+                TransitionEffect.opacity(1)
+                  .animation({ duration: 0, curve: Curve.Linear })
+              ))
+          }
+          if (this.overlaySite.length > 0) {
+            SiteDetail()
+              .width('100%')
+              .height('100%')
+              .transition(TransitionEffect.asymmetric(
+                TransitionEffect.opacity(1)
+                  .animation({ duration: 450, curve: Curve.FastOutSlowIn }),
+                TransitionEffect.opacity(1)
+                  .animation({ duration: 0, curve: Curve.Linear })
+              ))
+          }
         }
         .width('100%')
         .height('100%')
-        .padding({ top: STATUS_BAR_PAD })
-
-        if (this.overlayCity.length === 0 && this.overlaySite.length === 0) {
-          this.floatingNav()
-        }
-
-        // 进：只淡入（不上移，避免顶部「跳一下」）；退：立刻消失
-        if (this.overlayCity.length > 0) {
-          CityPage()
-            .width('100%')
-            .height('100%')
-            .transition(TransitionEffect.asymmetric(
-              TransitionEffect.opacity(1)
-                .animation({ duration: 450, curve: Curve.FastOutSlowIn }),
-              TransitionEffect.opacity(1)
-                .animation({ duration: 0, curve: Curve.Linear })
-            ))
-        }
-        if (this.overlaySite.length > 0) {
-          SiteDetail()
-            .width('100%')
-            .height('100%')
-            .transition(TransitionEffect.asymmetric(
-              TransitionEffect.opacity(1)
-                .animation({ duration: 450, curve: Curve.FastOutSlowIn }),
-              TransitionEffect.opacity(1)
-                .animation({ duration: 0, curve: Curve.Linear })
-            ))
-        }
+        .opacity(this.splashOpacity > 0 ? 1 - this.splashOpacity : 1)
       }
-      .width('100%')
-      .height('100%')
+
+      // 启动幕布：与系统 startWindow 同底色 + 同图标，加载完交叉淡出
+      if (!this.splashDone) {
+        Column({ space: 14 }) {
+          Image($r('app.media.startIcon'))
+            .width(120)
+            .height(120)
+            .borderRadius(28)
+            .objectFit(ImageFit.Cover)
+          Text('黄河记忆')
+            .fontSize(22)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(Theme.primary)
+          if (!this.loaded) {
+            Text(this.loadMsg)
+              .fontSize(12)
+              .fontColor(Theme.text2)
+          }
+        }
+        .justifyContent(FlexAlign.Center)
+        .width('100%')
+        .height('100%')
+        .backgroundColor(Theme.bg)
+        .opacity(this.splashOpacity)
+        .zIndex(99)
+      }
     }
+    .width('100%')
+    .height('100%')
   }
 }
