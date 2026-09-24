@@ -6,7 +6,7 @@ export class FormatUtil {
     return (amountInCents / 100).toFixed(2);
   }
 
-  static formatAmountWithSign(amountInCents: number, type: 'income' | 'expense'): string {
+  static formatAmountWithSign(amountInCents: number, type: string): string {
     const yuan = Math.abs(amountInCents) / 100;
     const sign = type === 'income' ? '+' : '-';
     return `${sign}¥${yuan.toFixed(2)}`;
@@ -58,9 +58,17 @@ export class FormatUtil {
   }
 
   static parseAmountToCents(amountStr: string): number {
-    const cleaned = amountStr.replace(/[¥￥,\s]/g, '');
+    let cleaned = '';
+    for (let i = 0; i < amountStr.length; i++) {
+      const ch = amountStr.charAt(i);
+      if (ch >= '0' && ch <= '9' || ch === '.' || ch === '-') {
+        cleaned += ch;
+      }
+    }
     const num = parseFloat(cleaned);
-    if (isNaN(num)) return 0;
+    if (isNaN(num)) {
+      return 0;
+    }
     return Math.round(num * 100);
   }
 }

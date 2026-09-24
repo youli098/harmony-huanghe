@@ -42,6 +42,10 @@ export struct MapWidget {
     });
   }
 
+  aboutToDisappear(): void {
+    this.pulse = 1.0;
+  }
+
   private openCity(c: CityPoint): void {
     SharedNav.openCity(
       this.getUIContext(),

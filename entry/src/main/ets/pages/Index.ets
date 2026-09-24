@@ -39,16 +39,12 @@ struct Index {
   }
 
   /**
-   * 主题切换时强制销毁/重建 Tab 树。
+   * 主题切换时用 .id 强制重建 Tab 树。
    * 只改 AppStorage 时，子组件未必立刻用新 Theme 重算 backgroundEffect。
    */
   @Builder
   themedTabContent() {
-    if (this.isDark) {
-      this.tabContent()
-    } else {
-      this.tabContent()
-    }
+    this.tabContent()
   }
 
   /**
@@ -72,6 +68,8 @@ struct Index {
     try {
       await SiteRepository.load(ctx);
     } catch (e) {
+      // 加载失败也结束引导，避免永久停在同色空壳
+      this.loaded = true;
       return;
     }
     try {
@@ -229,6 +227,7 @@ struct Index {
         .width('100%')
         .height('100%')
         .padding({ top: STATUS_BAR_PAD })
+        .id(`tabroot_${this.themeRev}_${this.isDark ? 1 : 0}`)
 
         if (this.overlayCity.length === 0 && this.overlaySite.length === 0) {
           this.floatingNav()

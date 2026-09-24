@@ -1,5 +1,4 @@
-import { router } from '@kit.ArkUI';
-import { Site, ContentRef, ContentKind, siteRef, contentKey } from '../model/Site';
+import { Site, ContentRef, ContentKind } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { userStore, NoteEntry, DocEntry } from '../data/UserStore';
 import { siteIcon, typeFill } from '../data/SiteIcon';
@@ -54,17 +53,39 @@ export struct NotesTab {
   @StorageProp('remoteDataChanged') @Watch('onRemoteChanged') remoteFlag: number = 0;
   @StorageProp('notesTick') @Watch('onRemoteChanged') notesTick: number = 0;
 
+  private pollTimer: number = -1;
+  private mergeTimer: number = -1;
+  private sheetTimer: number = -1;
+
   aboutToAppear(): void {
     // UserStore 可能稍晚 ready，轮询几次直到拿到数据
     this.reload();
     let tries = 0;
-    const id = setInterval(() => {
+    this.pollTimer = setInterval(() => {
       tries++;
       if (userStore.isReady || tries >= 8) {
-        clearInterval(id);
+        if (this.pollTimer >= 0) {
+          clearInterval(this.pollTimer);
+          this.pollTimer = -1;
+        }
         this.reload();
       }
     }, 200);
+  }
+
+  aboutToDisappear(): void {
+    if (this.pollTimer >= 0) {
+      clearInterval(this.pollTimer);
+      this.pollTimer = -1;
+    }
+    if (this.mergeTimer >= 0) {
+      clearTimeout(this.mergeTimer);
+      this.mergeTimer = -1;
+    }
+    if (this.sheetTimer >= 0) {
+      clearTimeout(this.sheetTimer);
+      this.sheetTimer = -1;
+    }
   }
 
   /** 远端设备写入笔记后自动刷新（分布式同步可视化的一部分） */
@@ -128,7 +149,7 @@ export struct NotesTab {
 
   /** 出现过的全部标签（筛选 chips 动态生成） */
   allTags(): string[] {
-    const tags: string[] = [];
+    const tags: string[] = [''];
     this.allNotes.forEach((n: NoteEntry) => {
       if (n.tag.length > 0 && tags.indexOf(n.tag) < 0) {
         tags.push(n.tag);
@@ -148,7 +169,8 @@ export struct NotesTab {
   buildTagOptions(): SelectOption[] {
     const opts: SelectOption[] = [];
     this.allTags().forEach((t: string) => {
-      opts.push({ value: t });
+      const label: string = t.length > 0 ? t : '全部标签';
+      opts.push({ value: label });
     });
     return opts;
   }
@@ -189,6 +211,11 @@ export struct NotesTab {
   private siteType(siteId: string): string {
     const s = SiteRepository.getById(siteId);
     return s ? s.type : '';
+  }
+
+  private siteLabel(siteId: string): string {
+    const s = SiteRepository.getById(siteId);
+    return s ? s.name : siteId;
   }
 
   openNew(): void {
@@ -233,8 +260,12 @@ export struct NotesTab {
     }, () => {
       this.sheetIn = 0;
     });
-    setTimeout(() => {
+    if (this.sheetTimer >= 0) {
+      clearTimeout(this.sheetTimer);
+    }
+    this.sheetTimer = setTimeout(() => {
       this.editOpen = false;
+      this.sheetTimer = -1;
     }, Motion.POP_EXIT);
   }
 
@@ -296,9 +327,12 @@ export struct NotesTab {
     await userStore.saveDoc({ siteId: siteId, siteName: siteName, content: content, ts: Date.now() });
     this.mergeMsg = `已把 ${siteName} 的 ${notes.length} 条笔记合并为知识文档`;
     await this.reload();
-    // 3 秒后清除提示
-    setTimeout(() => {
+    if (this.mergeTimer >= 0) {
+      clearTimeout(this.mergeTimer);
+    }
+    this.mergeTimer = setTimeout(() => {
       this.mergeMsg = '';
+      this.mergeTimer = -1;
     }, 3000);
   }
 
@@ -349,7 +383,7 @@ export struct NotesTab {
           })
           .border({ width: 1, color: 'rgba(255, 255, 255, 0.75)' })
 
-          Text(SiteRepository.getById(n.siteId)?.name ?? n.siteId)
+          Text(this.siteLabel(n.siteId))
             .fontSize(13)
             .fontWeight(FontWeight.Bold)
             .fontColor(Theme.text)
@@ -403,7 +437,7 @@ export struct NotesTab {
           .padding({ left: 5, right: 5, top: 1, bottom: 1 })
           .borderRadius(4)
           .backgroundColor(Theme.primary)
-        Text(n.title !== undefined && n.title.length > 0 ? n.title : SiteRepository.getById(n.siteId)?.name ?? n.siteId)
+        Text(n.title !== undefined && n.title.length > 0 ? n.title : this.siteLabel(n.siteId))
           .fontSize(11)
           .fontColor(Theme.primaryDeep)
           .layoutWeight(1)
@@ -518,13 +552,16 @@ export struct NotesTab {
           }
           if (this.allTags().length > 0 && this.viewMode !== 'doc') {
             Select(this.buildTagOptions())
-              .selected(this.selTag.length === 0 ? -1 : this.allTags().indexOf(this.selTag))
+              .selected(this.selTag.length === 0 ? 0 : this.allTags().indexOf(this.selTag))
               .value(this.selTag.length === 0 ? '全部标签' : this.selTag)
               .font({ size: 12 })
               .fontColor(Theme.text)
               .borderRadius(RADIUS_MD)
               .onSelect((index: number) => {
-                this.selTag = this.allTags()[index];
+                const tags = this.allTags();
+                if (index >= 0 && index < tags.length) {
+                  this.selTag = tags[index];
+                }
               })
           }
         }
@@ -721,7 +758,7 @@ export struct NotesTab {
             // 遗址选择（新建时必选；编辑时只读展示）
             if (this.isNew) {
               Select(this.buildSiteOptions())
-                .value(this.editSiteId.length === 0 ? '选择遗址' : (SiteRepository.getById(this.editSiteId)?.name ?? ''))
+                .value(this.editSiteId.length === 0 ? '选择遗址' : this.siteLabel(this.editSiteId))
                 .font({ size: 13 })
                 .fontColor(Theme.text)
                 .borderRadius(RADIUS_MD)
@@ -732,7 +769,7 @@ export struct NotesTab {
             } else {
               Row({ space: 8 }) {
                 Text(siteIcon(this.editSiteId)).fontSize(14)
-                Text(SiteRepository.getById(this.editSiteId)?.name ?? this.editSiteId)
+                Text(this.siteLabel(this.editSiteId))
                   .fontSize(13)
                   .fontWeight(FontWeight.Bold)
                   .fontColor(Theme.text)

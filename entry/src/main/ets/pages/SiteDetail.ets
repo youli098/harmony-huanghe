@@ -1,4 +1,3 @@
-import { common } from '@kit.AbilityKit';
 import {
   Site, SiteEvent, SitePoem, SiteRelic, ContentRef,
   siteRef, relicRef, discoveryRef, eventRef, poemRef, contentKey
@@ -54,10 +53,24 @@ export struct SiteDetail {
   }
 
   private reloadSite(): void {
+    // 跨站复用本组件：必须清掉上一遗址的编辑态，避免 noteTarget 粘滞
+    this.noteTarget = null;
+    this.showNoteInput = false;
+    this.noteText = '';
+    this.noteTag = '';
+    this.showTagInput = false;
+    this.customTag = '';
+    this.favTags = [];
+    this.isFav = false;
+    this.myNotes = [];
+    this.relatedRelics = [];
+    this.recommendations = [];
     if (this.siteId.length === 0) {
+      this.site = null;
       return;
     }
-    this.site = SiteRepository.getById(this.siteId) ?? null;
+    const found: Site | undefined = SiteRepository.getById(this.siteId);
+    this.site = found !== undefined ? found : null;
     if (this.site) {
       this.recommendations = SiteRepository.recommend(this.site, 3);
       this.loadBehaviorRecommend();
@@ -71,18 +84,27 @@ export struct SiteDetail {
   /** 推荐遗址的关联文物（赛题：推荐遗址或文物） */
   private buildRelatedRelics(): void {
     const out: SiteRelic[] = [];
+    const seen: string[] = [];
+    const pushUnique = (r: SiteRelic): void => {
+      if (out.length >= 4) {
+        return;
+      }
+      if (seen.indexOf(r.id) >= 0) {
+        return;
+      }
+      seen.push(r.id);
+      out.push(r);
+    };
     this.recommendations.forEach((s: Site) => {
       s.relics.forEach((r: SiteRelic, i: number) => {
-        if (i < 2 && out.length < 4) {
-          out.push(r);
+        if (i < 2) {
+          pushUnique(r);
         }
       });
     });
     if (this.site) {
       this.site.relics.forEach((r: SiteRelic) => {
-        if (out.length < 4 && out.findIndex((x: SiteRelic) => x.id === r.id) < 0) {
-          out.push(r);
-        }
+        pushUnique(r);
       });
     }
     this.relatedRelics = out;
@@ -132,13 +154,19 @@ export struct SiteDetail {
     if (!userStore.isReady || !this.site) {
       return;
     }
+    const snapshot: Site = this.site;
     try {
       const favs: FavEntry[] = await userStore.getAllFavs();
       const progs: ProgressEntry[] = await userStore.getAllProgress();
+      // await 后站点可能已切换
+      if (this.site !== snapshot) {
+        return;
+      }
       const favIds: string[] = [];
       favs.forEach((f: FavEntry) => {
-        if (f.siteId.length > 0 && favIds.indexOf(f.siteId) < 0) {
-          favIds.push(f.siteId);
+        const sid: string = f.siteId !== undefined ? f.siteId : f.id;
+        if (sid.length > 0 && favIds.indexOf(sid) < 0) {
+          favIds.push(sid);
         }
       });
       const viewedIds: string[] = [];
@@ -148,7 +176,7 @@ export struct SiteDetail {
         }
       });
       const hint: BehaviorHint = { favIds: favIds, viewedIds: viewedIds };
-      this.recommendations = SiteRepository.recommend(this.site, 3, hint);
+      this.recommendations = SiteRepository.recommend(snapshot, 3, hint);
     } catch (e) {
       // 行为数据不可用时保留纯属性相似度推荐
     }
@@ -199,7 +227,6 @@ export struct SiteDetail {
     if (!userStore.isReady) {
       return;
     }
-    const key = contentKey(ref);
     const existing = await userStore.getFav(ref);
     if (existing) {
       await userStore.removeFav(ref);

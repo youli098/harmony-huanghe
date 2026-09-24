@@ -110,6 +110,7 @@ export function siteIcon(id: string): string {
     case 'suyang':
       return '🏕️'; // 史前聚落
     case 'gongyi_grottoes':
+    case 'gongyi_kiln':
       return '🛕'; // 帝后礼佛图
     case 'xishan':
       return '🧱'; // 版筑古城

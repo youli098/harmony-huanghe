@@ -1,7 +1,7 @@
 import { Site, ERAS, TYPES, CITIES } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon, typeFill } from '../data/SiteIcon';
-import { router, componentUtils } from '@kit.ArkUI';
+import { componentUtils } from '@kit.ArkUI';
 import {
   Theme, isDark, RADIUS_MD, RADIUS_LG, AppBackground
 } from '../theme/Theme';
@@ -32,9 +32,17 @@ export struct ExploreTab {
   @State menuH: number = 0;
   @State menuOpacity: number = 0;
   @State menuOpenAnim: boolean = false;
+  private closeTimer: number = -1;
 
   aboutToAppear(): void {
     this.doFilter();
+  }
+
+  aboutToDisappear(): void {
+    if (this.closeTimer >= 0) {
+      clearTimeout(this.closeTimer);
+      this.closeTimer = -1;
+    }
   }
 
   doFilter(): void {
@@ -71,12 +79,29 @@ export struct ExploreTab {
       this.closeMenu();
       return;
     }
-    const root = componentUtils.getRectangleById('exploreRoot');
-    const trig = componentUtils.getRectangleById(`dd${id}`);
+    let rootOffsetX = 0;
+    let rootOffsetY = 0;
+    let trigX = 0;
+    let trigY = 0;
+    let trigH = 0;
+    let trigW = 0;
+    try {
+      const root = componentUtils.getRectangleById('exploreRoot');
+      const trig = componentUtils.getRectangleById(`dd${id}`);
+      rootOffsetX = root.windowOffset.x;
+      rootOffsetY = root.windowOffset.y;
+      trigX = trig.windowOffset.x;
+      trigY = trig.windowOffset.y;
+      trigH = trig.size.height;
+      trigW = trig.size.width;
+    } catch (e) {
+      this.closeMenu();
+      return;
+    }
     const ui = this.getUIContext();
-    this.popupX = ui.px2vp(trig.windowOffset.x - root.windowOffset.x);
-    this.popupY = ui.px2vp(trig.windowOffset.y + trig.size.height - root.windowOffset.y) + 4;
-    this.popupW = ui.px2vp(trig.size.width);
+    this.popupX = ui.px2vp(trigX - rootOffsetX);
+    this.popupY = ui.px2vp(trigY + trigH - rootOffsetY) + 4;
+    this.popupW = ui.px2vp(trigW);
     // 先置零再开启动画，保证「从 0 长出」
     this.menuH = 0;
     this.menuOpacity = 0;
@@ -101,10 +126,15 @@ export struct ExploreTab {
       this.menuH = 0;
       this.menuOpacity = 0;
     });
-    setTimeout(() => {
+    if (this.closeTimer >= 0) {
+      clearTimeout(this.closeTimer);
+    }
+    this.closeTimer = setTimeout(() => {
       if (!this.menuOpenAnim) {
         this.openMenu = -1;
       }
+      this.closeTimer = -1;
+    }, Motion.POP_EXIT);
     }, Motion.POP_EXIT + 10);
   }
 

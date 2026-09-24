@@ -16,6 +16,19 @@ export default class EntryAbility extends UIAbility {
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
     hilog.info(0x0000, TAG, '%{public}s', 'EntryAbility onWindowStageCreate');
+    // user_grant：DISTRIBUTED_DATASYNC 必须运行时申请，否则分布式同步不可用
+    try {
+      this.context.requestPermissionsFromUser(
+        ['ohos.permission.DISTRIBUTED_DATASYNC'],
+        0x1001
+      ).then((data) => {
+        hilog.info(0x0000, TAG, 'requestPermissions result: %{public}s', JSON.stringify(data));
+      }).catch((err: Error) => {
+        hilog.error(0x0000, TAG, 'requestPermissions failed: %{public}s', JSON.stringify(err));
+      });
+    } catch (e) {
+      hilog.error(0x0000, TAG, 'requestPermissions throw');
+    }
     windowStage.loadContent('pages/Index', (err) => {
       if (err.code) {
         hilog.error(0x0000, TAG, 'loadContent failed: %{public}s', JSON.stringify(err));

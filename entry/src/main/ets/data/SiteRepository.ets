@@ -35,6 +35,9 @@ export class SiteRepository {
       const decoder: util.TextDecoder = util.TextDecoder.create('utf-8');
       const text: string = decoder.decodeToString(raw);
       const file: SitesFile = JSON.parse(text) as SitesFile;
+      if (file === undefined || file.sites === undefined || file.sites.length === 0) {
+        throw new Error('sites.json 结构无效');
+      }
       sites = file.sites;
       loaded = true;
       logInfo(`SiteRepository loaded: ${sites.length} sites`);
@@ -124,8 +127,8 @@ export class SiteRepository {
           || inType || inEra || inDiscovery || inEvents || inPoems || inTourism || inTags || inRelics;
       });
     }
-    // 按年代轴排序（仰韶→宋）
-    return result.sort((a: Site, b: Site) => eraOrder(a.era) - eraOrder(b.era));
+    // 按年代轴排序（仰韶→宋）；必须拷贝，避免原地 sort 打乱全局 sites
+    return result.slice().sort((a: Site, b: Site) => eraOrder(a.era) - eraOrder(b.era));
   }
 
   /**

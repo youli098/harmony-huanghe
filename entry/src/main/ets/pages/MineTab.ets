@@ -1,7 +1,6 @@
 import { FavEntry, NoteEntry, CoEditEntry, BackupPackage, ProfileEntry, userStore } from '../data/UserStore';
 import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon } from '../data/SiteIcon';
-import { router } from '@kit.ArkUI';
 import {
   Theme, AppBackground, setDarkMode, RADIUS_MD, RADIUS_LG,
   COLOR_SUCCESS, COLOR_ERROR, COLOR_WARNING
@@ -40,6 +39,7 @@ export struct MineTab {
   @State editMotto: string = '';
   private lastTick: number = 0;
   private timerId: number = -1;
+  private sheetTimer: number = -1;
 
   /** 头像候选（黄河文化标志物） */
   private readonly AVATARS: string[] = ['🏺', '🗿', '🏯', '🐉', '📜', '🐴', '🏮', '🌉', '⚔️'];
@@ -77,6 +77,11 @@ export struct MineTab {
   aboutToDisappear(): void {
     if (this.timerId >= 0) {
       clearInterval(this.timerId);
+      this.timerId = -1;
+    }
+    if (this.sheetTimer >= 0) {
+      clearTimeout(this.sheetTimer);
+      this.sheetTimer = -1;
     }
   }
 
@@ -131,8 +136,12 @@ export struct MineTab {
     }, () => {
       this.sheetIn = 0;
     });
-    setTimeout(() => {
+    if (this.sheetTimer >= 0) {
+      clearTimeout(this.sheetTimer);
+    }
+    this.sheetTimer = setTimeout(() => {
       this.profileOpen = false;
+      this.sheetTimer = -1;
     }, Motion.POP_EXIT);
   }
 
@@ -170,6 +179,10 @@ export struct MineTab {
   siteName(siteId: string): string {
     const s = SiteRepository.getById(siteId);
     return s ? s.name : siteId;
+  }
+
+  favSiteId(f: FavEntry): string {
+    return f.siteId !== undefined && f.siteId.length > 0 ? f.siteId : f.id;
   }
 
   /** 收藏按标签分类（赛题必做 2：按标签对收藏内容进行分类管理） */
@@ -656,8 +669,8 @@ export struct MineTab {
                       .borderRadius(4)
                       .backgroundColor(f.kind === 'relic' ? '#B45309' : '#D97706')
                     Text(f.title !== undefined && f.title.length > 0
-                      ? (f.kind === 'site' || f.kind === undefined ? this.siteName(f.siteId) : f.title)
-                      : this.siteName(f.siteId))
+                      ? (f.kind === 'site' || f.kind === undefined ? this.siteName(this.favSiteId(f)) : f.title)
+                      : this.siteName(this.favSiteId(f)))
                       .fontSize(14)
                       .fontWeight(FontWeight.Bold)
                       .fontColor(Theme.text)
@@ -677,7 +690,7 @@ export struct MineTab {
                   .backgroundColor(Theme.primary)
                   .borderRadius(12)
                   .onClick(() => {
-                    this.openDetail(f.siteId);
+                    this.openDetail(this.favSiteId(f));
                   })
               }
               .width('100%')
@@ -686,7 +699,7 @@ export struct MineTab {
               .backgroundColor(Theme.inputBg)
               .id(`mine_${f.id}`)
               .onClick(() => {
-                this.openDetail(f.siteId);
+                this.openDetail(this.favSiteId(f));
               })
             }, (f: FavEntry) => `${f.id}_${f.ts}`)
           }

@@ -12,10 +12,10 @@ const STORE_ID: string = 'user_data_store';
 export interface FavEntry {
   /** 复合键 kind:siteId:itemKey，兼容旧数据时为 siteId */
   id: string;
-  kind: ContentKind;
-  siteId: string;
-  itemKey: string;
-  title: string;
+  kind?: ContentKind;
+  siteId?: string;
+  itemKey?: string;
+  title?: string;
   ts: number;
   tags: string[];
 }
@@ -24,9 +24,9 @@ export interface FavEntry {
 export interface NoteEntry {
   id: string;
   siteId: string;
-  kind: ContentKind;
-  itemKey: string;
-  title: string;
+  kind?: ContentKind;
+  itemKey?: string;
+  title?: string;
   text: string;
   ts: number;
   tag: string;
@@ -80,8 +80,8 @@ export interface BackupPackage {
   coedits: CoEditEntry[];
   docs: DocEntry[];
   profile: ProfileEntry | null;
-  progresses: ProgressEntry[];
-  graph: KnowledgeGraphSnapshot;
+  progresses?: ProgressEntry[];
+  graph?: KnowledgeGraphSnapshot;
 }
 
 /** KVStore 中学习进度条目的值结构 */
@@ -336,25 +336,40 @@ export class UserStore {
   }
 
   private toFav(ref: ContentRef, tags: string[]): FavEntry {
-    return {
+    const fav: FavEntry = {
       id: contentKey(ref),
-      kind: ref.kind,
-      siteId: ref.siteId,
-      itemKey: ref.itemKey,
-      title: ref.title,
       ts: Date.now(),
       tags: tags
     };
+    fav.kind = ref.kind;
+    fav.siteId = ref.siteId;
+    fav.itemKey = ref.itemKey;
+    fav.title = ref.title;
+    return fav;
   }
 
   /** 旧数据归一：fav:{siteId} 视为遗址级收藏；title 回填遗址名 */
   private normalizeFav(raw: FavEntry, fallbackKey: string): FavEntry {
     const hasKind: boolean = raw.kind !== undefined && raw.siteId !== undefined && raw.itemKey !== undefined;
+    const tags: string[] = raw.tags !== undefined ? raw.tags : [];
     if (hasKind) {
-      return raw;
+      const fixed: FavEntry = {
+        id: contentKey({
+          kind: raw.kind as ContentKind,
+          siteId: raw.siteId as string,
+          itemKey: raw.itemKey as string,
+          title: raw.title !== undefined ? raw.title : (raw.siteId as string)
+        }),
+        ts: raw.ts,
+        tags: tags
+      };
+      fixed.kind = raw.kind;
+      fixed.siteId = raw.siteId;
+      fixed.itemKey = raw.itemKey;
+      fixed.title = raw.title;
+      return fixed;
     }
     let siteId: string = raw.siteId !== undefined ? raw.siteId : raw.id;
-    // 旧 key 形如 fav:{siteId}
     if (fallbackKey.indexOf('fav:') === 0) {
       const rest: string = fallbackKey.substring(4);
       if (rest.indexOf(':') < 0 && rest.length > 0) {
@@ -362,19 +377,19 @@ export class UserStore {
       }
     }
     let title: string = siteId;
-    // 尝试从内容仓解析遗址名（UserStore 不直接依赖 SiteRepository，用 id 前缀兜底）
     if (raw.title !== undefined && raw.title.length > 0 && raw.title !== raw.id) {
       title = raw.title;
     }
-    return {
+    const out: FavEntry = {
       id: `site:${siteId}:${siteId}`,
-      kind: 'site',
-      siteId: siteId,
-      itemKey: siteId,
-      title: title,
       ts: raw.ts,
-      tags: raw.tags !== undefined ? raw.tags : []
+      tags: tags
     };
+    out.kind = 'site';
+    out.siteId = siteId;
+    out.itemKey = siteId;
+    out.title = title;
+    return out;
   }
 
   async addFav(ref: ContentRef, tags: string[]): Promise<void> {
@@ -420,20 +435,24 @@ export class UserStore {
     }
   }
 
-  /** 全部收藏（前缀查询，含旧式 key 归一；按归一后 id 去重，避免旧/新键双份） */
+  /** 全部收藏（前缀查询，含旧式 key 归一；按归一后 id 去重，逐条隔离解析） */
   async getAllFavs(): Promise<FavEntry[]> {
     const store = this.assertReady();
     const byId: Map<string, FavEntry> = new Map();
     try {
       const entries = await store.getEntries('fav:');
       entries.forEach((e: distributedKVStore.Entry) => {
-        if (typeof e.value.value === 'string') {
-          this.rememberTs(e.key, e.value.value as string);
+        if (typeof e.value.value !== 'string') {
+          return;
+        }
+        this.rememberTs(e.key, e.value.value as string);
+        try {
           const f = this.normalizeFav(JSON.parse(e.value.value as string) as FavEntry, e.key);
-          // 同一内容的新键优先于旧键
           if (!byId.has(f.id) || e.key.indexOf(f.id) >= 0) {
             byId.set(f.id, f);
           }
+        } catch (err) {
+          logError('getAllFavs parse skip: ' + e.key, err as Error);
         }
       });
     } catch (e) {
@@ -452,13 +471,13 @@ export class UserStore {
     const note: NoteEntry = {
       id: noteId,
       siteId: ref.siteId,
-      kind: ref.kind,
-      itemKey: ref.itemKey,
-      title: ref.title,
       text: text,
       ts: Date.now(),
       tag: tag
     };
+    note.kind = ref.kind;
+    note.itemKey = ref.itemKey;
+    note.title = ref.title;
     await this.putAndCache(`note:${noteId}`, JSON.stringify(note));
     this.bumpNotesTick();
     this.triggerSync();
@@ -616,11 +635,13 @@ export class UserStore {
         }
       });
       if (f.kind === 'site' || f.kind === undefined) {
-        const prev = nodeMap.get(f.siteId);
+        const sid: string = f.siteId !== undefined ? f.siteId : f.id;
+        const prev = nodeMap.get(sid);
         const tags: string[] = [];
         f.tags.forEach((t: string) => {
           tags.push(t);
         });
+        const label: string = f.title !== undefined ? f.title : sid;
         if (prev) {
           tags.forEach((t: string) => {
             if (prev.tags.indexOf(t) < 0) {
@@ -628,9 +649,9 @@ export class UserStore {
             }
           });
         } else {
-          nodeMap.set(f.siteId, {
-            siteId: f.siteId,
-            title: f.title,
+          nodeMap.set(sid, {
+            siteId: sid,
+            title: label,
             tags: tags,
             percent: 0
           });
@@ -738,20 +759,25 @@ export class UserStore {
     if (!pkg) {
       return '未找到可恢复的备份';
     }
-    const docs: DocEntry[] = pkg.docs ? pkg.docs : [];
-    const progresses: ProgressEntry[] = pkg.progresses ? pkg.progresses : [];
+    const docs: DocEntry[] = pkg.docs !== undefined ? pkg.docs : [];
+    const progresses: ProgressEntry[] = pkg.progresses !== undefined ? pkg.progresses : [];
+    const favs: FavEntry[] = pkg.favs !== undefined ? pkg.favs : [];
+    const notes: NoteEntry[] = pkg.notes !== undefined ? pkg.notes : [];
+    const coedits: CoEditEntry[] = pkg.coedits !== undefined ? pkg.coedits : [];
     let n: number = 0;
-    for (let i = 0; i < pkg.favs.length; i++) {
-      const f = this.normalizeFav(pkg.favs[i], pkg.favs[i].id);
+    const normFavs: FavEntry[] = [];
+    for (let i = 0; i < favs.length; i++) {
+      const f = this.normalizeFav(favs[i], `fav:${favs[i].id}`);
+      normFavs.push(f);
       await this.putAndCache(`fav:${f.id}`, JSON.stringify(f));
       n++;
     }
-    for (let i = 0; i < pkg.notes.length; i++) {
-      await this.putAndCache(`note:${pkg.notes[i].id}`, JSON.stringify(pkg.notes[i]));
+    for (let i = 0; i < notes.length; i++) {
+      await this.putAndCache(`note:${notes[i].id}`, JSON.stringify(notes[i]));
       n++;
     }
-    for (let i = 0; i < pkg.coedits.length; i++) {
-      await this.putAndCache(`coedit:${pkg.coedits[i].siteId}`, JSON.stringify(pkg.coedits[i]));
+    for (let i = 0; i < coedits.length; i++) {
+      await this.putAndCache(`coedit:${coedits[i].siteId}`, JSON.stringify(coedits[i]));
       n++;
     }
     for (let i = 0; i < docs.length; i++) {
@@ -770,7 +796,7 @@ export class UserStore {
       await this.saveGraphSnapshot(pkg.graph);
       n++;
     } else {
-      const g = await this.buildGraphSnapshot(pkg.favs, progresses);
+      const g = await this.buildGraphSnapshot(normFavs, progresses);
       await this.saveGraphSnapshot(g);
       n++;
     }
@@ -835,7 +861,12 @@ export class UserStore {
       const entries = await store.getEntries('progress:');
       entries.forEach((e: distributedKVStore.Entry) => {
         if (typeof e.value.value === 'string') {
-          out.push(JSON.parse(e.value.value as string) as ProgressEntry);
+          this.rememberTs(e.key, e.value.value as string);
+          try {
+            out.push(JSON.parse(e.value.value as string) as ProgressEntry);
+          } catch (err) {
+            logError('getAllProgress parse skip: ' + e.key, err as Error);
+          }
         }
       });
     } catch (e) {
@@ -887,6 +918,7 @@ export class UserStore {
     }
     store.sync(ids, distributedKVStore.SyncMode.PUSH_PULL, 0);
     this.lastSyncTs = Date.now();
+    AppStorage.setOrCreate('lastSyncTs', this.lastSyncTs);
     return `已向 ${names.join(', ')} 发起同步`;
   }
 

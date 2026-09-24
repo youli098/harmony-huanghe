@@ -25,7 +25,7 @@ export interface ContentRef {
   title: string;
 }
 
-/** 复合键：fav:{kind}:{siteId}:{itemKey} */
+/** 复合键 contentKey=kind:siteId:itemKey；KV 收藏键为 `fav:` + contentKey */
 export function contentKey(ref: ContentRef): string {
   return `${ref.kind}:${ref.siteId}:${ref.itemKey}`;
 }
@@ -99,7 +99,8 @@ export function relicRef(site: Site, relic: SiteRelic): ContentRef {
 }
 
 export function discoveryRef(site: Site, index: number): ContentRef {
-  const text = site.discovery[index] ?? '';
+  const raw: string | undefined = site.discovery[index];
+  const text: string = raw !== undefined ? raw : '';
   const title = text.length > 18 ? `${text.substring(0, 18)}…` : text;
   return { kind: 'discovery', siteId: site.id, itemKey: `d${index}`, title: title };
 }

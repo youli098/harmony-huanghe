@@ -27,7 +27,11 @@ export function getEndOfMonth(date: number): number {
 
 export function formatDate(date: number): string {
   const d = new Date(date);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const m = d.getMonth() + 1;
+  const day = d.getDate();
+  const mm = m < 10 ? `0${m}` : `${m}`;
+  const dd = day < 10 ? `0${day}` : `${day}`;
+  return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
 export function formatDateCN(date: number): string {
@@ -37,12 +41,15 @@ export function formatDateCN(date: number): string {
 
 export function formatDateTime(date: number): string {
   const d = new Date(date);
-  return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const p2 = (v: number): string => v < 10 ? `0${v}` : `${v}`;
+  return `${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
 }
 
 export function getMonthString(date: number): string {
   const d = new Date(date);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const m = d.getMonth() + 1;
+  const mm = m < 10 ? `0${m}` : `${m}`;
+  return `${d.getFullYear()}-${mm}`;
 }
 
 export function parseMonthString(monthStr: string): number {
@@ -57,7 +64,9 @@ export function getPreviousMonths(count: number): string[] {
   const now = new Date();
   for (let i = 0; i < count; i++) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    result.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+    const m = d.getMonth() + 1;
+    const mm = m < 10 ? `0${m}` : `${m}`;
+    result.push(`${d.getFullYear()}-${mm}`);
   }
   return result;
 }

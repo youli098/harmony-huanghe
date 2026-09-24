@@ -1,7 +1,7 @@
 /**
  * 日志工具（ArkTS 严格模式）
  */
-const TAG = 'HarmonyLedger';
+const TAG = 'HuangHeMemory';
 
 export function logInfo(message: string): void {
   console.log(`[${TAG}] INFO: ${message}`);
