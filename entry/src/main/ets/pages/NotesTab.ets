@@ -1,4 +1,6 @@
-import { Site, ContentRef, ContentKind, eraOrder, CITIES, ERAS } from '../model/Site';
+import { Site, ContentRef, ContentKind, SiteRelic, SiteEvent, SitePoem,
+  eraOrder, CITIES, ERAS,
+  discoveryRef, eventRef, poemRef, relicRef, contentKey } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { userStore, NoteEntry, DocEntry } from '../data/UserStore';
 import { siteIcon, typeFill } from '../data/SiteIcon';
@@ -219,6 +221,88 @@ export struct NotesTab {
     return s ? s.name : siteId;
   }
 
+  /** contentKey -> 短标题（用于证据芯片） */
+  evidenceLabel(key: string): string {
+    const i1 = key.indexOf(':');
+    if (i1 < 0) {
+      return key;
+    }
+    const kind = key.substring(0, i1);
+    const rest = key.substring(i1 + 1);
+    const i2 = rest.indexOf(':');
+    if (i2 < 0) {
+      return key;
+    }
+    const siteId = rest.substring(0, i2);
+    const itemKey = rest.substring(i2 + 1);
+    const site = SiteRepository.getById(siteId);
+    if (!site) {
+      return key;
+    }
+    if (kind === 'relic') {
+      site.relics.forEach((r) => {
+        if (r.id === itemKey) {
+          return r.name;
+        }
+      });
+    }
+    if (kind === 'discovery' && itemKey.indexOf('d') === 0) {
+      const idx = parseInt(itemKey.substring(1), 10);
+      if (idx >= 0 && idx < site.discovery.length) {
+        const t = site.discovery[idx];
+        return t.length > 12 ? `${t.substring(0, 12)}…` : t;
+      }
+    }
+    if (kind === 'event' && itemKey.indexOf('e') === 0) {
+      const idx = parseInt(itemKey.substring(1), 10);
+      if (idx >= 0 && idx < site.events.length) {
+        const ev = site.events[idx];
+        return `${ev.year} ${ev.title}`;
+      }
+    }
+    if (kind === 'poem' && itemKey.indexOf('p') === 0) {
+      const idx = parseInt(itemKey.substring(1), 10);
+      if (idx >= 0 && idx < site.poems.length) {
+        const p = site.poems[idx];
+        return `${p.title}`;
+      }
+    }
+    return itemKey;
+  }
+
+  /** 编辑弹层可选证据 */
+  editEvidenceOptions(): ContentRef[] {
+    const out: ContentRef[] = [];
+    const site = SiteRepository.getById(this.editSiteId);
+    if (!site) {
+      return out;
+    }
+    site.discovery.forEach((d: string, i: number) => {
+      out.push(discoveryRef(site, i));
+    });
+    site.events.forEach((ev: SiteEvent, i: number) => {
+      out.push(eventRef(site, i));
+    });
+    site.poems.forEach((p: SitePoem, i: number) => {
+      out.push(poemRef(site, i));
+    });
+    site.relics.forEach((r: SiteRelic) => {
+      out.push(relicRef(site, r));
+    });
+    return out;
+  }
+
+  toggleEditEvidence(key: string): void {
+    const idx = this.editEvidence.indexOf(key);
+    if (idx >= 0) {
+      const next = this.editEvidence.slice();
+      next.splice(idx, 1);
+      this.editEvidence = next;
+    } else {
+      this.editEvidence = this.editEvidence.concat([key]);
+    }
+  }
+
   openNew(): void {
     this.isNew = true;
     this.editId = `n${Date.now()}`;
@@ -359,7 +443,7 @@ export struct NotesTab {
     const now = new Date();
     let content = '《黄河研学足迹》\n';
     content += `生成于 ${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}\n`;
-    content += `笔记 ${this.allNotes.length} 条 · 覆盖城市见下文\n`;
+    content += `笔记 ${this.allNotes.length} 条 · 覆盖沿黄五城见下文\n`;
     content += '━━━━━━━━━━━━━━━━\n\n';
     let cityCount = 0;
     CITIES.forEach((city: string) => {
@@ -583,10 +667,22 @@ export struct NotesTab {
         .width('100%')
 
       if (n.evidence !== undefined && n.evidence.length > 0) {
-        Text(`依据证据 ${n.evidence.length} 条`)
-          .fontSize(10)
-          .fontColor(Theme.primaryDeep)
-          .width('100%')
+        Flex({ wrap: FlexWrap.Wrap }) {
+          Text('依据')
+            .fontSize(9)
+            .fontColor(Theme.primaryDeep)
+            .margin({ right: 4 })
+          ForEach(n.evidence, (k: string) => {
+            Text(this.evidenceLabel(k))
+              .fontSize(9)
+              .fontColor(Theme.primaryDeep)
+              .padding({ left: 5, right: 5, top: 2, bottom: 2 })
+              .margin({ right: 4, bottom: 3 })
+              .borderRadius(6)
+              .backgroundColor(Theme.primarySoft)
+          }, (k: string) => k)
+        }
+        .width('100%')
       }
     }
     .alignItems(HorizontalAlign.Start)
@@ -994,6 +1090,28 @@ export struct NotesTab {
                     this.editTag = t;
                   })
               }, (t: string) => t)
+            }
+            .width('100%')
+
+            // 证据锚（可增删）
+            Text(`依据证据（可选）已选 ${this.editEvidence.length} 条`)
+              .fontSize(10)
+              .fontColor(Theme.text2)
+              .width('100%')
+              .margin({ top: 6 })
+            Flex({ wrap: FlexWrap.Wrap }) {
+              ForEach(this.editEvidenceOptions(), (opt: ContentRef) => {
+                Text(opt.title)
+                  .fontSize(10)
+                  .fontColor(this.editEvidence.indexOf(contentKey(opt)) >= 0 ? '#FFFFFF' : Theme.primaryDeep)
+                  .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                  .margin({ right: 6, bottom: 6 })
+                  .borderRadius(10)
+                  .backgroundColor(this.editEvidence.indexOf(contentKey(opt)) >= 0 ? Theme.primary : Theme.primarySoft)
+                  .onClick(() => {
+                    this.toggleEditEvidence(contentKey(opt));
+                  })
+              }, (opt: ContentRef) => contentKey(opt))
             }
             .width('100%')
 
