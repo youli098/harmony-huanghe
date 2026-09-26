@@ -2,7 +2,7 @@ import { Site } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import {
-  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD
+  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH
 } from '../theme/Theme';
 
 /**
@@ -118,7 +118,8 @@ export struct CityPage {
               })
             }, (s: Site) => s.id)
           }
-          .padding({ left: 16, right: 16, bottom: 40 })
+          .padding({ left: 16, right: 16, bottom: NAV_SAFE_BOTTOM })
+          .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
           .width('100%')
         }
         .layoutWeight(1)

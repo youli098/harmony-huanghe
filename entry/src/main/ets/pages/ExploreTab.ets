@@ -3,7 +3,7 @@ import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import { componentUtils } from '@kit.ArkUI';
 import {
-  Theme, isDark, RADIUS_MD, RADIUS_LG, AppBackground
+  Theme, isDark, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH
 } from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
@@ -81,6 +81,8 @@ export struct ExploreTab {
     }
     let rootOffsetX = 0;
     let rootOffsetY = 0;
+    let rootW = 0;
+    let rootH = 0;
     let trigX = 0;
     let trigY = 0;
     let trigH = 0;
@@ -90,6 +92,8 @@ export struct ExploreTab {
       const trig = componentUtils.getRectangleById(`dd${id}`);
       rootOffsetX = root.windowOffset.x;
       rootOffsetY = root.windowOffset.y;
+      rootW = root.size.width;
+      rootH = root.size.height;
       trigX = trig.windowOffset.x;
       trigY = trig.windowOffset.y;
       trigH = trig.size.height;
@@ -99,9 +103,28 @@ export struct ExploreTab {
       return;
     }
     const ui = this.getUIContext();
-    this.popupX = ui.px2vp(trigX - rootOffsetX);
-    this.popupY = ui.px2vp(trigY + trigH - rootOffsetY) + 4;
-    this.popupW = ui.px2vp(trigW);
+    let x = ui.px2vp(trigX - rootOffsetX);
+    let y = ui.px2vp(trigY + trigH - rootOffsetY) + 4;
+    const w = ui.px2vp(trigW);
+    // 夹紧到根容器内，避免右/下出界
+    const rootWVp = ui.px2vp(rootW);
+    const rootHVp = ui.px2vp(rootH);
+    if (x + w > rootWVp - 8) {
+      x = Math.max(8, rootWVp - w - 8);
+    }
+    if (x < 8) {
+      x = 8;
+    }
+    const panelH = this.fullMenuHeight();
+    if (y + panelH > rootHVp - 12) {
+      y = Math.max(12, rootHVp - panelH - 12);
+    }
+    if (y < 8) {
+      y = 8;
+    }
+    this.popupX = x;
+    this.popupY = y;
+    this.popupW = w;
     // 先置零再开启动画，保证「从 0 长出」
     this.menuH = 0;
     this.menuOpacity = 0;
@@ -387,7 +410,8 @@ export struct ExploreTab {
               })
             }, (s: Site) => s.id)
           }
-          .padding({ bottom: 100 })
+          .padding({ bottom: NAV_SAFE_BOTTOM })
+          .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
           .width('100%')
         }
         .layoutWeight(1)

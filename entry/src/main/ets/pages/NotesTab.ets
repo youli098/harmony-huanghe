@@ -5,7 +5,7 @@ import { SiteRepository } from '../data/SiteRepository';
 import { userStore, NoteEntry, DocEntry } from '../data/UserStore';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import {
-  Theme, RADIUS_MD, RADIUS_LG, AppBackground
+  Theme, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH
 } from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
@@ -664,6 +664,8 @@ export struct NotesTab {
       Text(n.text)
         .fontSize(13)
         .fontColor(Theme.text)
+        .maxLines(4)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
         .width('100%')
 
       if (n.evidence !== undefined && n.evidence.length > 0) {
@@ -741,13 +743,14 @@ export struct NotesTab {
             this.keyword = v;
           })
 
-        // 视图切换 + 标签筛选
-        Row({ space: 6 }) {
+        // 视图切换 + 标签筛选（Flex 换行，避免小屏溢出）
+        Flex({ wrap: FlexWrap.Wrap }) {
           Text('时间流')
             .fontSize(12)
             .fontWeight(this.viewMode === 'time' ? FontWeight.Bold : FontWeight.Normal)
             .fontColor(this.viewMode === 'time' ? '#FFFFFF' : Theme.text2)
             .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+            .margin({ right: 6, bottom: 6 })
             .borderRadius(14)
             .backgroundColor(this.viewMode === 'time' ? Theme.primary : Theme.primarySoft)
             .onClick(() => {
@@ -758,6 +761,7 @@ export struct NotesTab {
             .fontWeight(this.viewMode === 'site' ? FontWeight.Bold : FontWeight.Normal)
             .fontColor(this.viewMode === 'site' ? '#FFFFFF' : Theme.text2)
             .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+            .margin({ right: 6, bottom: 6 })
             .borderRadius(14)
             .backgroundColor(this.viewMode === 'site' ? Theme.primary : Theme.primarySoft)
             .onClick(() => {
@@ -768,6 +772,7 @@ export struct NotesTab {
             .fontWeight(this.viewMode === 'era' ? FontWeight.Bold : FontWeight.Normal)
             .fontColor(this.viewMode === 'era' ? '#FFFFFF' : Theme.text2)
             .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+            .margin({ right: 6, bottom: 6 })
             .borderRadius(14)
             .backgroundColor(this.viewMode === 'era' ? Theme.primary : Theme.primarySoft)
             .onClick(() => {
@@ -778,6 +783,7 @@ export struct NotesTab {
             .fontWeight(this.viewMode === 'city' ? FontWeight.Bold : FontWeight.Normal)
             .fontColor(this.viewMode === 'city' ? '#FFFFFF' : Theme.text2)
             .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+            .margin({ right: 6, bottom: 6 })
             .borderRadius(14)
             .backgroundColor(this.viewMode === 'city' ? Theme.primary : Theme.primarySoft)
             .onClick(() => {
@@ -788,17 +794,18 @@ export struct NotesTab {
             .fontWeight(this.viewMode === 'doc' ? FontWeight.Bold : FontWeight.Normal)
             .fontColor(this.viewMode === 'doc' ? '#FFFFFF' : Theme.text2)
             .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+            .margin({ right: 6, bottom: 6 })
             .borderRadius(14)
             .backgroundColor(this.viewMode === 'doc' ? 'rgba(58, 147, 168, 0.9)' : 'rgba(58, 147, 168, 0.12)')
             .onClick(() => {
               this.viewMode = 'doc';
             })
-          Blank()
           if (this.viewMode !== 'doc') {
             Text(this.sortDesc ? '新→旧' : '旧→新')
               .fontSize(11)
               .fontColor(Theme.primaryDeep)
               .padding({ left: 8, right: 8, top: 5, bottom: 5 })
+              .margin({ right: 6, bottom: 6 })
               .borderRadius(10)
               .backgroundColor(Theme.primarySoft)
               .onClick(() => {
@@ -812,6 +819,7 @@ export struct NotesTab {
               .font({ size: 12 })
               .fontColor(Theme.text)
               .borderRadius(RADIUS_MD)
+              .margin({ bottom: 6 })
               .onSelect((index: number) => {
                 const tags = this.allTags();
                 if (index >= 0 && index < tags.length) {
@@ -1014,7 +1022,8 @@ export struct NotesTab {
               }, (d: DocEntry) => `${d.siteId}_${d.ts}`)
             }
           }
-          .padding({ bottom: 100 })
+          .padding({ bottom: NAV_SAFE_BOTTOM })
+          .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
           .width('100%')
         }
         .layoutWeight(1)
@@ -1135,7 +1144,7 @@ export struct NotesTab {
           .backgroundColor(Theme.sheetBg)
           .border({ width: 1, color: Theme.glassBorder })
           // 避让悬浮导航胶囊（胶囊高 44 + bottom margin 14），不再与导航重合
-          .margin({ bottom: 78 })
+          .margin({ bottom: NAV_SHEET_GAP })
           // 澎湃弹层：从底部上浮 + 轻缩放展开
           .opacity(this.sheetIn)
           .scale({ x: 0.94 + 0.06 * this.sheetIn, y: 0.94 + 0.06 * this.sheetIn })

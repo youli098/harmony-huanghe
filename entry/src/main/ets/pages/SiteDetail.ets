@@ -7,7 +7,7 @@ import { userStore, NoteEntry, FavEntry, ProgressEntry } from '../data/UserStore
 import { BehaviorHint } from '../data/SiteRepository';
 import { siteIcon } from '../data/SiteIcon';
 import {
-  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD
+  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH
 } from '../theme/Theme';
 
 /** 知识节点网络的节点（加分项 1：个人知识节点网络可视化） */
@@ -1130,7 +1130,8 @@ export struct SiteDetail {
                 .margin({ top: 60 })
             }
           }
-          .padding({ left: 16, right: 16, bottom: 90 })
+          .padding({ left: 16, right: 16, bottom: NAV_SAFE_BOTTOM })
+          .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
           .width('100%')
         }
         .layoutWeight(1)

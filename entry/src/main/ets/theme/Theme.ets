@@ -176,6 +176,12 @@ export const RADIUS_MD: number = 14;
 export const RADIUS_LG: number = 20;
 export const RADIUS_XL: number = 28;
 export const STATUS_BAR_PAD: number = 36;
+/** 悬浮导航占位：胶囊 44 + bottom margin 14 + 呼吸 0 ≈ 72，滚动区统一避让 */
+export const NAV_SAFE_BOTTOM: number = 100;
+/** 弹层相对底部的避让（与 floatingNav.marginBottom 78 对齐，勿手写魔数） */
+export const NAV_SHEET_GAP: number = 78;
+/** 平板/宽屏正文最大宽度，居中阅读 */
+export const CONTENT_MAX_WIDTH: number = 680;
 export const BLOB_BLUR: number = 60;
 
 /**

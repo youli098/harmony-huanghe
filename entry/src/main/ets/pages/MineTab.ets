@@ -3,7 +3,7 @@ import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon } from '../data/SiteIcon';
 import {
   Theme, AppBackground, setDarkMode, RADIUS_MD, RADIUS_LG,
-  COLOR_SUCCESS, COLOR_ERROR, COLOR_WARNING
+  COLOR_SUCCESS, COLOR_ERROR, COLOR_WARNING, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH
 } from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
@@ -714,7 +714,8 @@ export struct MineTab {
             .width('100%')
             .margin({ top: 6, bottom: 90 })
         }
-        .padding({ left: 16, right: 16, bottom: 100 })
+        .padding({ left: 16, right: 16, bottom: NAV_SAFE_BOTTOM })
+        .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
         .width('100%')
       }
       .width('100%')
@@ -817,7 +818,7 @@ export struct MineTab {
           .backgroundColor(Theme.sheetBg)
           .border({ width: 1, color: Theme.glassBorder })
           // 避让悬浮导航胶囊，不与其重合
-          .margin({ bottom: 78 })
+          .margin({ bottom: NAV_SHEET_GAP })
           .opacity(this.sheetIn)
           .scale({ x: 0.94 + 0.06 * this.sheetIn, y: 0.94 + 0.06 * this.sheetIn })
           .translate({ y: (1 - this.sheetIn) * 40 })
