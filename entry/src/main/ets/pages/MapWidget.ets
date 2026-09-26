@@ -57,10 +57,10 @@ export struct MapWidget {
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      // 底图：正方形自适应宽度，高度跟 aspectRatio，不再写死 320
+      // 底图：略扁 + 限宽，避免占满首屏
       Image($r('app.media.map_bg'))
         .width('100%')
-        .aspectRatio(1)
+        .aspectRatio(1.18)
         .borderRadius(RADIUS_LG)
         .objectFit(ImageFit.Cover)
         .border({ width: 1, color: Theme.ring })
@@ -121,6 +121,7 @@ export struct MapWidget {
         .position({ x: 10, y: 10 })
     }
     .width('100%')
-    .aspectRatio(1)
+    .aspectRatio(1.18)
+    .constraintSize({ maxWidth: 380 })
   }
 }
