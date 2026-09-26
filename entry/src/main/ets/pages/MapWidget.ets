@@ -66,7 +66,6 @@ export struct MapWidget {
         .aspectRatio(1.18)
         .borderRadius(MAP_RADIUS)
         .objectFit(ImageFit.Cover)
-        .border({ width: 1, color: Theme.ring })
         .shadow({ radius: 14, color: 'rgba(140, 90, 20, 0.18)', offsetX: 0, offsetY: 4 })
 
       ForEach(CITY_POINTS, (c: CityPoint) => {
