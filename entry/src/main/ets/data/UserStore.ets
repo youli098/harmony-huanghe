@@ -30,6 +30,8 @@ export interface NoteEntry {
   text: string;
   ts: number;
   tag: string;
+  /** 证据锚 contentKey 列表，如 discovery:yangshao:d0；旧笔记可无此字段 */
+  evidence?: string[];
 }
 
 /**
@@ -466,7 +468,8 @@ export class UserStore {
   }
 
   // ===== 笔记（任意内容条目）=====
-  async saveNote(ref: ContentRef, noteId: string, text: string, tag: string): Promise<void> {
+  async saveNote(ref: ContentRef, noteId: string, text: string, tag: string,
+    evidence?: string[]): Promise<void> {
     this.assertReady();
     const note: NoteEntry = {
       id: noteId,
@@ -478,6 +481,15 @@ export class UserStore {
     note.kind = ref.kind;
     note.itemKey = ref.itemKey;
     note.title = ref.title;
+    if (evidence !== undefined && evidence.length > 0) {
+      const ev: string[] = [];
+      evidence.forEach((k: string) => {
+        if (k.length > 0 && ev.indexOf(k) < 0) {
+          ev.push(k);
+        }
+      });
+      note.evidence = ev;
+    }
     await this.putAndCache(`note:${noteId}`, JSON.stringify(note));
     this.bumpNotesTick();
     this.triggerSync();

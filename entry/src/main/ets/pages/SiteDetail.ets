@@ -37,6 +37,7 @@ export struct SiteDetail {
   @State showTagInput: boolean = false;
   @State noteText: string = '';
   @State noteTag: string = '';
+  @State noteEvidence: string[] = [];
   @State showNoteInput: boolean = false;
   @State recommendations: Site[] = [];
   @State relatedRelics: SiteRelic[] = [];
@@ -244,12 +245,47 @@ export struct SiteDetail {
     this.noteTarget = ref;
     this.noteText = '';
     this.noteTag = '';
+    this.noteEvidence = [];
     this.showNoteInput = true;
   }
 
   clearNoteTarget(): void {
     this.noteTarget = null;
+    this.noteEvidence = [];
     this.showNoteInput = false;
+  }
+
+  /** 本遗址可选证据锚（discovery/event/poem/relic） */
+  private evidenceOptions(): ContentRef[] {
+    const out: ContentRef[] = [];
+    const site = this.site;
+    if (!site) {
+      return out;
+    }
+    site.discovery.forEach((d: string, i: number) => {
+      out.push(discoveryRef(site, i));
+    });
+    site.events.forEach((ev: SiteEvent, i: number) => {
+      out.push(eventRef(site, i));
+    });
+    site.poems.forEach((p: SitePoem, i: number) => {
+      out.push(poemRef(site, i));
+    });
+    site.relics.forEach((r: SiteRelic) => {
+      out.push(relicRef(site, r));
+    });
+    return out;
+  }
+
+  toggleEvidence(key: string): void {
+    const idx = this.noteEvidence.indexOf(key);
+    if (idx >= 0) {
+      const next = this.noteEvidence.slice();
+      next.splice(idx, 1);
+      this.noteEvidence = next;
+    } else {
+      this.noteEvidence = this.noteEvidence.concat([key]);
+    }
   }
 
   /**
@@ -299,10 +335,12 @@ export struct SiteDetail {
       return;
     }
     const ref = this.noteTarget !== null ? this.noteTarget : this.siteContentRef();
-    await userStore.saveNote(ref, `n${Date.now()}`, this.noteText.trim(), this.noteTag);
+    const ev = this.noteEvidence.slice();
+    await userStore.saveNote(ref, `n${Date.now()}`, this.noteText.trim(), this.noteTag, ev);
     this.noteText = '';
     this.noteTag = '';
     this.noteTarget = null;
+    this.noteEvidence = [];
     this.showNoteInput = false;
     await this.loadMyNotes();
   }
@@ -660,6 +698,28 @@ export struct SiteDetail {
                   .fontSize(10)
                   .fontColor(Theme.text2)
                   .width('100%')
+
+                // 证据锚：勾选本遗址条目作为依据
+                Text(`依据证据 ${this.noteEvidence.length} 条（可选）`)
+                  .fontSize(10)
+                  .fontColor(Theme.text2)
+                  .width('100%')
+                  .margin({ top: 4 })
+                Flex({ wrap: FlexWrap.Wrap }) {
+                  ForEach(this.evidenceOptions(), (opt: ContentRef) => {
+                    Text(opt.title)
+                      .fontSize(10)
+                      .fontColor(this.noteEvidence.indexOf(contentKey(opt)) >= 0 ? '#FFFFFF' : Theme.primaryDeep)
+                      .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                      .margin({ right: 6, bottom: 6 })
+                      .borderRadius(10)
+                      .backgroundColor(this.noteEvidence.indexOf(contentKey(opt)) >= 0 ? Theme.primary : Theme.primarySoft)
+                      .onClick(() => {
+                        this.toggleEvidence(contentKey(opt));
+                      })
+                  }, (opt: ContentRef) => contentKey(opt))
+                }
+                .width('100%')
 
                 TextArea({ text: this.noteText, placeholder: '写下研究心得、探访计划、待考证问题…' })
                   .height(80)

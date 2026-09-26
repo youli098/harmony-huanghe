@@ -1,4 +1,4 @@
-import { Site, ContentRef, ContentKind } from '../model/Site';
+import { Site, ContentRef, ContentKind, eraOrder, CITIES, ERAS } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { userStore, NoteEntry, DocEntry } from '../data/UserStore';
 import { siteIcon, typeFill } from '../data/SiteIcon';
@@ -33,7 +33,7 @@ export struct NotesTab {
   @State allDocs: DocEntry[] = [];
   @State keyword: string = '';
   @State selTag: string = '';
-  @State viewMode: string = 'time'; // 'time' | 'site' | 'doc'
+  @State viewMode: string = 'time'; // 'time' | 'site' | 'era' | 'city' | 'doc'
   @State sortDesc: boolean = true; // true=新→旧，false=旧→新
   @State editOpen: boolean = false;
   @State sheetIn: number = 0;
@@ -43,6 +43,7 @@ export struct NotesTab {
   @State editKind: string = 'site';
   @State editItemKey: string = '';
   @State editTitle: string = '';
+  @State editEvidence: string[] = [];
   @State editText: string = '';
   @State editTag: string = '研学心得';
   // 知识文档查看弹层
@@ -239,6 +240,8 @@ export struct NotesTab {
     this.editTitle = n.title !== undefined ? n.title : '';
     this.editText = n.text;
     this.editTag = n.tag;
+    const ev = n.evidence !== undefined ? n.evidence : [];
+    this.editEvidence = ev.slice();
     this.openSheet();
   }
 
@@ -292,7 +295,7 @@ export struct NotesTab {
       itemKey: itemKey,
       title: title
     };
-    await userStore.saveNote(ref, this.editId, this.editText.trim(), this.editTag);
+    await userStore.saveNote(ref, this.editId, this.editText.trim(), this.editTag, this.editEvidence.slice());
     this.closeSheet();
     await this.reload();
   }
@@ -300,6 +303,135 @@ export struct NotesTab {
   async removeNote(id: string): Promise<void> {
     await userStore.deleteNote(id);
     await this.reload();
+  }
+
+  /** 按遗址的 siteId 取显示名 */
+  private siteOf(siteId: string): Site | undefined {
+    return SiteRepository.getById(siteId);
+  }
+
+  /** era / city 分组结果 */
+  private groupedByField(field: string): NoteGroup[] {
+    const notes: NoteEntry[] = this.filteredNotes();
+    const groups: NoteGroup[] = [];
+    const orderKeys: string[] = field === 'era' ? ERAS.slice() : CITIES.slice();
+    orderKeys.forEach((k: string) => {
+      groups.push({ siteId: k, siteName: k, notes: [] });
+    });
+    notes.forEach((n: NoteEntry) => {
+      const s = this.siteOf(n.siteId);
+      const key = field === 'era' ? (s ? s.era : '') : (s ? s.city : '');
+      groups.forEach((g: NoteGroup) => {
+        if (g.siteId === key) {
+          g.notes.push(n);
+        }
+      });
+    });
+    const out: NoteGroup[] = [];
+    groups.forEach((g: NoteGroup) => {
+      if (g.notes.length > 0) {
+        g.notes.sort((a: NoteEntry, b: NoteEntry) => {
+          const sa = this.siteOf(a.siteId);
+          const sb = this.siteOf(b.siteId);
+          const ea = sa ? eraOrder(sa.era) : 99;
+          const eb = sb ? eraOrder(sb.era) : 99;
+          if (ea !== eb) {
+            return ea - eb;
+          }
+          return a.ts - b.ts;
+        });
+        out.push(g);
+      }
+    });
+    return out;
+  }
+
+  /**
+   * 研学足迹报告：按沿黄五城顺序 + 年代序汇总全部笔记，
+   * 写入 doc:trail，随分布式库同步。
+   */
+  async generateTrailReport(): Promise<void> {
+    if (this.allNotes.length === 0) {
+      this.mergeMsg = '还没有笔记，无法生成研学足迹';
+      return;
+    }
+    const p = (v: number): string => v < 10 ? `0${v}` : `${v}`;
+    const now = new Date();
+    let content = '《黄河研学足迹》\n';
+    content += `生成于 ${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}\n`;
+    content += `笔记 ${this.allNotes.length} 条 · 覆盖城市见下文\n`;
+    content += '━━━━━━━━━━━━━━━━\n\n';
+    let cityCount = 0;
+    CITIES.forEach((city: string) => {
+      const cityNotes: NoteEntry[] = [];
+      this.allNotes.forEach((n: NoteEntry) => {
+        const s = this.siteOf(n.siteId);
+        if (s && s.city === city) {
+          cityNotes.push(n);
+        }
+      });
+      if (cityNotes.length === 0) {
+        return;
+      }
+      cityCount += 1;
+      content += `【${city}】\n`;
+      // 遗址按年代序
+      const bySite = new Map<string, NoteEntry[]>();
+      cityNotes.forEach((n: NoteEntry) => {
+        const arr = bySite.get(n.siteId);
+        if (arr) {
+          arr.push(n);
+        } else {
+          bySite.set(n.siteId, [n]);
+        }
+      });
+      const siteIds: string[] = [];
+      bySite.forEach((v: NoteEntry[], k: string) => {
+        siteIds.push(k);
+      });
+      siteIds.sort((a: string, b: string) => {
+        const sa = this.siteOf(a);
+        const sb = this.siteOf(b);
+        const ea = sa ? eraOrder(sa.era) : 99;
+        const eb = sb ? eraOrder(sb.era) : 99;
+        return ea - eb;
+      });
+      siteIds.forEach((sid: string) => {
+        const s = this.siteOf(sid);
+        const name = s ? s.name : sid;
+        const era = s ? s.era : '';
+        const list = bySite.get(sid);
+        if (!list) {
+          return;
+        }
+        list.sort((x: NoteEntry, y: NoteEntry) => x.ts - y.ts);
+        content += `  · ${name}（${era}）\n`;
+        list.forEach((n: NoteEntry) => {
+          const target = n.title !== undefined && n.title.length > 0 ? ` → ${n.title}` : '';
+          content += `    【${n.tag}】${target} ${n.text}\n      —— ${this.fmtTime(n.ts)}\n`;
+          if (n.evidence !== undefined && n.evidence.length > 0) {
+            content += `      依据：${n.evidence.length} 条证据锚\n`;
+          }
+        });
+        content += '\n';
+      });
+    });
+    content += `\n— 共 ${cityCount} 座沿黄城市 —\n`;
+    await userStore.saveDoc({
+      siteId: 'trail',
+      siteName: '黄河研学足迹',
+      content: content,
+      ts: Date.now()
+    });
+    this.mergeMsg = `已生成研学足迹（${this.allNotes.length} 条笔记 / ${cityCount} 城）`;
+    await this.reload();
+    if (this.mergeTimer >= 0) {
+      clearTimeout(this.mergeTimer);
+    }
+    this.mergeTimer = setTimeout(() => {
+      this.mergeMsg = '';
+      this.mergeTimer = -1;
+    }, 3000);
   }
 
   /**
@@ -449,6 +581,13 @@ export struct NotesTab {
         .fontSize(13)
         .fontColor(Theme.text)
         .width('100%')
+
+      if (n.evidence !== undefined && n.evidence.length > 0) {
+        Text(`依据证据 ${n.evidence.length} 条`)
+          .fontSize(10)
+          .fontColor(Theme.primaryDeep)
+          .width('100%')
+      }
     }
     .alignItems(HorizontalAlign.Start)
     .padding(12)
@@ -527,6 +666,26 @@ export struct NotesTab {
             .backgroundColor(this.viewMode === 'site' ? Theme.primary : Theme.primarySoft)
             .onClick(() => {
               this.viewMode = 'site';
+            })
+          Text('年代')
+            .fontSize(12)
+            .fontWeight(this.viewMode === 'era' ? FontWeight.Bold : FontWeight.Normal)
+            .fontColor(this.viewMode === 'era' ? '#FFFFFF' : Theme.text2)
+            .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+            .borderRadius(14)
+            .backgroundColor(this.viewMode === 'era' ? Theme.primary : Theme.primarySoft)
+            .onClick(() => {
+              this.viewMode = 'era';
+            })
+          Text('城市')
+            .fontSize(12)
+            .fontWeight(this.viewMode === 'city' ? FontWeight.Bold : FontWeight.Normal)
+            .fontColor(this.viewMode === 'city' ? '#FFFFFF' : Theme.text2)
+            .padding({ left: 11, right: 11, top: 6, bottom: 6 })
+            .borderRadius(14)
+            .backgroundColor(this.viewMode === 'city' ? Theme.primary : Theme.primarySoft)
+            .onClick(() => {
+              this.viewMode = 'city';
             })
           Text(`文档 ${this.allDocs.length}`)
             .fontSize(12)
@@ -656,10 +815,45 @@ export struct NotesTab {
                 }
                 .width('100%')
               }, (g: NoteGroup) => g.siteId)
+            } else if (this.viewMode === 'era' || this.viewMode === 'city') {
+              // 时空双轴投影：年代 / 城市
+              ForEach(this.groupedByField(this.viewMode), (g: NoteGroup) => {
+                Column({ space: 8 }) {
+                  Row({ space: 8 }) {
+                    Text(this.viewMode === 'era' ? '⏳' : '📍')
+                      .fontSize(14)
+                    Text(g.siteName)
+                      .fontSize(14)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(Theme.text)
+                    Text(`${g.notes.length} 条`)
+                      .fontSize(11)
+                      .fontColor(Theme.text2)
+                  }
+                  .width('100%')
+
+                  ForEach(g.notes, (n: NoteEntry) => {
+                    this.noteCard(n, true)
+                  }, (n: NoteEntry) => n.id + n.ts)
+                }
+                .width('100%')
+              }, (g: NoteGroup) => `${this.viewMode}_${g.siteId}`)
             } else {
               // 知识文档视图
+              Text('生成研学足迹')
+                .fontSize(12)
+                .fontWeight(FontWeight.Medium)
+                .fontColor('#FFFFFF')
+                .textAlign(TextAlign.Center)
+                .width('100%')
+                .padding(10)
+                .borderRadius(RADIUS_MD)
+                .backgroundColor('rgba(58, 147, 168, 0.9)')
+                .onClick(() => {
+                  this.generateTrailReport();
+                })
               if (this.allDocs.length === 0) {
-                Text('还没有知识文档。\n切到「按遗址」视图，点「合并为文档」，把多条笔记整理成一篇结构化研学文档。')
+                Text('还没有知识文档。\n可点上方「生成研学足迹」，或在「按遗址」视图合并单站笔记。')
                   .fontSize(12)
                   .fontColor(Theme.text2)
                   .width('100%')
