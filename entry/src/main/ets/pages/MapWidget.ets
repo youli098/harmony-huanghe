@@ -1,6 +1,9 @@
 import { Theme, RADIUS_LG } from '../theme/Theme';
 import { SharedNav } from '../utils/SharedNav';
 
+/** 地图容器圆角：更大半径 + 容器 clip，保证四角连续圆滑 */
+const MAP_RADIUS: number = 28;
+
 /**
  * 城市节点（百分比坐标，随地图自适应缩放）
  * 底图为 AI 手绘插画 1:1，徽章叠在图上。
@@ -61,7 +64,7 @@ export struct MapWidget {
       Image($r('app.media.map_bg'))
         .width('100%')
         .aspectRatio(1.18)
-        .borderRadius(RADIUS_LG)
+        .borderRadius(MAP_RADIUS)
         .objectFit(ImageFit.Cover)
         .border({ width: 1, color: Theme.ring })
         .shadow({ radius: 14, color: 'rgba(140, 90, 20, 0.18)', offsetX: 0, offsetY: 4 })
@@ -123,5 +126,8 @@ export struct MapWidget {
     .width('100%')
     .aspectRatio(1.18)
     .constraintSize({ maxWidth: 380 })
+    .borderRadius(MAP_RADIUS)
+    .clip(true)
+    .border({ width: 1, color: Theme.ring })
   }
 }
