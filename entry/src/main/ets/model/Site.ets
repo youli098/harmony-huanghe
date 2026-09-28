@@ -5,6 +5,8 @@
  * 收藏/笔记粒度覆盖「遗址、文物条目」与「任意内容条目」。
  * 三维度：era 年代 / type 类型 / city 城市 —— 对应 Explore 页筛选器
  */
+import { stableHash, discoveryItemKey, eventItemKey, poemItemKey } from '../utils/ContentKey';
+
 
 // ===== 维度常量（筛选器数据源）=====
 // 年代：赛题原文「仰韶→龙山→夏商→周→汉唐→宋」
@@ -31,8 +33,6 @@ export function contentKey(ref: ContentRef): string {
 }
 
 // 键算法唯一实现见 utils/ContentKey.ets；此处 re-export 保持既有 import 兼容
-import { stableHash, discoveryItemKey, eventItemKey, poemItemKey } from '../utils/ContentKey';
-
 export { stableHash, discoveryItemKey, eventItemKey, poemItemKey };
 
 export interface SitePoem {

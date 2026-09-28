@@ -5,6 +5,12 @@
 import { Site, eraOrder, CITIES } from '../model/Site';
 import { NoteEntry } from './UserStore';
 
+export interface TrailReportResult {
+  content: string;
+  cityCount: number;
+  noteCount: number;
+}
+
 export interface TrailSiteInfo {
   id: string;
   name: string;
@@ -24,7 +30,7 @@ function fmtTime(ts: number): string {
 export function buildTrailReport(
   notes: NoteEntry[],
   resolve: (siteId: string) => TrailSiteInfo | null
-): { content: string; cityCount: number; noteCount: number } {
+): TrailReportResult {
   const now = new Date();
   let content = '《黄河研学足迹》\n';
   content += `生成于 ${now.getFullYear()}-${p2(now.getMonth() + 1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}\n`;
@@ -85,12 +91,23 @@ export function buildTrailReport(
     });
   });
   content += `\n— 共 ${cityCount} 座沿黄城市 —\n`;
-  return { content: content, cityCount: cityCount, noteCount: notes.length };
+  const result: TrailReportResult = {
+    content: content,
+    cityCount: cityCount,
+    noteCount: notes.length
+  };
+  return result;
 }
 
 export function trailResolver(site: Site | undefined): TrailSiteInfo | null {
   if (!site) {
     return null;
   }
-  return { id: site.id, name: site.name, era: site.era, city: site.city };
+  const info: TrailSiteInfo = {
+    id: site.id,
+    name: site.name,
+    era: site.era,
+    city: site.city
+  };
+  return info;
 }

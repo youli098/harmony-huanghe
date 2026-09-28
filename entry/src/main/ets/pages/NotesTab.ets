@@ -761,7 +761,6 @@ export struct NotesTab {
               .value(this.selTag.length === 0 ? '全部标签' : this.selTag)
               .font({ size: 12 })
               .fontColor(Theme.text)
-              .placeholderColor(Theme.text2)
               .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
               .backgroundEffect({
                 radius: Theme.blurRadius,
