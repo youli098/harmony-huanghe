@@ -30,27 +30,10 @@ export function contentKey(ref: ContentRef): string {
   return `${ref.kind}:${ref.siteId}:${ref.itemKey}`;
 }
 
-/** FNV-1a 32-bit，内容稳定 id，与数组顺序无关 */
-export function stableHash(input: string): string {
-  let h: number = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h = h ^ input.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  return h.toString(16);
-}
+// 键算法唯一实现见 utils/ContentKey.ets；此处 re-export 保持既有 import 兼容
+import { stableHash, discoveryItemKey, eventItemKey, poemItemKey } from '../utils/ContentKey';
 
-export function discoveryItemKey(text: string): string {
-  return `d${stableHash(text)}`;
-}
-
-export function eventItemKey(id: string): string {
-  return `e${id}`;
-}
-
-export function poemItemKey(id: string): string {
-  return `p${id}`;
-}
+export { stableHash, discoveryItemKey, eventItemKey, poemItemKey };
 
 export interface SitePoem {
   id: string;

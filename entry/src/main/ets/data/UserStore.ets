@@ -3,7 +3,7 @@ import { common } from '@kit.AbilityKit';
 import { distributedDeviceManager } from '@kit.DistributedServiceKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { ContentKind, ContentRef, contentKey } from '../model/Site';
-import { BACKUP_SCHEMA_VERSION } from './BackupCodec';
+import { BACKUP_SCHEMA_VERSION, normalizeFavEntry } from './BackupCodec';
 import { logInfo, logError } from '../utils/Logger';
 
 const BUNDLE_NAME: string = 'cn.huanghe.memory';
@@ -173,7 +173,8 @@ export class UserStore {
 
   /**
    * 自动同步（无返回值、不抛异常）：写入后调用 + 心跳兜底。
-   * 赛题要求「自动同步」，因此不向用户暴露手动按钮，全部由本方法驱动。
+   * 状态诚实化：无对端=等待；有对端=同步中；syncComplete=完成。
+   * 不做假进度百分比动画。
    */
   triggerSync(): void {
     if (!this.kvStore || !this.deviceManager) {
@@ -188,38 +189,17 @@ export class UserStore {
           }
         });
     } catch (e) {
+      AppStorage.setOrCreate('syncState', 'waiting');
       return;
     }
     if (ids.length === 0) {
-      AppStorage.setOrCreate('lastSyncTs', 0);
+      AppStorage.setOrCreate('syncState', 'waiting');
       AppStorage.setOrCreate('syncProgress', 0);
       return;
     }
-    this.animateSyncProgress();
+    AppStorage.setOrCreate('syncState', 'syncing');
+    AppStorage.setOrCreate('syncProgress', 0);
     this.kvStore.sync(ids, distributedKVStore.SyncMode.PUSH_PULL, 0);
-  }
-
-  /**
-   * 同步进度示意：从 12% 递增到 88%，等 syncComplete 置 100%。
-   * 进度条用于「手机→平板」链路可视化；真实完成时刻以 syncComplete 为准。
-   */
-  private animateSyncProgress(): void {
-    if (this.progressTimer >= 0) {
-      clearInterval(this.progressTimer);
-    }
-    let p: number = 12;
-    this.lastProgress = p;
-    AppStorage.setOrCreate('syncProgress', p);
-    this.progressTimer = setInterval(() => {
-      if (p >= 88) {
-        clearInterval(this.progressTimer);
-        this.progressTimer = -1;
-        return;
-      }
-      p = Math.min(88, p + 16);
-      this.lastProgress = p;
-      AppStorage.setOrCreate('syncProgress', p);
-    }, 220);
   }
 
   /** 从 KVStore 值里取时间戳（用于冲突检测） */
@@ -303,19 +283,16 @@ export class UserStore {
         onRemoteChange();
       });
     this.kvStore.on('syncComplete', (data: Array<[string, number]>) => {
-      // 同步完成：进度置 100，记录时间戳，回传结果给同步面板
-      if (this.progressTimer >= 0) {
-        clearInterval(this.progressTimer);
-        this.progressTimer = -1;
-      }
+      // 真实完成事件：只在此刻记 100%，不做假递增
       this.lastProgress = 100;
       AppStorage.setOrCreate('syncProgress', 100);
+      AppStorage.setOrCreate('syncState', 'done');
       AppStorage.setOrCreate('lastSyncTs', Date.now());
       onSyncDone(data);
-      // 3 秒后回落到「待命」进度，避免进度条一直满格
       setTimeout(() => {
         this.lastProgress = 0;
         AppStorage.setOrCreate('syncProgress', 0);
+        AppStorage.setOrCreate('syncState', 'idle');
       }, 3000);
     });
     this.ready = true;
@@ -353,48 +330,9 @@ export class UserStore {
     return fav;
   }
 
-  /** 旧数据归一：fav:{siteId} 视为遗址级收藏；title 回填遗址名 */
+  /** 旧数据归一：委托 BackupCodec（唯一实现） */
   private normalizeFav(raw: FavEntry, fallbackKey: string): FavEntry {
-    const hasKind: boolean = raw.kind !== undefined && raw.siteId !== undefined && raw.itemKey !== undefined;
-    const tags: string[] = raw.tags !== undefined ? raw.tags : [];
-    if (hasKind) {
-      const fixed: FavEntry = {
-        id: contentKey({
-          kind: raw.kind as ContentKind,
-          siteId: raw.siteId as string,
-          itemKey: raw.itemKey as string,
-          title: raw.title !== undefined ? raw.title : (raw.siteId as string)
-        }),
-        ts: raw.ts,
-        tags: tags
-      };
-      fixed.kind = raw.kind;
-      fixed.siteId = raw.siteId;
-      fixed.itemKey = raw.itemKey;
-      fixed.title = raw.title;
-      return fixed;
-    }
-    let siteId: string = raw.siteId !== undefined ? raw.siteId : raw.id;
-    if (fallbackKey.indexOf('fav:') === 0) {
-      const rest: string = fallbackKey.substring(4);
-      if (rest.indexOf(':') < 0 && rest.length > 0) {
-        siteId = rest;
-      }
-    }
-    let title: string = siteId;
-    if (raw.title !== undefined && raw.title.length > 0 && raw.title !== raw.id) {
-      title = raw.title;
-    }
-    const out: FavEntry = {
-      id: `site:${siteId}:${siteId}`,
-      ts: raw.ts,
-      tags: tags
-    };
-    out.kind = 'site';
-    out.siteId = siteId;
-    out.itemKey = siteId;
-    out.title = title;
-    return out;
+    return normalizeFavEntry(raw, fallbackKey);
   }
 
   async addFav(ref: ContentRef, tags: string[]): Promise<void> {

@@ -23,6 +23,7 @@ export struct MineTab {
   @State localName: string = '本机';
   @State peerText: string = '未发现设备';
   @State syncProgress: number = 0;
+  @State syncState: string = 'idle';
   @State conflictN: number = 0;
   @State learned: number = 0;
   @State backupText: string = '暂无备份';
@@ -63,6 +64,10 @@ export struct MineTab {
       const p = AppStorage.get<number>('syncProgress');
       if (p !== undefined) {
         this.syncProgress = p;
+      }
+      const st = AppStorage.get<string>('syncState');
+      if (st !== undefined) {
+        this.syncState = st;
       }
       const c = AppStorage.get<number>('conflictCount');
       if (c !== undefined) {
@@ -174,6 +179,19 @@ export struct MineTab {
     } catch (e) {
       this.opMsg = '恢复失败：' + JSON.stringify(e);
     }
+  }
+
+  syncStateLabel(): string {
+    if (this.syncState === 'waiting') {
+      return '等待对端设备';
+    }
+    if (this.syncState === 'syncing') {
+      return '同步中';
+    }
+    if (this.syncState === 'done') {
+      return '已同步';
+    }
+    return '待命';
   }
 
   siteName(siteId: string): string {
@@ -427,23 +445,35 @@ export struct MineTab {
             }
             .width('100%')
 
-            // 同步进度
+            // 同步状态（诚实状态机：等待 / 同步中 / 已同步；不展示假百分比）
             Column({ space: 4 }) {
               Row() {
-                Text('同步进度')
+                Text('同步状态')
                   .fontSize(10)
                   .fontColor(Theme.text2)
                 Blank()
-                Text(`${this.syncProgress}%`)
+                Text(this.syncStateLabel())
                   .fontSize(10)
-                  .fontColor(Theme.primaryDeep)
+                  .fontColor(this.syncState === 'waiting' ? Theme.text2 : Theme.primaryDeep)
               }
               .width('100%')
-              Progress({ value: this.syncProgress, total: 100, type: ProgressType.Linear })
-                .width('100%')
-                .height(5)
-                .color(Theme.primary)
-                .backgroundColor(Theme.primarySoft)
+              if (this.syncState === 'done') {
+                Progress({ value: 100, total: 100, type: ProgressType.Linear })
+                  .width('100%')
+                  .height(5)
+                  .color(Theme.primary)
+                  .backgroundColor(Theme.primarySoft)
+              } else if (this.syncState === 'syncing') {
+                Text('正在与组网设备交换数据…')
+                  .fontSize(10)
+                  .fontColor(Theme.text2)
+                  .width('100%')
+              } else {
+                Text('有新写入会自动同步到同账号设备')
+                  .fontSize(10)
+                  .fontColor(Theme.text2)
+                  .width('100%')
+              }
             }
             .width('100%')
 
