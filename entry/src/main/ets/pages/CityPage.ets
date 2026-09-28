@@ -72,7 +72,7 @@ export struct CityPage {
                 .width(52)
                 .height(52)
                 .borderRadius(RADIUS_MD)
-                .backgroundColor('#FFE3B3')
+                .backgroundColor(Theme.iconPlate)
 
                 Column({ space: 4 }) {
                   Row({ space: 6 }) {

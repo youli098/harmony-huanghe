@@ -410,7 +410,7 @@ export struct SiteDetail {
             .fontSize(13)
             .fontColor(this.isFav ? '#DC2626' : Theme.primaryDeep)
             .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-            .backgroundColor('rgba(255,255,255,0.7)')
+            .backgroundColor(Theme.cardFill)
             .borderRadius(14)
             .onClick(() => {
               this.toggleFav();
@@ -503,7 +503,7 @@ export struct SiteDetail {
                           .fontColor('#FFFFFF')
                         Text('×')
                           .fontSize(13)
-                          .fontColor('rgba(255,255,255,0.85)')
+                          .fontColor(Theme.glassHighlight)
                       }
                       .padding({ left: 12, right: 8, top: 6, bottom: 6 })
                       .borderRadius(16)
@@ -717,7 +717,7 @@ export struct SiteDetail {
                   .height(190)
                   .borderRadius(RADIUS_MD)
                   .objectFit(ImageFit.Cover)
-                  .border({ width: 1, color: 'rgba(255, 255, 255, 0.65)' })
+                  .border({ width: 1, color: Theme.glassBorder })
                   .shadow({ radius: 10, color: 'rgba(120, 80, 20, 0.16)', offsetX: 0, offsetY: 3 })
                 Text(this.site.description)
                   .fontSize(13)

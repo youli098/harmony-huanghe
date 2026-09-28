@@ -540,7 +540,7 @@ export struct NotesTab {
             angle: 135,
             colors: [[typeFill(this.siteType(n.siteId)).from, 0], [typeFill(this.siteType(n.siteId)).to, 1]]
           })
-          .border({ width: 1, color: 'rgba(255, 255, 255, 0.75)' })
+          .border({ width: 1, color: Theme.glassBorder })
 
           Text(this.siteLabel(n.siteId))
             .fontSize(13)

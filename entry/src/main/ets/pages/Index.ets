@@ -24,7 +24,7 @@ struct Index {
   @State pressTab: number = -1;
   @StorageLink('navOverlaySite') overlaySite: string = '';
   @StorageLink('navOverlayCity') overlayCity: string = '';
-  @StorageLink('isDark') isDark: boolean = false;
+  @StorageLink('isDark') @Watch('onThemeTick') isDark: boolean = false;
   /** 主题切换时 +1，强制整树重绘 */
   @StorageProp('themeTick') @Watch('onThemeTick') themeTick: number = 0;
   @State themeRev: number = 0;
