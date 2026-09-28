@@ -186,43 +186,44 @@ export const BLOB_BLUR: number = 60;
 
 /**
  * 页面背景：必须「有内容可糊」。
- * 参考 body：双 radial 琥珀光斑 + 165° 线性底。
- * 光斑做强一点，毛玻璃才透得出磨砂质感。
+ * 用 @StorageLink('isDark') 做成组件，主题切换时立刻重绘，
+ * 不再依赖页面切换才刷新（旧 @Builder 拿不到 isDark 依赖）。
  */
-@Builder
-export function AppBackground() {
-  Stack() {
-    Column()
-      .width('100%').height('100%')
-      .linearGradient({
-        angle: 165,
-        colors: [[Theme.bg, 0], [Theme.bg2, 0.5], [Theme.bg3, 1]]
-      })
-    // 右上：参考 at 88% -8%
-    Column()
-      .width(460).height(460).borderRadius(230)
-      .backgroundColor('#F59E0B')
-      .opacity(isDark() ? 0.26 : 0.30)
-      .blur(70)
-      .position({ x: 200, y: -180 })
-    // 左上：参考 at 6% 6%
-    Column()
-      .width(320).height(320).borderRadius(160)
-      .backgroundColor('#D97706')
-      .opacity(isDark() ? 0.22 : 0.22)
-      .blur(64)
-      .position({ x: -90, y: 10 })
-    // 下中：第三光斑
-    Column()
-      .width(280).height(280).borderRadius(140)
-      .backgroundColor('#FCD34D')
-      .opacity(isDark() ? 0.18 : 0.22)
-      .blur(56)
-      .position({ x: 150, y: 460 })
+@Component
+export struct AppBackground {
+  @StorageLink('isDark') dark: boolean = false;
+
+  build() {
+    Stack() {
+      Column()
+        .width('100%').height('100%')
+        .linearGradient({
+          angle: 165,
+          colors: [[Theme.bg, 0], [Theme.bg2, 0.5], [Theme.bg3, 1]]
+        })
+      Column()
+        .width(460).height(460).borderRadius(230)
+        .backgroundColor('#F59E0B')
+        .opacity(this.dark ? 0.26 : 0.30)
+        .blur(70)
+        .position({ x: 200, y: -180 })
+      Column()
+        .width(320).height(320).borderRadius(160)
+        .backgroundColor('#D97706')
+        .opacity(this.dark ? 0.22 : 0.22)
+        .blur(64)
+        .position({ x: -90, y: 10 })
+      Column()
+        .width(280).height(280).borderRadius(140)
+        .backgroundColor('#FCD34D')
+        .opacity(this.dark ? 0.18 : 0.22)
+        .blur(56)
+        .position({ x: 150, y: 460 })
+    }
+    .width('100%').height('100%')
+    .clip(true)
+    .position({ x: 0, y: 0 })
   }
-  .width('100%').height('100%')
-  .clip(true)
-  .position({ x: 0, y: 0 })
 }
 
 export function initTheme(): void {

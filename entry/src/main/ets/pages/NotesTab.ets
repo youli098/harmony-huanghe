@@ -495,7 +495,7 @@ export struct NotesTab {
           const target = n.title !== undefined && n.title.length > 0 ? ` → ${n.title}` : '';
           content += `    【${n.tag}】${target} ${n.text}\n      —— ${this.fmtTime(n.ts)}\n`;
           if (n.evidence !== undefined && n.evidence.length > 0) {
-            content += `      依据：${n.evidence.length} 条证据锚\n`;
+            content += `      关联材料：${n.evidence.length} 条\n`;
           }
         });
         content += '\n';
@@ -671,7 +671,7 @@ export struct NotesTab {
 
       if (n.evidence !== undefined && n.evidence.length > 0) {
         Flex({ wrap: FlexWrap.Wrap }) {
-          Text('依据')
+          Text('关联')
             .fontSize(9)
             .fontColor(Theme.primaryDeep)
             .margin({ right: 4 })
@@ -819,6 +819,14 @@ export struct NotesTab {
               .value(this.selTag.length === 0 ? '全部标签' : this.selTag)
               .font({ size: 12 })
               .fontColor(Theme.text)
+              .placeholderColor(Theme.text2)
+              .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
+              .backgroundEffect({
+                radius: Theme.blurRadius,
+                color: Theme.glassColor,
+                saturation: Theme.saturation
+              })
+              .border({ width: 1, color: Theme.glassBorder })
               .borderRadius(RADIUS_MD)
               .margin({ bottom: 6 })
               .onSelect((index: number) => {
@@ -835,7 +843,7 @@ export struct NotesTab {
         if (this.mergeMsg.length > 0) {
           Text(this.mergeMsg)
             .fontSize(12)
-            .fontColor('#0C6E85')
+            .fontColor(Theme.primaryDeep)
             .width('100%')
             .padding({ left: 10, right: 10, top: 6, bottom: 6 })
             .borderRadius(RADIUS_MD)
@@ -1104,7 +1112,7 @@ export struct NotesTab {
             .width('100%')
 
             // 证据锚（可增删）
-            Text(`依据证据（可选）已选 ${this.editEvidence.length} 条`)
+            Text(`关联材料（可选）已选 ${this.editEvidence.length} 条`)
               .fontSize(10)
               .fontColor(Theme.text2)
               .width('100%')

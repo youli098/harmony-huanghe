@@ -227,6 +227,15 @@ export struct ExploreTab {
     })
   }
 
+  /** 筛选下拉选项：首位「全部」+ 维度值 */
+  private buildFilterOptions(src: string[], placeholder: string): SelectOption[] {
+    const opts: SelectOption[] = [{ value: `全部${placeholder}` }];
+    src.forEach((v: string) => {
+      opts.push({ value: v });
+    });
+    return opts;
+  }
+
   private menuLabel(id: number, placeholder: string): string {
     if (id === 0) {
       return this.selEra.length === 0 ? placeholder : this.selEra;
@@ -302,7 +311,7 @@ export struct ExploreTab {
           .borderRadius(RADIUS_MD)
           .fontColor(Theme.text)
           .placeholderColor(Theme.text3)
-          .backgroundColor(this.isDark ? Theme.inputBg : 'rgba(255, 255, 255, 0.55)')
+          .backgroundColor(Theme.inputBg)
           .backgroundEffect({
             radius: Theme.blurRadius,
             color: Theme.inputBg,
@@ -314,11 +323,62 @@ export struct ExploreTab {
             this.doFilter();
           })
 
-        // 三维度玻璃下拉触发器
+        // 三维度筛选：与笔记页 Select 同一系统弹出动画 + 玻璃样式
         Row({ space: 8 }) {
-          this.filterTrigger(0, '年代')
-          this.filterTrigger(1, '类型')
-          this.filterTrigger(2, '城市')
+          Select(this.buildFilterOptions(ERAS, '年代'))
+            .selected(this.selEra.length === 0 ? 0 : ERAS.indexOf(this.selEra) + 1)
+            .value(this.selEra.length === 0 ? '年代' : this.selEra)
+            .font({ size: 12 })
+            .fontColor(Theme.text)
+            .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
+            .backgroundEffect({
+              radius: Theme.blurRadius,
+              color: Theme.glassColor,
+              saturation: Theme.saturation
+            })
+            .border({ width: 1, color: Theme.glassBorder })
+            .borderRadius(RADIUS_MD)
+            .layoutWeight(1)
+            .onSelect((index: number) => {
+              this.selEra = index === 0 ? '' : ERAS[index - 1];
+              this.doFilter();
+            })
+          Select(this.buildFilterOptions(TYPES, '类型'))
+            .selected(this.selType.length === 0 ? 0 : TYPES.indexOf(this.selType) + 1)
+            .value(this.selType.length === 0 ? '类型' : this.selType)
+            .font({ size: 12 })
+            .fontColor(Theme.text)
+            .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
+            .backgroundEffect({
+              radius: Theme.blurRadius,
+              color: Theme.glassColor,
+              saturation: Theme.saturation
+            })
+            .border({ width: 1, color: Theme.glassBorder })
+            .borderRadius(RADIUS_MD)
+            .layoutWeight(1)
+            .onSelect((index: number) => {
+              this.selType = index === 0 ? '' : TYPES[index - 1];
+              this.doFilter();
+            })
+          Select(this.buildFilterOptions(CITIES, '城市'))
+            .selected(this.selCity.length === 0 ? 0 : CITIES.indexOf(this.selCity) + 1)
+            .value(this.selCity.length === 0 ? '城市' : this.selCity)
+            .font({ size: 12 })
+            .fontColor(Theme.text)
+            .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
+            .backgroundEffect({
+              radius: Theme.blurRadius,
+              color: Theme.glassColor,
+              saturation: Theme.saturation
+            })
+            .border({ width: 1, color: Theme.glassBorder })
+            .borderRadius(RADIUS_MD)
+            .layoutWeight(1)
+            .onSelect((index: number) => {
+              this.selCity = index === 0 ? '' : CITIES[index - 1];
+              this.doFilter();
+            })
         }
         .width('100%')
 
@@ -421,18 +481,6 @@ export struct ExploreTab {
       .padding({ left: 16, right: 16 })
       .width('100%')
       .height('100%')
-
-      // 下拉展开时：透明遮罩（点空白收起）+ 毛玻璃面板（根 Stack 顶层，不被结果列表盖住）
-      if (this.openMenu >= 0) {
-        Column()
-          .width('100%')
-          .height('100%')
-          .backgroundColor(isDark() ? 'rgba(0,0,0,0.25)' : 'rgba(60,40,10,0.05)')
-          .onClick(() => {
-            this.closeMenu();
-          })
-        this.menuPanel()
-      }
     }
     .id('exploreRoot')
     .width('100%')

@@ -38,6 +38,7 @@ export struct SiteDetail {
   @State noteText: string = '';
   @State noteTag: string = '';
   @State noteEvidence: string[] = [];
+  @State showRelPicker: boolean = false;
   @State showNoteInput: boolean = false;
   @State recommendations: Site[] = [];
   @State relatedRelics: SiteRelic[] = [];
@@ -699,12 +700,20 @@ export struct SiteDetail {
                   .fontColor(Theme.text2)
                   .width('100%')
 
-                // 证据锚：勾选本遗址条目作为依据
-                Text(`依据证据 ${this.noteEvidence.length} 条（可选）`)
+                // 关联材料：默认折叠，可选；与标签一样可不填
+                Text(this.showRelPicker
+                  ? `关联材料（可选）已选 ${this.noteEvidence.length} 条　收起`
+                  : (this.noteEvidence.length > 0
+                    ? `关联材料（可选）已选 ${this.noteEvidence.length} 条　展开`
+                    : '关联材料（可选）　展开'))
                   .fontSize(10)
-                  .fontColor(Theme.text2)
+                  .fontColor(Theme.primaryDeep)
                   .width('100%')
                   .margin({ top: 4 })
+                  .onClick(() => {
+                    this.showRelPicker = !this.showRelPicker;
+                  })
+                if (this.showRelPicker) {
                 Flex({ wrap: FlexWrap.Wrap }) {
                   ForEach(this.evidenceOptions(), (opt: ContentRef) => {
                     Text(opt.title)
@@ -720,6 +729,7 @@ export struct SiteDetail {
                   }, (opt: ContentRef) => contentKey(opt))
                 }
                 .width('100%')
+                }
 
                 TextArea({ text: this.noteText, placeholder: '写下研究心得、探访计划、待考证问题…' })
                   .height(80)

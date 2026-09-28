@@ -74,14 +74,14 @@ export struct MapWidget {
             .fill('rgba(217, 119, 6, 0.20)')
             .scale({ x: this.pulse, y: this.pulse })
           Circle({ width: 20, height: 20 })
-            .fill('rgba(255, 255, 255, 0.94)')
+            .fill(this.isDark ? 'rgba(52, 42, 34, 0.94)' : 'rgba(255, 255, 255, 0.94)')
             .stroke('rgba(185, 109, 12, 0.55)')
             .strokeWidth(1.5)
-            .shadow({ radius: 5, color: 'rgba(90, 60, 10, 0.30)', offsetX: 0, offsetY: 2 })
+            .shadow({ radius: 5, color: this.isDark ? 'rgba(0, 0, 0, 0.45)' : 'rgba(90, 60, 10, 0.30)', offsetX: 0, offsetY: 2 })
           Text(c.icon)
             .fontSize(13)
             .fontWeight(FontWeight.Bold)
-            .fontColor('#5B4222')
+            .fontColor(this.isDark ? '#F0D9A8' : '#5B4222')
         }
         .width(44)
         .height(44)
@@ -98,10 +98,10 @@ export struct MapWidget {
         Text(c.name)
           .fontSize(10)
           .fontWeight(FontWeight.Bold)
-          .fontColor('#5B4222')
+          .fontColor(this.isDark ? '#F0D9A8' : '#5B4222')
           .maxLines(1)
           .padding({ left: 4, right: 4, top: 2, bottom: 2 })
-          .backgroundColor('rgba(255, 250, 240, 0.85)')
+          .backgroundColor(this.isDark ? 'rgba(52, 42, 34, 0.85)' : 'rgba(255, 250, 240, 0.85)')
           .borderRadius(6)
           .position({
             x: `${c.labelX}%`,
@@ -116,9 +116,9 @@ export struct MapWidget {
 
       Text('沿黄五市 · 点击城市看遗产')
         .fontSize(10)
-        .fontColor('#6B4E26')
+        .fontColor(this.isDark ? '#F0D9A8' : '#6B4E26')
         .padding({ left: 6, right: 6, top: 3, bottom: 3 })
-        .backgroundColor('rgba(255, 250, 240, 0.65)')
+        .backgroundColor(this.isDark ? 'rgba(52, 42, 34, 0.65)' : 'rgba(255, 250, 240, 0.65)')
         .borderRadius(8)
         .position({ x: 10, y: 10 })
     }
