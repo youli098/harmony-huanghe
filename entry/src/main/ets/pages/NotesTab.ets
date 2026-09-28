@@ -1069,6 +1069,13 @@ export struct NotesTab {
                 .value(this.editSiteId.length === 0 ? '选择遗址' : this.siteLabel(this.editSiteId))
                 .font({ size: 13 })
                 .fontColor(Theme.text)
+                .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
+                .backgroundEffect({
+                  radius: Theme.blurRadius,
+                  color: Theme.glassColor,
+                  saturation: Theme.saturation
+                })
+                .border({ width: 1, color: Theme.glassBorder })
                 .borderRadius(RADIUS_MD)
                 .width('100%')
                 .onSelect((index: number) => {
