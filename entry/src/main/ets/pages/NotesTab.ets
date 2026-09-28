@@ -240,11 +240,12 @@ export struct NotesTab {
       return key;
     }
     if (kind === 'relic') {
-      site.relics.forEach((r) => {
+      for (let i = 0; i < site.relics.length; i++) {
+        const r = site.relics[i];
         if (r.id === itemKey) {
           return r.name;
         }
-      });
+      }
     }
     if (kind === 'discovery' && itemKey.indexOf('d') === 0) {
       const idx = parseInt(itemKey.substring(1), 10);
