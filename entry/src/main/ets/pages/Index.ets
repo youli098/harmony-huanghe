@@ -214,6 +214,7 @@ struct Index {
         .width('100%')
         .height('100%')
         .backgroundColor(Theme.bg)
+      .id(`app_loading_${this.themeRev}_${this.isDark ? 1 : 0}`)
     } else {
       Stack({ alignContent: Alignment.Bottom }) {
         Column()
@@ -259,6 +260,7 @@ struct Index {
       }
       .width('100%')
       .height('100%')
+      .id(`app_theme_${this.themeRev}_${this.isDark ? 1 : 0}`)
     }
   }
 }
