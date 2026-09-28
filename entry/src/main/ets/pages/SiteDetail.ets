@@ -7,8 +7,7 @@ import { userStore, NoteEntry, FavEntry, ProgressEntry } from '../data/UserStore
 import { BehaviorHint } from '../data/SiteRepository';
 import { siteIcon } from '../data/SiteIcon';
 import {
-  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH
-} from '../theme/Theme';
+  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, isDark } from '../theme/Theme';
 
 
 /** 按关系分组的节点列表 */
@@ -358,14 +357,14 @@ export struct SiteDetail {
     Row({ space: 4 }) {
       Text(this.isItemFav(ref) ? '★' : '☆')
         .fontSize(14)
-        .fontColor(this.isItemFav(ref) ? Theme.primary : Theme.text2)
+        .fontColor(this.isItemFav(ref) ? palette(this.isDark).primary : palette(this.isDark).text2)
         .padding(2)
         .onClick(() => {
           this.toggleItemFav(ref);
         })
       Text('✎')
         .fontSize(13)
-        .fontColor(Theme.primary)
+        .fontColor(palette(this.isDark).primary)
         .padding(2)
         .onClick(() => {
           this.openNoteFor(ref);
@@ -384,7 +383,7 @@ export struct SiteDetail {
     Text(title)
       .fontSize(16)
       .fontWeight(FontWeight.Bold)
-      .fontColor(Theme.text)
+      .fontColor(palette(this.isDark).text)
       .margin({ top: 6 })
   }
 
@@ -396,21 +395,21 @@ export struct SiteDetail {
         Row({ space: 10 }) {
           Text('←')
             .fontSize(20)
-            .fontColor(Theme.text)
+            .fontColor(palette(this.isDark).text)
             .onClick(() => {
               this.closeOverlay();
             })
           Text(this.site ? this.site.name : '详情')
             .fontSize(17)
             .fontWeight(FontWeight.Bold)
-            .fontColor(Theme.text)
+            .fontColor(palette(this.isDark).text)
             .layoutWeight(1)
             .maxLines(1)
           Text(this.isFav ? '♥ 已收藏' : '♡ 收藏')
             .fontSize(13)
-            .fontColor(this.isFav ? '#DC2626' : Theme.primaryDeep)
+            .fontColor(this.isFav ? '#DC2626' : palette(this.isDark).primaryDeep)
             .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-            .backgroundColor(Theme.cardFill)
+            .backgroundColor(palette(this.isDark).cardFill)
             .borderRadius(14)
             .onClick(() => {
               this.toggleFav();
@@ -434,27 +433,27 @@ export struct SiteDetail {
                 Text(this.site.summary)
                   .fontSize(14)
                   .fontWeight(FontWeight.Medium)
-                  .fontColor(Theme.text)
+                  .fontColor(palette(this.isDark).text)
                   .lineHeight(22)
                 Text(this.site.location)
                   .fontSize(11)
-                  .fontColor(Theme.text2)
+                  .fontColor(palette(this.isDark).text2)
                 Text(this.site.period)
                   .fontSize(11)
-                  .fontColor(Theme.primaryDeep)
+                  .fontColor(palette(this.isDark).primaryDeep)
               }
               .alignItems(HorizontalAlign.Start)
               .width('100%')
               .padding(14)
               .borderRadius(RADIUS_LG)
-              .backgroundColor(Theme.glassColor)
+              .backgroundColor(palette(this.isDark).glassColor)
               .backgroundEffect({
-                radius: Theme.blurRadius,
-                color: Theme.glassColor,
-                saturation: Theme.saturation
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
               })
-              .border({ width: 1, color: Theme.glassBorder })
-              .shadow(Theme.glassShadow)
+              .border({ width: 1, color: palette(this.isDark).glassBorder })
+              .shadow(glassShadow(this.isDark))
 
               // 收藏 · 笔记：标签 + 写笔记 + 本遗址笔记列表，合成一块
               Column({ space: 10 }) {
@@ -462,11 +461,11 @@ export struct SiteDetail {
                   Text('收藏 · 笔记')
                     .fontSize(15)
                     .fontWeight(FontWeight.Bold)
-                    .fontColor(Theme.text)
+                    .fontColor(palette(this.isDark).text)
                   Blank()
                   Text(this.isFav ? '已收藏 · 可同步' : '打标签即收藏')
                     .fontSize(10)
-                    .fontColor(Theme.text2)
+                    .fontColor(palette(this.isDark).text2)
                 }
                 .width('100%')
 
@@ -475,14 +474,14 @@ export struct SiteDetail {
                   ForEach(this.noteTagOptions(), (t: string) => {
                     Text(t)
                       .fontSize(12)
-                      .fontColor(this.favTags.indexOf(t) >= 0 ? '#FFFFFF' : Theme.text)
+                      .fontColor(this.favTags.indexOf(t) >= 0 ? '#FFFFFF' : palette(this.isDark).text)
                       .padding({ left: 12, right: 12, top: 6, bottom: 6 })
                       .borderRadius(16)
                       .margin({ right: 8, bottom: 8 })
-                      .backgroundColor(this.favTags.indexOf(t) >= 0 ? Theme.primary : 'transparent')
+                      .backgroundColor(this.favTags.indexOf(t) >= 0 ? palette(this.isDark).primary : 'transparent')
                       .border({
                         width: 1,
-                        color: this.favTags.indexOf(t) >= 0 ? Theme.primary : Theme.glassBorder
+                        color: this.favTags.indexOf(t) >= 0 ? palette(this.isDark).primary : palette(this.isDark).glassBorder
                       })
                       .onClick(() => {
                         this.toggleFavTag(t);
@@ -503,7 +502,7 @@ export struct SiteDetail {
                           .fontColor('#FFFFFF')
                         Text('×')
                           .fontSize(13)
-                          .fontColor(Theme.glassHighlight)
+                          .fontColor(palette(this.isDark).glassHighlight)
                       }
                       .padding({ left: 12, right: 8, top: 6, bottom: 6 })
                       .borderRadius(16)
@@ -517,12 +516,12 @@ export struct SiteDetail {
 
                   Text('+ 自定义')
                     .fontSize(12)
-                    .fontColor(Theme.primaryDeep)
+                    .fontColor(palette(this.isDark).primaryDeep)
                     .padding({ left: 12, right: 12, top: 6, bottom: 6 })
                     .borderRadius(16)
                     .margin({ bottom: 8 })
                     .backgroundColor('transparent')
-                    .border({ width: 1, color: Theme.primaryDeep, style: BorderStyle.Dashed })
+                    .border({ width: 1, color: palette(this.isDark).primaryDeep, style: BorderStyle.Dashed })
                     .onClick(() => {
                       this.showTagInput = !this.showTagInput;
                     })
@@ -536,10 +535,10 @@ export struct SiteDetail {
                       .layoutWeight(1)
                       .borderRadius(21)
                       .fontSize(16)
-                      .placeholderColor(Theme.text3)
-                      .fontColor(Theme.text)
-                      .backgroundColor(Theme.inputBg)
-                      .border({ width: 1, color: Theme.glassBorder })
+                      .placeholderColor(palette(this.isDark).text3)
+                      .fontColor(palette(this.isDark).text)
+                      .backgroundColor(palette(this.isDark).inputBg)
+                      .border({ width: 1, color: palette(this.isDark).glassBorder })
                       .onChange((v: string) => {
                         this.customTag = v;
                       })
@@ -549,7 +548,7 @@ export struct SiteDetail {
                       .fontColor('#FFFFFF')
                       .padding({ left: 18, right: 18, top: 10, bottom: 10 })
                       .borderRadius(21)
-                      .backgroundColor(Theme.primary)
+                      .backgroundColor(palette(this.isDark).primary)
                       .onClick(() => {
                         this.addCustomTag();
                         this.showTagInput = false;
@@ -558,7 +557,7 @@ export struct SiteDetail {
                   .width('100%')
                   Text('最多 8 字')
                     .fontSize(11)
-                    .fontColor(Theme.text2)
+                    .fontColor(palette(this.isDark).text2)
                     .width('100%')
                 }
 
@@ -567,11 +566,11 @@ export struct SiteDetail {
                   Row({ space: 6 }) {
                     Text(`笔记目标：${this.noteTarget.title}`)
                       .fontSize(10)
-                      .fontColor(Theme.primaryDeep)
+                      .fontColor(palette(this.isDark).primaryDeep)
                       .layoutWeight(1)
                     Text('取消')
                       .fontSize(10)
-                      .fontColor(Theme.text2)
+                      .fontColor(palette(this.isDark).text2)
                       .onClick(() => {
                         this.clearNoteTarget();
                       })
@@ -583,7 +582,7 @@ export struct SiteDetail {
                     .fontSize(12)
                     .fontColor('#FFFFFF')
                     .padding({ left: 14, right: 14, top: 6, bottom: 6 })
-                    .backgroundColor(Theme.primary)
+                    .backgroundColor(palette(this.isDark).primary)
                     .borderRadius(12)
                     .onClick(() => {
                       this.noteTarget = null;
@@ -593,7 +592,7 @@ export struct SiteDetail {
                 if (this.showNoteInput) {
                 Text(this.noteTag.length > 0 ? `笔记将带标签「${this.noteTag}」` : '笔记标签可选，不选也可保存')
                   .fontSize(10)
-                  .fontColor(Theme.text2)
+                  .fontColor(palette(this.isDark).text2)
                   .width('100%')
 
                 // 关联材料：默认折叠，可选；与标签一样可不填
@@ -603,7 +602,7 @@ export struct SiteDetail {
                     ? `关联材料（可选）已选 ${this.noteEvidence.length} 条　展开`
                     : '关联材料（可选）　展开'))
                   .fontSize(10)
-                  .fontColor(Theme.primaryDeep)
+                  .fontColor(palette(this.isDark).primaryDeep)
                   .width('100%')
                   .margin({ top: 4 })
                   .onClick(() => {
@@ -614,11 +613,11 @@ export struct SiteDetail {
                   ForEach(this.evidenceOptions(), (opt: ContentRef) => {
                     Text(opt.title)
                       .fontSize(10)
-                      .fontColor(this.noteEvidence.indexOf(contentKey(opt)) >= 0 ? '#FFFFFF' : Theme.primaryDeep)
+                      .fontColor(this.noteEvidence.indexOf(contentKey(opt)) >= 0 ? '#FFFFFF' : palette(this.isDark).primaryDeep)
                       .padding({ left: 8, right: 8, top: 3, bottom: 3 })
                       .margin({ right: 6, bottom: 6 })
                       .borderRadius(10)
-                      .backgroundColor(this.noteEvidence.indexOf(contentKey(opt)) >= 0 ? Theme.primary : Theme.primarySoft)
+                      .backgroundColor(this.noteEvidence.indexOf(contentKey(opt)) >= 0 ? palette(this.isDark).primary : palette(isDark()).primarySoft)
                       .onClick(() => {
                         this.toggleEvidence(contentKey(opt));
                       })
@@ -631,10 +630,10 @@ export struct SiteDetail {
                   .height(80)
                   .borderRadius(RADIUS_MD)
                   .fontSize(13)
-                  .fontColor(Theme.text)
-                  .placeholderColor(Theme.text3)
-                  .backgroundColor(Theme.inputBg)
-                  .border({ width: 1, color: Theme.glassBorder })
+                  .fontColor(palette(this.isDark).text)
+                  .placeholderColor(palette(this.isDark).text3)
+                  .backgroundColor(palette(this.isDark).inputBg)
+                  .border({ width: 1, color: palette(this.isDark).glassBorder })
                   .onChange((v: string) => {
                     this.noteText = v;
                   })
@@ -647,7 +646,7 @@ export struct SiteDetail {
                   .width('100%')
                   .padding(10)
                   .borderRadius(RADIUS_MD)
-                  .backgroundColor(this.noteText.trim().length > 0 ? Theme.primary : Theme.text3)
+                  .backgroundColor(this.noteText.trim().length > 0 ? palette(this.isDark).primary : palette(this.isDark).text3)
                   .onClick(() => {
                     this.saveNote();
                   })
@@ -657,7 +656,7 @@ export struct SiteDetail {
                 if (this.myNotes.length > 0) {
                   Text(`本遗址 ${this.myNotes.length} 条笔记 · 跨设备同步`)
                     .fontSize(11)
-                    .fontColor(Theme.text2)
+                    .fontColor(palette(this.isDark).text2)
                     .width('100%')
                     .margin({ top: 2 })
                   ForEach(this.myNotes, (n: NoteEntry) => {
@@ -665,14 +664,14 @@ export struct SiteDetail {
                       Row({ space: 6 }) {
                         Text(n.tag.length > 0 ? n.tag : '无标签')
                           .fontSize(10)
-                          .fontColor(n.tag.length > 0 ? '#FFFFFF' : Theme.text2)
+                          .fontColor(n.tag.length > 0 ? '#FFFFFF' : palette(this.isDark).text2)
                           .padding({ left: 7, right: 7, top: 2, bottom: 2 })
-                          .backgroundColor(n.tag.length > 0 ? Theme.primary : Theme.primarySoft)
+                          .backgroundColor(n.tag.length > 0 ? palette(this.isDark).primary : palette(isDark()).primarySoft)
                           .borderRadius(8)
                         Blank()
                         Text('删除')
                           .fontSize(10)
-                          .fontColor(Theme.text2)
+                          .fontColor(palette(this.isDark).text2)
                           .onClick(() => {
                             this.removeNote(n.id);
                           })
@@ -680,19 +679,19 @@ export struct SiteDetail {
                       .width('100%')
                       Text(n.text)
                         .fontSize(12)
-                        .fontColor(Theme.text)
+                        .fontColor(palette(this.isDark).text)
                         .width('100%')
                         .lineHeight(19)
                       Text(new Date(n.ts).toLocaleString())
                         .fontSize(10)
-                        .fontColor(Theme.text2)
+                        .fontColor(palette(this.isDark).text2)
                         .width('100%')
                     }
                     .alignItems(HorizontalAlign.Start)
                     .width('100%')
                     .padding(10)
                     .borderRadius(RADIUS_MD)
-                    .backgroundColor(Theme.cardFill)
+                    .backgroundColor(palette(this.isDark).cardFill)
                   }, (n: NoteEntry) => n.id)
                 }
               }
@@ -700,14 +699,14 @@ export struct SiteDetail {
               .width('100%')
               .padding({ left: 14, right: 14, top: 12, bottom: 14 })
               .borderRadius(RADIUS_LG)
-              .backgroundColor(Theme.glassColor)
+              .backgroundColor(palette(this.isDark).glassColor)
               .backgroundEffect({
-                radius: Theme.blurRadius,
-                color: Theme.glassColor,
-                saturation: Theme.saturation
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
               })
-              .border({ width: 1, color: Theme.glassBorder })
-              .shadow(Theme.glassShadow)
+              .border({ width: 1, color: palette(this.isDark).glassBorder })
+              .shadow(glassShadow(this.isDark))
 
               // 图文介绍（每处遗址唯一插画 + 正文；插画按 site id 在 rawfile 懒加载）
               Column({ space: 10 }) {
@@ -717,25 +716,25 @@ export struct SiteDetail {
                   .height(190)
                   .borderRadius(RADIUS_MD)
                   .objectFit(ImageFit.Cover)
-                  .border({ width: 1, color: Theme.glassBorder })
+                  .border({ width: 1, color: palette(this.isDark).glassBorder })
                   .shadow({ radius: 10, color: 'rgba(120, 80, 20, 0.16)', offsetX: 0, offsetY: 3 })
                 Text(this.site.description)
                   .fontSize(13)
-                  .fontColor(Theme.text)
+                  .fontColor(palette(this.isDark).text)
                   .lineHeight(24)
               }
               .alignItems(HorizontalAlign.Start)
               .width('100%')
               .padding(14)
               .borderRadius(RADIUS_LG)
-              .backgroundColor(Theme.glassColor)
+              .backgroundColor(palette(this.isDark).glassColor)
               .backgroundEffect({
-                radius: Theme.blurRadius,
-                color: Theme.glassColor,
-                saturation: Theme.saturation
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
               })
-              .border({ width: 1, color: Theme.glassBorder })
-              .shadow(Theme.glassShadow)
+              .border({ width: 1, color: palette(this.isDark).glassBorder })
+              .shadow(glassShadow(this.isDark))
 
               // 考古发现
               if (this.site.discovery.length > 0) {
@@ -745,11 +744,11 @@ export struct SiteDetail {
                     Row({ space: 8 }) {
                       Text('●')
                         .fontSize(5)
-                        .fontColor(Theme.primary)
+                        .fontColor(palette(this.isDark).primary)
                         .margin({ top: 7 })
                       Text(d)
                         .fontSize(12)
-                        .fontColor(Theme.text)
+                        .fontColor(palette(this.isDark).text)
                         .lineHeight(20)
                         .layoutWeight(1)
                       this.itemActions(discoveryRef(this.site as Site, idx))
@@ -772,21 +771,21 @@ export struct SiteDetail {
                         Text(r.name)
                           .fontSize(13)
                           .fontWeight(FontWeight.Bold)
-                          .fontColor(Theme.text)
+                          .fontColor(palette(this.isDark).text)
                           .layoutWeight(1)
                         this.itemActions(relicRef(this.site as Site, r))
                       }
                       .width('100%')
                       Text(r.summary)
                         .fontSize(12)
-                        .fontColor(Theme.text2)
+                        .fontColor(palette(this.isDark).text2)
                         .lineHeight(18)
                     }
                     .alignItems(HorizontalAlign.Start)
                     .width('100%')
                     .padding(10)
                     .borderRadius(RADIUS_MD)
-                    .backgroundColor(Theme.primarySoft)
+                    .backgroundColor(palette(isDark()).primarySoft)
                   }, (r: SiteRelic) => r.id)
                 }
                 .alignItems(HorizontalAlign.Start)
@@ -804,26 +803,26 @@ export struct SiteDetail {
                           .fontSize(11)
                           .fontColor('#FFFFFF')
                           .padding({ left: 8, right: 8, top: 2, bottom: 2 })
-                          .backgroundColor(Theme.primary)
+                          .backgroundColor(palette(this.isDark).primary)
                           .borderRadius(8)
                         Text(ev.title)
                           .fontSize(13)
                           .fontWeight(FontWeight.Bold)
-                          .fontColor(Theme.text)
+                          .fontColor(palette(this.isDark).text)
                           .layoutWeight(1)
                         this.itemActions(eventRef(this.site as Site, idx))
                       }
                       .width('100%')
                       Text(ev.desc)
                         .fontSize(12)
-                        .fontColor(Theme.text2)
+                        .fontColor(palette(this.isDark).text2)
                         .lineHeight(20)
                     }
                     .alignItems(HorizontalAlign.Start)
                     .width('100%')
                     .padding(10)
                     .borderRadius(RADIUS_MD)
-                    .backgroundColor(Theme.primarySoft)
+                    .backgroundColor(palette(isDark()).primarySoft)
                   }, (ev: SiteEvent, idx: number) => `e${idx}_${ev.year}${ev.title}`)
                 }
                 .alignItems(HorizontalAlign.Start)
@@ -839,7 +838,7 @@ export struct SiteDetail {
                       Row() {
                         Text(p.content)
                           .fontSize(14)
-                          .fontColor(Theme.text)
+                          .fontColor(palette(this.isDark).text)
                           .lineHeight(26)
                           .layoutWeight(1)
                         this.itemActions(poemRef(this.site as Site, idx))
@@ -849,14 +848,14 @@ export struct SiteDetail {
                       Row() {
                         Text(`— ${p.author}《${p.title}》`)
                           .fontSize(11)
-                          .fontColor(Theme.primaryDeep)
+                          .fontColor(palette(this.isDark).primaryDeep)
                       }
                       .width('100%')
                       .justifyContent(FlexAlign.End)
                       if (p.note.length > 0) {
                         Text(p.note)
                           .fontSize(11)
-                          .fontColor(Theme.text2)
+                          .fontColor(palette(this.isDark).text2)
                           .lineHeight(18)
                       }
                     }
@@ -864,13 +863,13 @@ export struct SiteDetail {
                     .width('100%')
                     .padding(14)
                     .borderRadius(RADIUS_LG)
-                    .backgroundColor(Theme.glassColor)
+                    .backgroundColor(palette(this.isDark).glassColor)
               .backgroundEffect({
-                radius: Theme.blurRadius,
-                color: Theme.glassColor,
-                saturation: Theme.saturation
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
               })
-                    .border({ width: 1, color: Theme.glassBorder })
+                    .border({ width: 1, color: palette(this.isDark).glassBorder })
                   }, (p: SitePoem, idx: number) => `p${idx}_${p.title}`)
                 }
                 .alignItems(HorizontalAlign.Start)
@@ -897,7 +896,7 @@ export struct SiteDetail {
               // 学习进度完成哨兵：滚到「现代文旅」即视为读完全档案
               Text('✓ 已读完全档案 · 学习进度已同步')
                 .fontSize(11)
-                .fontColor(Theme.primaryDeep)
+                .fontColor(palette(this.isDark).primaryDeep)
                 .width('100%')
                 .textAlign(TextAlign.Center)
                 .padding({ top: 6, bottom: 2 })
@@ -911,27 +910,27 @@ export struct SiteDetail {
                   Text('相关文物')
                     .fontSize(15)
                     .fontWeight(FontWeight.Bold)
-                    .fontColor(Theme.text)
+                    .fontColor(palette(this.isDark).text)
                     .width('100%')
                   ForEach(this.relatedRelics, (r: SiteRelic) => {
                     Row({ space: 8 }) {
                       Text(r.name)
                         .fontSize(13)
                         .fontWeight(FontWeight.Bold)
-                        .fontColor(Theme.text)
+                        .fontColor(palette(this.isDark).text)
                       Text(r.summary)
                         .fontSize(11)
-                        .fontColor(Theme.text2)
+                        .fontColor(palette(this.isDark).text2)
                         .layoutWeight(1)
                         .maxLines(2)
                       Text('进遗址 ›')
                         .fontSize(10)
-                        .fontColor(Theme.primary)
+                        .fontColor(palette(this.isDark).primary)
                     }
                     .width('100%')
                     .padding(8)
                     .borderRadius(RADIUS_MD)
-                    .backgroundColor(Theme.primarySoft)
+                    .backgroundColor(palette(isDark()).primarySoft)
                     .onClick(() => {
                       const sid = r.siteId.length > 0 ? r.siteId : (this.site ? this.site.id : '');
                       if (sid.length > 0) {
@@ -950,11 +949,11 @@ export struct SiteDetail {
                     Text('相关推荐')
                       .fontSize(15)
                       .fontWeight(FontWeight.Bold)
-                      .fontColor(Theme.text)
+                      .fontColor(palette(this.isDark).text)
                     Blank()
                     Text('按相似度 · 可结合浏览习惯')
                       .fontSize(11)
-                      .fontColor(Theme.text2)
+                      .fontColor(palette(this.isDark).text2)
                   }
                   .width('100%')
 
@@ -966,18 +965,18 @@ export struct SiteDetail {
                       .width(48)
                       .height(48)
                       .borderRadius(14)
-                      .backgroundColor(Theme.iconPlate)
+                      .backgroundColor(palette(this.isDark).iconPlate)
 
                       Column({ space: 3 }) {
                         Text(r.name)
                           .fontSize(14)
                           .fontWeight(FontWeight.Bold)
-                          .fontColor(Theme.text)
+                          .fontColor(palette(this.isDark).text)
                           .maxLines(1)
                         Row({ space: 4 }) {
                           Text(`${r.era} · ${r.city} · ${r.type}`)
                             .fontSize(11)
-                            .fontColor(Theme.text2)
+                            .fontColor(palette(this.isDark).text2)
                             .layoutWeight(1)
                           if (this.site && r.era === this.site.era) {
                             Text('同年代')
@@ -1013,13 +1012,13 @@ export struct SiteDetail {
                     .width('100%')
                     .padding(10)
                     .borderRadius(RADIUS_MD)
-                    .backgroundColor(Theme.glassColor)
+                    .backgroundColor(palette(this.isDark).glassColor)
                     .backgroundEffect({
-                      radius: Theme.blurRadius,
-                      color: Theme.glassColor,
-                      saturation: Theme.saturation
+                      radius: palette(this.isDark).blurRadius,
+                      color: palette(this.isDark).glassColor,
+                      saturation: palette(this.isDark).saturation
                     })
-                    .border({ width: 1, color: Theme.glassBorder })
+                    .border({ width: 1, color: palette(this.isDark).glassBorder })
                     .onClick(() => {
                       AppStorage.setOrCreate('navOverlaySite', r.id);
                     })
@@ -1032,7 +1031,7 @@ export struct SiteDetail {
             } else {
               Text('内容不存在')
                 .fontSize(14)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
                 .margin({ top: 60 })
             }
           }
@@ -1055,15 +1054,15 @@ export struct SiteDetail {
 @Extend(Text)
 function badgeStyle() {
   .fontSize(11)
-  .fontColor('#B45309')
+  .fontColor(palette(isDark()).primaryDeep)
   .padding({ left: 10, right: 10, top: 4, bottom: 4 })
-  .backgroundColor(Theme.primarySoft)
+  .backgroundColor(palette(isDark()).primarySoft)
   .borderRadius(12)
 }
 
 @Extend(Text)
 function infoStyle() {
   .fontSize(12)
-  .fontColor('#3E3832')
+  .fontColor(palette(isDark()).text)
   .lineHeight(20)
 }

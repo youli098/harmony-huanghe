@@ -1,4 +1,4 @@
-import { Theme, RADIUS_LG } from '../theme/Theme';
+import { Theme, RADIUS_LG, palette, isDark} from '../theme/Theme';
 import { SharedNav } from '../utils/SharedNav';
 
 /** 地图容器圆角：更大半径 + 容器 clip，保证四角连续圆滑 */
@@ -127,6 +127,6 @@ export struct MapWidget {
     .constraintSize({ maxWidth: 380 })
     .borderRadius(MAP_RADIUS)
     .clip(true)
-    .border({ width: 1, color: Theme.ring })
+    .border({ width: 1, color: palette(this.isDark).ring })
   }
 }

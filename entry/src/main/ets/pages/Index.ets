@@ -8,8 +8,7 @@ import { MineTab } from './MineTab';
 import { SiteDetail } from './SiteDetail';
 import { CityPage } from './CityPage';
 import {
-  Theme, initTheme, STATUS_BAR_PAD
-} from '../theme/Theme';
+  Theme, initTheme, STATUS_BAR_PAD, palette, isDark} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 
 /**
@@ -96,13 +95,13 @@ struct Index {
       Text(label)
         .fontSize(10)
         .fontWeight(this.tab === idx ? FontWeight.Bold : FontWeight.Normal)
-        .fontColor(this.tab === idx ? Theme.primary : Theme.text2)
+        .fontColor(this.tab === idx ? palette(this.isDark).primary : palette(this.isDark).text2)
     }
     .justifyContent(FlexAlign.Center)
     .width('25%')
     .height('100%')
     .borderRadius(16)
-    .backgroundColor(this.tab === idx ? Theme.primarySoft : 'rgba(255, 255, 255, 0)')
+    .backgroundColor(this.tab === idx ? palette(this.isDark).primarySoft : 'rgba(255, 255, 255, 0)')
     .scale({
       x: this.pressTab === idx ? 0.90 : 1,
       y: this.pressTab === idx ? 0.90 : 1
@@ -171,7 +170,7 @@ struct Index {
           angle: 90,
           colors: [
             ['rgba(255, 255, 255, 0)', 0.0],
-            [Theme.navLine, 0.5],
+            [palette(this.isDark).navLine, 0.5],
             ['rgba(255, 255, 255, 0)', 1.0]
           ]
         })
@@ -197,7 +196,7 @@ struct Index {
       color: this.isDark ? 'rgba(52, 42, 34, 0.40)' : 'rgba(255, 253, 248, 0.34)',
       saturation: 2.2
     })
-    .border({ width: 1, color: Theme.glassBorder })
+    .border({ width: 1, color: palette(this.isDark).glassBorder })
     .shadow({
       radius: 16,
       color: this.isDark ? 'rgba(0, 0, 0, 0.5)' : 'rgba(217, 119, 6, 0.16)',
@@ -213,14 +212,14 @@ struct Index {
       Column()
         .width('100%')
         .height('100%')
-        .backgroundColor(Theme.bg)
+        .backgroundColor(palette(this.isDark).bg)
       .id(`app_loading_${this.themeRev}_${this.isDark ? 1 : 0}`)
     } else {
       Stack({ alignContent: Alignment.Bottom }) {
         Column()
           .width('100%')
           .height('100%')
-          .backgroundColor(Theme.bg)
+          .backgroundColor(palette(this.isDark).bg)
 
         Column() {
           this.themedTabContent()

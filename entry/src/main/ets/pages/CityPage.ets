@@ -2,8 +2,7 @@ import { Site } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import {
-  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH
-} from '../theme/Theme';
+  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, isDark} from '../theme/Theme';
 
 /**
  * 城市遗产页（Index 内 Overlay，不走 router，避免页转场 scale 残留）。
@@ -41,7 +40,7 @@ export struct CityPage {
         Row({ space: 10 }) {
           Text('←')
             .fontSize(20)
-            .fontColor(Theme.text)
+            .fontColor(palette(this.isDark).text)
             .onClick(() => {
               this.closeOverlay();
             })
@@ -49,10 +48,10 @@ export struct CityPage {
             Text(`${this.city}`)
               .fontSize(18)
               .fontWeight(FontWeight.Bold)
-              .fontColor(Theme.text)
+              .fontColor(palette(this.isDark).text)
             Text(`沿黄文化遗产 · ${this.sites.length} 处`)
               .fontSize(11)
-              .fontColor(Theme.text2)
+              .fontColor(palette(this.isDark).text2)
           }
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
@@ -72,32 +71,32 @@ export struct CityPage {
                 .width(52)
                 .height(52)
                 .borderRadius(RADIUS_MD)
-                .backgroundColor(Theme.iconPlate)
+                .backgroundColor(palette(this.isDark).iconPlate)
 
                 Column({ space: 4 }) {
                   Row({ space: 6 }) {
                     Text(s.name)
                       .fontSize(15)
                       .fontWeight(FontWeight.Bold)
-                      .fontColor(Theme.text)
+                      .fontColor(palette(this.isDark).text)
                       .layoutWeight(1)
                     Text(s.era)
                       .fontSize(10)
-                      .fontColor(Theme.primaryDeep)
+                      .fontColor(palette(this.isDark).primaryDeep)
                       .padding({ left: 7, right: 7, top: 2, bottom: 2 })
-                      .backgroundColor(Theme.primarySoft)
+                      .backgroundColor(palette(this.isDark).primarySoft)
                       .borderRadius(8)
                   }
                   .width('100%')
                   Text(s.summary)
                     .fontSize(11)
-                    .fontColor(Theme.text2)
+                    .fontColor(palette(this.isDark).text2)
                     .maxLines(2)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
                     .width('100%')
                   Text(s.type)
                     .fontSize(10)
-                    .fontColor(Theme.primaryDeep)
+                    .fontColor(palette(this.isDark).primaryDeep)
                 }
                 .alignItems(HorizontalAlign.Start)
                 .layoutWeight(1)
@@ -105,14 +104,14 @@ export struct CityPage {
               .width('100%')
               .padding(10)
               .borderRadius(RADIUS_LG)
-              .backgroundColor(Theme.cardFill)
+              .backgroundColor(palette(this.isDark).cardFill)
               .backgroundEffect({
-                radius: Theme.blurRadius,
-                color: Theme.glassColor,
-                saturation: Theme.saturation
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
               })
-              .border({ width: 1, color: Theme.glassBorder })
-              .shadow(Theme.glassShadow)
+              .border({ width: 1, color: palette(this.isDark).glassBorder })
+              .shadow(glassShadow(this.isDark))
               .onClick(() => {
                 this.openDetail(s.id);
               })

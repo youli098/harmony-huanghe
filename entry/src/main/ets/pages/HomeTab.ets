@@ -2,7 +2,7 @@ import { Site, eraOrder } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon } from '../data/SiteIcon';
 import { MapWidget } from './MapWidget';
-import { Theme, AppBackground, RADIUS_MD, RADIUS_LG, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH } from '../theme/Theme';
+import { Theme, AppBackground, RADIUS_MD, RADIUS_LG, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, isDark} from '../theme/Theme';
 import { SharedNav } from '../utils/SharedNav';
 
 /** 首页：hero + 黄河文化地图 + 全部遗址卡片流（毛玻璃） */
@@ -41,11 +41,11 @@ export struct HomeTab {
             Text('申忆')
               .fontSize(32)
               .fontWeight(FontWeight.Bold)
-              .fontColor(Theme.text)
+              .fontColor(palette(this.isDark).text)
               .margin({ top: 16 })
             Text(`沿黄河河南段 · ${this.sites.length} 处文化遗产 · 你的专属文化记忆库`)
               .fontSize(12)
-              .fontColor(Theme.text2)
+              .fontColor(palette(this.isDark).text2)
           }
           .width('100%')
 
@@ -54,7 +54,7 @@ export struct HomeTab {
           Text('沿黄遗产 · 按年代脉络')
             .fontSize(14)
             .fontWeight(FontWeight.Bold)
-            .fontColor(Theme.text)
+            .fontColor(palette(this.isDark).text)
             .margin({ top: 2 })
 
           ForEach(this.sites, (s: Site) => {
@@ -64,32 +64,32 @@ export struct HomeTab {
                   Stack({ alignContent: Alignment.Center }) {
                     Text(siteIcon(s.id))
                       .fontSize(24)
-                      .fontColor(Theme.iconInk)
+                      .fontColor(palette(this.isDark).iconInk)
                   }
                   .width(50)
                   .height(50)
                   .borderRadius(RADIUS_MD)
-                  .backgroundColor(Theme.iconPlate)
+                  .backgroundColor(palette(this.isDark).iconPlate)
 
                   Column({ space: 4 }) {
                     Row({ space: 6 }) {
                       Text(s.name)
                         .fontSize(16)
                         .fontWeight(FontWeight.Bold)
-                        .fontColor(Theme.text)
+                        .fontColor(palette(this.isDark).text)
                         .layoutWeight(1)
                       Text(`${s.era} · ${s.city}`)
                         .fontSize(11)
-                        .fontColor(Theme.primaryDeep)
+                        .fontColor(palette(this.isDark).primaryDeep)
                         .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-                        .backgroundColor(Theme.primarySoft)
+                        .backgroundColor(palette(this.isDark).primarySoft)
                         .borderRadius(10)
                     }
                     .width('100%')
 
                     Text(s.type)
                       .fontSize(10)
-                      .fontColor(Theme.text2)
+                      .fontColor(palette(this.isDark).text2)
                       .width('100%')
                   }
                   .alignItems(HorizontalAlign.Start)
@@ -99,7 +99,7 @@ export struct HomeTab {
 
                 Text(s.summary)
                   .fontSize(12)
-                  .fontColor(Theme.text2)
+                  .fontColor(palette(this.isDark).text2)
                   .maxLines(2)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
                   .width('100%')
@@ -116,7 +116,7 @@ export struct HomeTab {
                   angle: 90,
                   colors: [
                     ['rgba(255,255,255,0)', 0],
-                    [Theme.glassHighlight, 0.5],
+                    [palette(this.isDark).glassHighlight, 0.5],
                     ['rgba(255,255,255,0)', 1]
                   ]
                 })
@@ -125,12 +125,12 @@ export struct HomeTab {
             .width('100%')
             .borderRadius(RADIUS_LG)
             .backgroundEffect({
-              radius: Theme.blurRadius,
-              color: this.isDark ? Theme.cardFill : Theme.glassColor,
-              saturation: Theme.saturation
+              radius: palette(this.isDark).blurRadius,
+              color: this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor,
+              saturation: palette(this.isDark).saturation
             })
-            .border({ width: 1, color: Theme.glassHighlight })
-            .shadow(Theme.glassShadow)
+            .border({ width: 1, color: palette(this.isDark).glassHighlight })
+            .shadow(glassShadow(this.isDark))
             .id(`home_${s.id}`)
             .onClick(() => {
               this.openDetail(s.id);

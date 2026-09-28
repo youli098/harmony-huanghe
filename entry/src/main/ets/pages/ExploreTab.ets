@@ -3,8 +3,7 @@ import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import { componentUtils } from '@kit.ArkUI';
 import {
-  Theme, isDark, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH
-} from '../theme/Theme';
+  Theme, isDark, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow } from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
 
@@ -201,11 +200,11 @@ export struct ExploreTab {
       Text(this.menuLabel(id, placeholder))
         .fontSize(12)
         .fontWeight(this.menuLabel(id, placeholder) === placeholder ? FontWeight.Normal : FontWeight.Medium)
-        .fontColor(this.openMenu === id ? Theme.primary : Theme.text)
+        .fontColor(this.openMenu === id ? palette(this.isDark).primary : palette(this.isDark).text)
         .maxLines(1)
       Text('▾')
         .fontSize(10)
-        .fontColor(this.openMenu === id ? Theme.primary : Theme.text2)
+        .fontColor(this.openMenu === id ? palette(this.isDark).primary : palette(this.isDark).text2)
         .rotate({ angle: this.openMenu === id ? 180 : 0 })
     }
     .justifyContent(FlexAlign.Center)
@@ -214,14 +213,14 @@ export struct ExploreTab {
     .height(34)
     .borderRadius(RADIUS_MD)
     .backgroundEffect({
-      radius: Theme.blurRadius,
+      radius: palette(this.isDark).blurRadius,
       color: this.openMenu === id
-        ? (this.isDark ? Theme.cardFill : Theme.glassColor)
-        : Theme.inputBg,
-      saturation: Theme.saturation
+        ? (this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
+        : palette(this.isDark).inputBg,
+      saturation: palette(this.isDark).saturation
     })
-    .border({ width: 1, color: this.openMenu === id ? 'rgba(217, 119, 6, 0.45)' : Theme.glassBorder })
-    .shadow(Theme.glassShadow)
+    .border({ width: 1, color: this.openMenu === id ? 'rgba(217, 119, 6, 0.45)' : palette(this.isDark).glassBorder })
+    .shadow(glassShadow(this.isDark))
     .onClick(() => {
       this.openMenuAt(id);
     })
@@ -256,20 +255,20 @@ export struct ExploreTab {
             Row({ space: 6 }) {
               Text(opt)
                 .fontSize(13)
-                .fontColor(this.selIndexOf(this.openMenu) === idx ? Theme.primary : Theme.text)
+                .fontColor(this.selIndexOf(this.openMenu) === idx ? palette(this.isDark).primary : palette(this.isDark).text)
                 .fontWeight(this.selIndexOf(this.openMenu) === idx ? FontWeight.Bold : FontWeight.Normal)
                 .layoutWeight(1)
               if (this.selIndexOf(this.openMenu) === idx) {
                 Text('✓')
                   .fontSize(13)
-                  .fontColor(Theme.primary)
+                  .fontColor(palette(this.isDark).primary)
               }
             }
             .width('100%')
             .height(36)
             .padding({ left: 12, right: 12 })
             .borderRadius(10)
-            .backgroundColor(this.selIndexOf(this.openMenu) === idx ? Theme.primarySoft : 'rgba(0, 0, 0, 0)')
+            .backgroundColor(this.selIndexOf(this.openMenu) === idx ? palette(this.isDark).primarySoft : 'rgba(0, 0, 0, 0)')
             .onClick(() => {
               this.pickOption(idx);
             })
@@ -288,8 +287,8 @@ export struct ExploreTab {
     .clip(true)
     .borderRadius(RADIUS_MD)
     // 更透的毛玻璃：tint 压到 0.55，模糊半径加大，下层内容隐约可见
-    .backgroundEffect({ radius: 36, color: Theme.glassColor, saturation: 1.9 })
-    .border({ width: 1, color: Theme.glassColor })
+    .backgroundEffect({ radius: 36, color: palette(this.isDark).glassColor, saturation: 1.9 })
+    .border({ width: 1, color: palette(this.isDark).glassColor })
     .shadow({ radius: 28, color: 'rgba(120, 80, 20, 0.20)', offsetX: 0, offsetY: 10 })
     .opacity(this.menuOpacity)
     .position({ x: this.popupX, y: this.popupY })
@@ -302,22 +301,22 @@ export struct ExploreTab {
         Text('探索文化遗产')
           .fontSize(20)
           .fontWeight(FontWeight.Bold)
-          .fontColor(Theme.text)
+          .fontColor(palette(this.isDark).text)
           .margin({ top: 16 })
 
         // 关键词检索
         TextInput({ placeholder: '搜索遗址 / 文物 / 关键词…' })
           .height(42)
           .borderRadius(RADIUS_MD)
-          .fontColor(Theme.text)
-          .placeholderColor(Theme.text3)
-          .backgroundColor(Theme.inputBg)
+          .fontColor(palette(this.isDark).text)
+          .placeholderColor(palette(this.isDark).text3)
+          .backgroundColor(palette(this.isDark).inputBg)
           .backgroundEffect({
-            radius: Theme.blurRadius,
-            color: Theme.inputBg,
-            saturation: Theme.saturation
+            radius: palette(this.isDark).blurRadius,
+            color: palette(this.isDark).inputBg,
+            saturation: palette(this.isDark).saturation
           })
-          .border({ width: 1, color: Theme.glassBorder })
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
           .onChange((v: string) => {
             this.keyword = v;
             this.doFilter();
@@ -329,14 +328,14 @@ export struct ExploreTab {
             .selected(this.selEra.length === 0 ? 0 : ERAS.indexOf(this.selEra) + 1)
             .value(this.selEra.length === 0 ? '年代' : this.selEra)
             .font({ size: 12 })
-            .fontColor(Theme.text)
-            .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
+            .fontColor(palette(this.isDark).text)
+            .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
             .backgroundEffect({
-              radius: Theme.blurRadius,
-              color: Theme.glassColor,
-              saturation: Theme.saturation
+              radius: palette(this.isDark).blurRadius,
+              color: palette(this.isDark).glassColor,
+              saturation: palette(this.isDark).saturation
             })
-            .border({ width: 1, color: Theme.glassBorder })
+            .border({ width: 1, color: palette(this.isDark).glassBorder })
             .borderRadius(RADIUS_MD)
             .layoutWeight(1)
             .onSelect((index: number) => {
@@ -347,14 +346,14 @@ export struct ExploreTab {
             .selected(this.selType.length === 0 ? 0 : TYPES.indexOf(this.selType) + 1)
             .value(this.selType.length === 0 ? '类型' : this.selType)
             .font({ size: 12 })
-            .fontColor(Theme.text)
-            .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
+            .fontColor(palette(this.isDark).text)
+            .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
             .backgroundEffect({
-              radius: Theme.blurRadius,
-              color: Theme.glassColor,
-              saturation: Theme.saturation
+              radius: palette(this.isDark).blurRadius,
+              color: palette(this.isDark).glassColor,
+              saturation: palette(this.isDark).saturation
             })
-            .border({ width: 1, color: Theme.glassBorder })
+            .border({ width: 1, color: palette(this.isDark).glassBorder })
             .borderRadius(RADIUS_MD)
             .layoutWeight(1)
             .onSelect((index: number) => {
@@ -365,14 +364,14 @@ export struct ExploreTab {
             .selected(this.selCity.length === 0 ? 0 : CITIES.indexOf(this.selCity) + 1)
             .value(this.selCity.length === 0 ? '城市' : this.selCity)
             .font({ size: 12 })
-            .fontColor(Theme.text)
-            .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
+            .fontColor(palette(this.isDark).text)
+            .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
             .backgroundEffect({
-              radius: Theme.blurRadius,
-              color: Theme.glassColor,
-              saturation: Theme.saturation
+              radius: palette(this.isDark).blurRadius,
+              color: palette(this.isDark).glassColor,
+              saturation: palette(this.isDark).saturation
             })
-            .border({ width: 1, color: Theme.glassBorder })
+            .border({ width: 1, color: palette(this.isDark).glassBorder })
             .borderRadius(RADIUS_MD)
             .layoutWeight(1)
             .onSelect((index: number) => {
@@ -384,7 +383,7 @@ export struct ExploreTab {
 
         Text(`共 ${this.results.length} 处`)
           .fontSize(11)
-          .fontColor(Theme.text2)
+          .fontColor(palette(this.isDark).text2)
 
         // 结果列表
         Scroll() {
@@ -392,7 +391,7 @@ export struct ExploreTab {
             if (this.results.length === 0) {
               Text('没有匹配的遗址，换个筛选条件试试')
                 .fontSize(13)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
                 .margin({ top: 40 })
             }
             ForEach(this.results, (s: Site) => {
@@ -408,7 +407,7 @@ export struct ExploreTab {
                       angle: 90,
                       colors: [
                         ['rgba(255, 255, 255, 0)', 0.0],
-                        [Theme.inputBg, 0.5],
+                        [palette(this.isDark).inputBg, 0.5],
                         ['rgba(255, 255, 255, 0)', 1.0]
                       ]
                     })
@@ -430,26 +429,26 @@ export struct ExploreTab {
                     Text(s.name)
                       .fontSize(15)
                       .fontWeight(FontWeight.Bold)
-                      .fontColor(Theme.text)
+                      .fontColor(palette(this.isDark).text)
                       .layoutWeight(1)
                     Text(s.era)
                       .fontSize(10)
-                      .fontColor(Theme.primaryDeep)
+                      .fontColor(palette(this.isDark).primaryDeep)
                       .padding({ left: 7, right: 7, top: 2, bottom: 2 })
-                      .backgroundColor(Theme.primarySoft)
+                      .backgroundColor(palette(this.isDark).primarySoft)
                       .borderRadius(8)
                   }
                   .width('100%')
 
                   Text(s.summary)
                     .fontSize(11)
-                    .fontColor(Theme.text2)
+                    .fontColor(palette(this.isDark).text2)
                     .maxLines(2)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
                     .width('100%')
                   Text(`${s.type} · ${s.city}`)
                     .fontSize(10)
-                    .fontColor(Theme.primaryDeep)
+                    .fontColor(palette(this.isDark).primaryDeep)
                 }
                 .alignItems(HorizontalAlign.Start)
                 .layoutWeight(1)
@@ -458,12 +457,12 @@ export struct ExploreTab {
               .padding(10)
               .borderRadius(RADIUS_LG)
               .backgroundEffect({
-                radius: Theme.blurRadius,
-                color: this.isDark ? Theme.cardFill : Theme.glassColor,
-                saturation: Theme.saturation
+                radius: palette(this.isDark).blurRadius,
+                color: this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
               })
-              .border({ width: 1, color: Theme.glassHighlight })
-              .shadow(Theme.glassShadow)
+              .border({ width: 1, color: palette(this.isDark).glassHighlight })
+              .shadow(glassShadow(this.isDark))
               .id(`explore_${s.id}`)
               .onClick(() => {
                 this.openDetail(s.id);

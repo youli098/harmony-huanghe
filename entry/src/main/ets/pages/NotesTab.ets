@@ -6,8 +6,7 @@ import { userStore, NoteEntry, DocEntry } from '../data/UserStore';
 import { buildTrailReport, trailResolver } from '../data/TrailReport';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import {
-  Theme, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH
-} from '../theme/Theme';
+  Theme, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH, palette, glassShadow, isDark} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
 
@@ -507,21 +506,21 @@ export struct NotesTab {
       Text(num)
         .fontSize(20)
         .fontWeight(FontWeight.Bold)
-        .fontColor(Theme.primaryDeep)
+        .fontColor(palette(this.isDark).primaryDeep)
       Text(label)
         .fontSize(10)
-        .fontColor(Theme.text2)
+        .fontColor(palette(this.isDark).text2)
     }
     .layoutWeight(1)
     .padding({ top: 10, bottom: 10 })
     .borderRadius(RADIUS_MD)
-    .backgroundColor(Theme.glassColor)
+    .backgroundColor(palette(this.isDark).glassColor)
               .backgroundEffect({
-                radius: Theme.blurRadius,
-                color: Theme.glassColor,
-                saturation: Theme.saturation
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
               })
-    .border({ width: 1, color: Theme.glassBorder })
+    .border({ width: 1, color: palette(this.isDark).glassBorder })
   }
 
   @Builder
@@ -540,16 +539,16 @@ export struct NotesTab {
             angle: 135,
             colors: [[typeFill(this.siteType(n.siteId)).from, 0], [typeFill(this.siteType(n.siteId)).to, 1]]
           })
-          .border({ width: 1, color: Theme.glassBorder })
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
 
           Text(this.siteLabel(n.siteId))
             .fontSize(13)
             .fontWeight(FontWeight.Bold)
-            .fontColor(Theme.text)
+            .fontColor(palette(this.isDark).text)
             .layoutWeight(1)
           Text('查看 ›')
             .fontSize(11)
-            .fontColor(Theme.primary)
+            .fontColor(palette(this.isDark).primary)
         }
         .width('100%')
         .id(`note_${n.siteId}`)
@@ -561,18 +560,18 @@ export struct NotesTab {
       Row({ space: 6 }) {
         Text(`# ${n.tag}`)
           .fontSize(10)
-          .fontColor(Theme.primaryDeep)
+          .fontColor(palette(this.isDark).primaryDeep)
           .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-          .backgroundColor(Theme.primarySoft)
+          .backgroundColor(palette(this.isDark).primarySoft)
           .borderRadius(8)
         Text(this.fmtTime(n.ts))
           .fontSize(10)
-          .fontColor(Theme.text2)
+          .fontColor(palette(this.isDark).text2)
           .layoutWeight(1)
         // 编辑 / 删除
         Text('✎')
           .fontSize(14)
-          .fontColor(Theme.primary)
+          .fontColor(palette(this.isDark).primary)
           .padding(4)
           .onClick(() => {
             this.openEdit(n);
@@ -595,10 +594,10 @@ export struct NotesTab {
           .fontColor('#FFFFFF')
           .padding({ left: 5, right: 5, top: 1, bottom: 1 })
           .borderRadius(4)
-          .backgroundColor(Theme.primary)
+          .backgroundColor(palette(this.isDark).primary)
         Text(n.title !== undefined && n.title.length > 0 ? n.title : this.siteLabel(n.siteId))
           .fontSize(11)
-          .fontColor(Theme.primaryDeep)
+          .fontColor(palette(this.isDark).primaryDeep)
           .layoutWeight(1)
           .maxLines(1)
       }
@@ -606,7 +605,7 @@ export struct NotesTab {
 
       Text(n.text)
         .fontSize(13)
-        .fontColor(Theme.text)
+        .fontColor(palette(this.isDark).text)
         .maxLines(4)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .width('100%')
@@ -615,16 +614,16 @@ export struct NotesTab {
         Flex({ wrap: FlexWrap.Wrap }) {
           Text('关联')
             .fontSize(9)
-            .fontColor(Theme.primaryDeep)
+            .fontColor(palette(this.isDark).primaryDeep)
             .margin({ right: 4 })
           ForEach(n.evidence, (k: string) => {
             Text(this.evidenceLabel(k))
               .fontSize(9)
-              .fontColor(Theme.primaryDeep)
+              .fontColor(palette(this.isDark).primaryDeep)
               .padding({ left: 5, right: 5, top: 2, bottom: 2 })
               .margin({ right: 4, bottom: 3 })
               .borderRadius(6)
-              .backgroundColor(Theme.primarySoft)
+              .backgroundColor(palette(this.isDark).primarySoft)
           }, (k: string) => k)
         }
         .width('100%')
@@ -633,14 +632,14 @@ export struct NotesTab {
     .alignItems(HorizontalAlign.Start)
     .padding(12)
     .borderRadius(RADIUS_LG)
-    .backgroundColor(Theme.glassColor)
+    .backgroundColor(palette(this.isDark).glassColor)
               .backgroundEffect({
-                radius: Theme.blurRadius,
-                color: Theme.glassColor,
-                saturation: Theme.saturation
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
               })
-    .border({ width: 1, color: Theme.glassBorder })
-    .shadow(Theme.glassShadow)
+    .border({ width: 1, color: palette(this.isDark).glassBorder })
+    .shadow(glassShadow(this.isDark))
   }
 
   build() {
@@ -651,7 +650,7 @@ export struct NotesTab {
           Text('研学笔记')
             .fontSize(20)
             .fontWeight(FontWeight.Bold)
-            .fontColor(Theme.text)
+            .fontColor(palette(this.isDark).text)
           Blank()
           // 新建笔记
           Text('＋ 写笔记')
@@ -681,7 +680,7 @@ export struct NotesTab {
         TextInput({ placeholder: '搜索笔记内容 / 遗址名 / 标签…' })
           .height(40)
           .borderRadius(RADIUS_MD)
-          .backgroundColor(Theme.inputBg)
+          .backgroundColor(palette(this.isDark).inputBg)
           .onChange((v: string) => {
             this.keyword = v;
           })
@@ -691,51 +690,51 @@ export struct NotesTab {
           Text('时间流')
             .fontSize(12)
             .fontWeight(this.viewMode === 'time' ? FontWeight.Bold : FontWeight.Normal)
-            .fontColor(this.viewMode === 'time' ? '#FFFFFF' : Theme.text2)
+            .fontColor(this.viewMode === 'time' ? '#FFFFFF' : palette(this.isDark).text2)
             .padding({ left: 11, right: 11, top: 6, bottom: 6 })
             .margin({ right: 6, bottom: 6 })
             .borderRadius(14)
-            .backgroundColor(this.viewMode === 'time' ? Theme.primary : Theme.primarySoft)
+            .backgroundColor(this.viewMode === 'time' ? palette(this.isDark).primary : palette(this.isDark).primarySoft)
             .onClick(() => {
               this.viewMode = 'time';
             })
           Text('按遗址')
             .fontSize(12)
             .fontWeight(this.viewMode === 'site' ? FontWeight.Bold : FontWeight.Normal)
-            .fontColor(this.viewMode === 'site' ? '#FFFFFF' : Theme.text2)
+            .fontColor(this.viewMode === 'site' ? '#FFFFFF' : palette(this.isDark).text2)
             .padding({ left: 11, right: 11, top: 6, bottom: 6 })
             .margin({ right: 6, bottom: 6 })
             .borderRadius(14)
-            .backgroundColor(this.viewMode === 'site' ? Theme.primary : Theme.primarySoft)
+            .backgroundColor(this.viewMode === 'site' ? palette(this.isDark).primary : palette(this.isDark).primarySoft)
             .onClick(() => {
               this.viewMode = 'site';
             })
           Text('年代')
             .fontSize(12)
             .fontWeight(this.viewMode === 'era' ? FontWeight.Bold : FontWeight.Normal)
-            .fontColor(this.viewMode === 'era' ? '#FFFFFF' : Theme.text2)
+            .fontColor(this.viewMode === 'era' ? '#FFFFFF' : palette(this.isDark).text2)
             .padding({ left: 11, right: 11, top: 6, bottom: 6 })
             .margin({ right: 6, bottom: 6 })
             .borderRadius(14)
-            .backgroundColor(this.viewMode === 'era' ? Theme.primary : Theme.primarySoft)
+            .backgroundColor(this.viewMode === 'era' ? palette(this.isDark).primary : palette(this.isDark).primarySoft)
             .onClick(() => {
               this.viewMode = 'era';
             })
           Text('城市')
             .fontSize(12)
             .fontWeight(this.viewMode === 'city' ? FontWeight.Bold : FontWeight.Normal)
-            .fontColor(this.viewMode === 'city' ? '#FFFFFF' : Theme.text2)
+            .fontColor(this.viewMode === 'city' ? '#FFFFFF' : palette(this.isDark).text2)
             .padding({ left: 11, right: 11, top: 6, bottom: 6 })
             .margin({ right: 6, bottom: 6 })
             .borderRadius(14)
-            .backgroundColor(this.viewMode === 'city' ? Theme.primary : Theme.primarySoft)
+            .backgroundColor(this.viewMode === 'city' ? palette(this.isDark).primary : palette(this.isDark).primarySoft)
             .onClick(() => {
               this.viewMode = 'city';
             })
           Text(`文档 ${this.allDocs.length}`)
             .fontSize(12)
             .fontWeight(this.viewMode === 'doc' ? FontWeight.Bold : FontWeight.Normal)
-            .fontColor(this.viewMode === 'doc' ? '#FFFFFF' : Theme.text2)
+            .fontColor(this.viewMode === 'doc' ? '#FFFFFF' : palette(this.isDark).text2)
             .padding({ left: 11, right: 11, top: 6, bottom: 6 })
             .margin({ right: 6, bottom: 6 })
             .borderRadius(14)
@@ -746,11 +745,11 @@ export struct NotesTab {
           if (this.viewMode !== 'doc') {
             Text(this.sortDesc ? '新→旧' : '旧→新')
               .fontSize(11)
-              .fontColor(Theme.primaryDeep)
+              .fontColor(palette(this.isDark).primaryDeep)
               .padding({ left: 8, right: 8, top: 5, bottom: 5 })
               .margin({ right: 6, bottom: 6 })
               .borderRadius(10)
-              .backgroundColor(Theme.primarySoft)
+              .backgroundColor(palette(this.isDark).primarySoft)
               .onClick(() => {
                 this.sortDesc = !this.sortDesc;
               })
@@ -760,14 +759,14 @@ export struct NotesTab {
               .selected(this.selTag.length === 0 ? 0 : this.allTags().indexOf(this.selTag))
               .value(this.selTag.length === 0 ? '全部标签' : this.selTag)
               .font({ size: 12 })
-              .fontColor(Theme.text)
-              .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
+              .fontColor(palette(this.isDark).text)
+              .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
               .backgroundEffect({
-                radius: Theme.blurRadius,
-                color: Theme.glassColor,
-                saturation: Theme.saturation
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
               })
-              .border({ width: 1, color: Theme.glassBorder })
+              .border({ width: 1, color: palette(this.isDark).glassBorder })
               .borderRadius(RADIUS_MD)
               .margin({ bottom: 6 })
               .onSelect((index: number) => {
@@ -784,7 +783,7 @@ export struct NotesTab {
         if (this.mergeMsg.length > 0) {
           Text(this.mergeMsg)
             .fontSize(12)
-            .fontColor(Theme.primaryDeep)
+            .fontColor(palette(this.isDark).primaryDeep)
             .width('100%')
             .padding({ left: 10, right: 10, top: 6, bottom: 6 })
             .borderRadius(RADIUS_MD)
@@ -800,17 +799,17 @@ export struct NotesTab {
                 Text('还没有笔记')
                   .fontSize(15)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(Theme.text)
+                  .fontColor(palette(this.isDark).text)
                 Text('在遗址详情页或点右上角「写笔记」，\n记录你的研学足迹')
                   .fontSize(12)
-                  .fontColor(Theme.text2)
+                  .fontColor(palette(this.isDark).text2)
                   .textAlign(TextAlign.Center)
                 Text('去探索文化遗产 →')
                   .fontSize(13)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(Theme.primary)
+                  .fontColor(palette(this.isDark).primary)
                   .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-                  .backgroundColor(Theme.primarySoft)
+                  .backgroundColor(palette(this.isDark).primarySoft)
                   .borderRadius(16)
                   .onClick(() => {
                     // 切到主容器「探索」Tab（不跳死某个城市的列表）
@@ -822,7 +821,7 @@ export struct NotesTab {
             } else if (this.filteredNotes().length === 0 && this.viewMode !== 'doc') {
               Text('没有匹配的笔记，换个关键词或标签')
                 .fontSize(13)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
                 .margin({ top: 40 })
             } else if (this.viewMode === 'time') {
               // 时间流
@@ -838,10 +837,10 @@ export struct NotesTab {
                     Text(g.siteName)
                       .fontSize(14)
                       .fontWeight(FontWeight.Bold)
-                      .fontColor(Theme.text)
+                      .fontColor(palette(this.isDark).text)
                     Text(`${g.notes.length} 条`)
                       .fontSize(11)
-                      .fontColor(Theme.text2)
+                      .fontColor(palette(this.isDark).text2)
                     Blank()
                     // 合并（加分项 3：多端协同编辑「合并」能力）
                     Text('合并为文档')
@@ -855,7 +854,7 @@ export struct NotesTab {
                       })
                     Text('详情 ›')
                       .fontSize(11)
-                      .fontColor(Theme.primary)
+                      .fontColor(palette(this.isDark).primary)
                       .id(`note_${g.siteId}`)
                       .onClick(() => {
                         this.openDetail(g.siteId, `note_${g.siteId}`);
@@ -879,10 +878,10 @@ export struct NotesTab {
                     Text(g.siteName)
                       .fontSize(14)
                       .fontWeight(FontWeight.Bold)
-                      .fontColor(Theme.text)
+                      .fontColor(palette(this.isDark).text)
                     Text(`${g.notes.length} 条`)
                       .fontSize(11)
-                      .fontColor(Theme.text2)
+                      .fontColor(palette(this.isDark).text2)
                   }
                   .width('100%')
 
@@ -909,7 +908,7 @@ export struct NotesTab {
               if (this.allDocs.length === 0) {
                 Text('还没有知识文档。\n可点上方「生成研学足迹」，或在「按遗址」视图合并单站笔记。')
                   .fontSize(12)
-                  .fontColor(Theme.text2)
+                  .fontColor(palette(this.isDark).text2)
                   .width('100%')
                   .padding(16)
                   .borderRadius(RADIUS_MD)
@@ -922,11 +921,11 @@ export struct NotesTab {
                     Text(d.siteName)
                       .fontSize(14)
                       .fontWeight(FontWeight.Bold)
-                      .fontColor(Theme.text)
+                      .fontColor(palette(this.isDark).text)
                       .layoutWeight(1)
                     Text('删除')
                       .fontSize(10)
-                      .fontColor(Theme.text2)
+                      .fontColor(palette(this.isDark).text2)
                       .onClick(() => {
                         this.removeDoc(d.siteId);
                       })
@@ -935,7 +934,7 @@ export struct NotesTab {
 
                   Text(d.content)
                     .fontSize(12)
-                    .fontColor(Theme.text)
+                    .fontColor(palette(this.isDark).text)
                     .lineHeight(19)
                     .maxLines(5)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -944,12 +943,12 @@ export struct NotesTab {
                   Row() {
                     Text(new Date(d.ts).toLocaleString())
                       .fontSize(10)
-                      .fontColor(Theme.text2)
+                      .fontColor(palette(this.isDark).text2)
                       .layoutWeight(1)
                     Text('查看全文 ›')
                       .fontSize(11)
                       .fontWeight(FontWeight.Bold)
-                      .fontColor(Theme.primary)
+                      .fontColor(palette(this.isDark).primary)
                       .onClick(() => {
                         this.docContent = d.content;
                         this.docSiteName = d.siteName;
@@ -962,13 +961,13 @@ export struct NotesTab {
                 .width('100%')
                 .padding(12)
                 .borderRadius(RADIUS_LG)
-                .backgroundColor(Theme.glassColor)
+                .backgroundColor(palette(this.isDark).glassColor)
               .backgroundEffect({
-                radius: Theme.blurRadius,
-                color: Theme.glassColor,
-                saturation: Theme.saturation
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
               })
-                .border({ width: 1, color: Theme.glassBorder })
+                .border({ width: 1, color: palette(this.isDark).glassBorder })
               }, (d: DocEntry) => `${d.siteId}_${d.ts}`)
             }
           }
@@ -993,11 +992,11 @@ export struct NotesTab {
               Text(this.isNew ? '写笔记' : '编辑笔记')
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
               Blank()
               Text('✕')
                 .fontSize(16)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
                 .onClick(() => {
                   this.closeSheet();
                 })
@@ -1009,14 +1008,14 @@ export struct NotesTab {
               Select(this.buildSiteOptions())
                 .value(this.editSiteId.length === 0 ? '选择遗址' : this.siteLabel(this.editSiteId))
                 .font({ size: 13 })
-                .fontColor(Theme.text)
-                .backgroundColor(this.isDark ? Theme.cardFill : Theme.glassColor)
+                .fontColor(palette(this.isDark).text)
+                .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
                 .backgroundEffect({
-                  radius: Theme.blurRadius,
-                  color: Theme.glassColor,
-                  saturation: Theme.saturation
+                  radius: palette(this.isDark).blurRadius,
+                  color: palette(this.isDark).glassColor,
+                  saturation: palette(this.isDark).saturation
                 })
-                .border({ width: 1, color: Theme.glassBorder })
+                .border({ width: 1, color: palette(this.isDark).glassBorder })
                 .borderRadius(RADIUS_MD)
                 .width('100%')
                 .onSelect((index: number) => {
@@ -1028,7 +1027,7 @@ export struct NotesTab {
                 Text(this.siteLabel(this.editSiteId))
                   .fontSize(13)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(Theme.text)
+                  .fontColor(palette(this.isDark).text)
               }
               .width('100%')
             }
@@ -1037,7 +1036,7 @@ export struct NotesTab {
             TextArea({ text: this.editText, placeholder: '记录你的所见所想…' })
               .height(100)
               .borderRadius(RADIUS_MD)
-              .backgroundColor(Theme.inputBg)
+              .backgroundColor(palette(this.isDark).inputBg)
               .onChange((v: string) => {
                 this.editText = v;
               })
@@ -1048,10 +1047,10 @@ export struct NotesTab {
                 Text(t)
                   .fontSize(12)
                   .fontWeight(this.editTag === t ? FontWeight.Bold : FontWeight.Normal)
-                  .fontColor(this.editTag === t ? '#FFFFFF' : Theme.text2)
+                  .fontColor(this.editTag === t ? '#FFFFFF' : palette(this.isDark).text2)
                   .padding({ left: 12, right: 12, top: 6, bottom: 6 })
                   .borderRadius(14)
-                  .backgroundColor(this.editTag === t ? Theme.primary : Theme.primarySoft)
+                  .backgroundColor(this.editTag === t ? palette(this.isDark).primary : palette(this.isDark).primarySoft)
                   .onClick(() => {
                     this.editTag = t;
                   })
@@ -1062,18 +1061,18 @@ export struct NotesTab {
             // 证据锚（可增删）
             Text(`关联材料（可选）已选 ${this.editEvidence.length} 条`)
               .fontSize(10)
-              .fontColor(Theme.text2)
+              .fontColor(palette(this.isDark).text2)
               .width('100%')
               .margin({ top: 6 })
             Flex({ wrap: FlexWrap.Wrap }) {
               ForEach(this.editEvidenceOptions(), (opt: ContentRef) => {
                 Text(opt.title)
                   .fontSize(10)
-                  .fontColor(this.editEvidence.indexOf(contentKey(opt)) >= 0 ? '#FFFFFF' : Theme.primaryDeep)
+                  .fontColor(this.editEvidence.indexOf(contentKey(opt)) >= 0 ? '#FFFFFF' : palette(this.isDark).primaryDeep)
                   .padding({ left: 8, right: 8, top: 3, bottom: 3 })
                   .margin({ right: 6, bottom: 6 })
                   .borderRadius(10)
-                  .backgroundColor(this.editEvidence.indexOf(contentKey(opt)) >= 0 ? Theme.primary : Theme.primarySoft)
+                  .backgroundColor(this.editEvidence.indexOf(contentKey(opt)) >= 0 ? palette(this.isDark).primary : palette(this.isDark).primarySoft)
                   .onClick(() => {
                     this.toggleEditEvidence(contentKey(opt));
                   })
@@ -1098,8 +1097,8 @@ export struct NotesTab {
           }
           .padding(16)
           .borderRadius({ topLeft: 20, topRight: 20 })
-          .backgroundColor(Theme.sheetBg)
-          .border({ width: 1, color: Theme.glassBorder })
+          .backgroundColor(palette(this.isDark).sheetBg)
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
           // 避让悬浮导航胶囊（胶囊高 44 + bottom margin 14），不再与导航重合
           .margin({ bottom: NAV_SHEET_GAP })
           // 澎湃弹层：从底部上浮 + 轻缩放展开
@@ -1109,7 +1108,7 @@ export struct NotesTab {
         }
         .width('100%')
         .height('100%')
-        .backgroundColor(Theme.scrim)
+        .backgroundColor(palette(this.isDark).scrim)
         .onClick(() => {
           // 点遮罩不关闭，避免误触丢内容；右上角 ✕ 关闭
         })
@@ -1124,11 +1123,11 @@ export struct NotesTab {
               Text(`📄 ${this.docSiteName} · 知识文档`)
                 .fontSize(15)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
                 .layoutWeight(1)
               Text('✕')
                 .fontSize(16)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
                 .onClick(() => {
                   this.docViewOpen = false;
                 })
@@ -1138,7 +1137,7 @@ export struct NotesTab {
             Scroll() {
               Text(this.docContent)
                 .fontSize(13)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
                 .lineHeight(22)
                 .width('100%')
             }
@@ -1148,13 +1147,13 @@ export struct NotesTab {
           }
           .padding(16)
           .borderRadius(20)
-          .backgroundColor(Theme.sheetBg)
-          .border({ width: 1, color: Theme.glassBorder })
+          .backgroundColor(palette(this.isDark).sheetBg)
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
           .margin({ left: 16, right: 16, bottom: 78 })
         }
         .width('100%')
         .height('100%')
-        .backgroundColor(Theme.scrim)
+        .backgroundColor(palette(this.isDark).scrim)
         .onClick(() => {
           this.docViewOpen = false;
         })

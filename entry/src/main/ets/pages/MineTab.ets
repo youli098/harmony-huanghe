@@ -3,8 +3,7 @@ import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon } from '../data/SiteIcon';
 import {
   Theme, AppBackground, setDarkMode, RADIUS_MD, RADIUS_LG,
-  COLOR_SUCCESS, COLOR_ERROR, COLOR_WARNING, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH
-} from '../theme/Theme';
+  COLOR_SUCCESS, COLOR_ERROR, COLOR_WARNING, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH, palette, glassShadow, isDark} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
 
@@ -260,20 +259,20 @@ export struct MineTab {
             .borderRadius(30)
             .justifyContent(FlexAlign.Center)
             .linearGradient({ angle: 135, colors: [['#F5BE6E', 0], ['#D97706', 1]] })
-            .border({ width: 2, color: Theme.ring })
+            .border({ width: 2, color: palette(this.isDark).ring })
             .shadow({ radius: 12, color: 'rgba(217, 119, 6, 0.35)', offsetY: 4 })
 
             Column({ space: 3 }) {
               Text(this.nickname)
                 .fontSize(17)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
               Text(`${this.localName} · 同账号组网`)
                 .fontSize(11)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
               Text(this.motto.length > 0 ? this.motto : '还没有个性签名，点右上角写一个吧')
                 .fontSize(11)
-                .fontColor(Theme.primaryDeep)
+                .fontColor(palette(this.isDark).primaryDeep)
                 .maxLines(1)
                 .textOverflow({ overflow: TextOverflow.Ellipsis })
             }
@@ -283,9 +282,9 @@ export struct MineTab {
             // 编辑资料入口
             Text('编辑')
               .fontSize(11)
-              .fontColor(Theme.primaryDeep)
+              .fontColor(palette(this.isDark).primaryDeep)
               .padding({ left: 10, right: 10, top: 5, bottom: 5 })
-              .backgroundColor(Theme.primarySoft)
+              .backgroundColor(palette(this.isDark).primarySoft)
               .borderRadius(12)
               .onClick(() => {
                 this.openProfileEdit();
@@ -295,14 +294,14 @@ export struct MineTab {
           .padding(16)
           .margin({ top: 16 })
           .borderRadius(RADIUS_LG)
-          .backgroundColor(Theme.cardFill)
+          .backgroundColor(palette(this.isDark).cardFill)
           .backgroundEffect({
-            radius: Theme.blurRadius,
-            color: Theme.cardFill,
-            saturation: Theme.saturation
+            radius: palette(this.isDark).blurRadius,
+            color: palette(this.isDark).cardFill,
+            saturation: palette(this.isDark).saturation
           })
-          .border({ width: 1, color: Theme.glassBorder })
-          .shadow(Theme.glassShadow)
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
+          .shadow(glassShadow(this.isDark))
 
           // ===== 显示设置：深夜模式 =====
           Row({ space: 12 }) {
@@ -312,16 +311,16 @@ export struct MineTab {
               Text('深夜模式')
                 .fontSize(15)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
               Text(this.isDark ? '已开启 · 深棕底 + 烟熏玻璃' : '已关闭 · 暖琥珀日间主题')
                 .fontSize(11)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
             }
             .alignItems(HorizontalAlign.Start)
             .layoutWeight(1)
 
             Toggle({ type: ToggleType.Switch, isOn: this.isDark })
-              .selectedColor(Theme.primary)
+              .selectedColor(palette(this.isDark).primary)
               .switchPointColor('#FFFFFF')
               .onChange((on: boolean) => {
                 // 先写全局，再 bump tick，最后同步本地 link —— 顺序保证其它页面立刻重算 Theme
@@ -332,14 +331,14 @@ export struct MineTab {
           .width('100%')
           .padding(14)
           .borderRadius(RADIUS_LG)
-          .backgroundColor(Theme.cardFill)
+          .backgroundColor(palette(this.isDark).cardFill)
           .backgroundEffect({
-            radius: Theme.blurRadius,
-            color: Theme.cardFill,
-            saturation: Theme.saturation
+            radius: palette(this.isDark).blurRadius,
+            color: palette(this.isDark).cardFill,
+            saturation: palette(this.isDark).saturation
           })
-          .border({ width: 1, color: Theme.glassBorder })
-          .shadow(Theme.glassShadow)
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
+          .shadow(glassShadow(this.isDark))
 
           // ===== 数据统计 + 同步状态 =====
           Row({ space: 10 }) {
@@ -347,10 +346,10 @@ export struct MineTab {
               Text(`${this.favs.length}`)
                 .fontSize(20)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.primary)
+                .fontColor(palette(this.isDark).primary)
               Text('收藏')
                 .fontSize(11)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
             }
             .layoutWeight(1)
 
@@ -358,10 +357,10 @@ export struct MineTab {
               Text(`${this.notes.length}`)
                 .fontSize(20)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.primary)
+                .fontColor(palette(this.isDark).primary)
               Text('笔记')
                 .fontSize(11)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
             }
             .layoutWeight(1)
 
@@ -369,10 +368,10 @@ export struct MineTab {
               Text(`${this.coedits.length}`)
                 .fontSize(20)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.primary)
+                .fontColor(palette(this.isDark).primary)
               Text('共建')
                 .fontSize(11)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
             }
             .layoutWeight(1)
 
@@ -380,10 +379,10 @@ export struct MineTab {
               Text(`${this.learned}`)
                 .fontSize(20)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.primary)
+                .fontColor(palette(this.isDark).primary)
               Text('已读')
                 .fontSize(11)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
             }
             .layoutWeight(1)
 
@@ -399,15 +398,15 @@ export struct MineTab {
                 .fontColor(this.syncStatus === '多设备同步已就绪' ? COLOR_SUCCESS : COLOR_ERROR)
               Text('同步状态')
                 .fontSize(11)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
             }
             .layoutWeight(1)
           }
           .width('100%')
           .padding(14)
           .borderRadius(RADIUS_LG)
-          .backgroundColor(Theme.cardFill)
-          .border({ width: 1, color: Theme.glassBorder })
+          .backgroundColor(palette(this.isDark).cardFill)
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
 
           // ===== 同步状态可视化面板（赛题必做 3：手机→平板进度 / 最后同步时间 / 冲突记录数）=====
           Column({ space: 10 }) {
@@ -417,7 +416,7 @@ export struct MineTab {
               Text('分布式同步状态')
                 .fontSize(14)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
                 .layoutWeight(1)
               Text('自动')
                 .fontSize(10)
@@ -434,13 +433,13 @@ export struct MineTab {
                 .fontSize(13)
               Text(this.localName)
                 .fontSize(12)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
               Text('→')
                 .fontSize(13)
-                .fontColor(Theme.primary)
+                .fontColor(palette(this.isDark).primary)
               Text(this.peerText)
                 .fontSize(12)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
                 .layoutWeight(1)
             }
             .width('100%')
@@ -450,28 +449,28 @@ export struct MineTab {
               Row() {
                 Text('同步状态')
                   .fontSize(10)
-                  .fontColor(Theme.text2)
+                  .fontColor(palette(this.isDark).text2)
                 Blank()
                 Text(this.syncStateLabel())
                   .fontSize(10)
-                  .fontColor(this.syncState === 'waiting' ? Theme.text2 : Theme.primaryDeep)
+                  .fontColor(this.syncState === 'waiting' ? palette(this.isDark).text2 : palette(this.isDark).primaryDeep)
               }
               .width('100%')
               if (this.syncState === 'done') {
                 Progress({ value: 100, total: 100, type: ProgressType.Linear })
                   .width('100%')
                   .height(5)
-                  .color(Theme.primary)
-                  .backgroundColor(Theme.primarySoft)
+                  .color(palette(this.isDark).primary)
+                  .backgroundColor(palette(this.isDark).primarySoft)
               } else if (this.syncState === 'syncing') {
                 Text('正在与组网设备交换数据…')
                   .fontSize(10)
-                  .fontColor(Theme.text2)
+                  .fontColor(palette(this.isDark).text2)
                   .width('100%')
               } else {
                 Text('有新写入会自动同步到同账号设备')
                   .fontSize(10)
-                  .fontColor(Theme.text2)
+                  .fontColor(palette(this.isDark).text2)
                   .width('100%')
               }
             }
@@ -482,10 +481,10 @@ export struct MineTab {
               Column({ space: 2 }) {
                 Text('最后同步')
                   .fontSize(10)
-                  .fontColor(Theme.text2)
+                  .fontColor(palette(this.isDark).text2)
                 Text(this.lastSync)
                   .fontSize(11)
-                  .fontColor(Theme.text)
+                  .fontColor(palette(this.isDark).text)
               }
               .alignItems(HorizontalAlign.Start)
               .layoutWeight(1)
@@ -493,7 +492,7 @@ export struct MineTab {
               Column({ space: 2 }) {
                 Text('冲突记录')
                   .fontSize(10)
-                  .fontColor(Theme.text2)
+                  .fontColor(palette(this.isDark).text2)
                 Text(`${this.conflictN} 条`)
                   .fontSize(12)
                   .fontWeight(FontWeight.Bold)
@@ -506,16 +505,16 @@ export struct MineTab {
 
             Text('收藏、笔记、学习进度写入即自动同步，无需手动操作')
               .fontSize(10)
-              .fontColor(Theme.text2)
+              .fontColor(palette(this.isDark).text2)
               .width('100%')
           }
           .alignItems(HorizontalAlign.Start)
           .width('100%')
           .padding(14)
           .borderRadius(RADIUS_LG)
-          .backgroundColor(Theme.cardFill)
-          .border({ width: 1, color: Theme.glassBorder })
-          .shadow(Theme.glassShadow)
+          .backgroundColor(palette(this.isDark).cardFill)
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
+          .shadow(glassShadow(this.isDark))
 
           // ===== 分布式备份与恢复（加分项）=====
           Column({ space: 10 }) {
@@ -525,7 +524,7 @@ export struct MineTab {
               Text('分布式档案备份与恢复')
                 .fontSize(14)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
                 .layoutWeight(1)
             }
             .width('100%')
@@ -533,10 +532,10 @@ export struct MineTab {
             Column({ space: 3 }) {
               Text('最近备份')
                 .fontSize(10)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
               Text(this.backupText)
                 .fontSize(11)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
                 .width('100%')
             }
             .alignItems(HorizontalAlign.Start)
@@ -548,7 +547,7 @@ export struct MineTab {
                 .height(34)
                 .fontSize(12)
                 .borderRadius(17)
-                .backgroundColor(Theme.primary)
+                .backgroundColor(palette(this.isDark).primary)
                 .onClick(() => {
                   this.onBackup();
                 })
@@ -557,8 +556,8 @@ export struct MineTab {
                 .height(34)
                 .fontSize(12)
                 .borderRadius(17)
-                .backgroundColor(Theme.primarySoft)
-                .fontColor(Theme.primaryDeep)
+                .backgroundColor(palette(this.isDark).primarySoft)
+                .fontColor(palette(this.isDark).primaryDeep)
                 .onClick(() => {
                   this.onRestore();
                 })
@@ -568,19 +567,19 @@ export struct MineTab {
             if (this.opMsg.length > 0) {
               Text(this.opMsg)
                 .fontSize(11)
-                .fontColor(Theme.primaryDeep)
+                .fontColor(palette(this.isDark).primaryDeep)
                 .width('100%')
                 .padding({ left: 10, right: 10, top: 6, bottom: 6 })
                 .borderRadius(RADIUS_MD)
-                .backgroundColor(Theme.primarySoft)
+                .backgroundColor(palette(this.isDark).primarySoft)
             }
           }
           .alignItems(HorizontalAlign.Start)
           .width('100%')
           .padding(14)
           .borderRadius(RADIUS_LG)
-          .backgroundColor(Theme.cardFill)
-          .border({ width: 1, color: Theme.glassBorder })
+          .backgroundColor(palette(this.isDark).cardFill)
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
 
           // ===== 协同共建（加分项：多端协同编辑）=====
           if (this.coedits.length > 0) {
@@ -591,13 +590,13 @@ export struct MineTab {
                 Text('协同共建')
                   .fontSize(15)
                   .fontWeight(FontWeight.Bold)
-                  .fontColor(Theme.text)
+                  .fontColor(palette(this.isDark).text)
                   .layoutWeight(1)
                 Text(this.coSortBy === 'time' ? '按遗址' : '按时间')
                   .fontSize(10)
-                  .fontColor(Theme.primaryDeep)
+                  .fontColor(palette(this.isDark).primaryDeep)
                   .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-                  .backgroundColor(Theme.primarySoft)
+                  .backgroundColor(palette(this.isDark).primarySoft)
                   .borderRadius(8)
                   .onClick(() => {
                     this.coSortBy = this.coSortBy === 'time' ? 'site' : 'time';
@@ -611,34 +610,34 @@ export struct MineTab {
                     Text(c.siteName)
                       .fontSize(13)
                       .fontWeight(FontWeight.Bold)
-                      .fontColor(Theme.text)
+                      .fontColor(palette(this.isDark).text)
                       .layoutWeight(1)
                     Text(`来自 ${c.editor}`)
                       .fontSize(10)
                       .fontColor('#FFFFFF')
                       .padding({ left: 7, right: 7, top: 2, bottom: 2 })
-                      .backgroundColor(Theme.primary)
+                      .backgroundColor(palette(this.isDark).primary)
                       .borderRadius(8)
                   }
                   .width('100%')
 
                   Text(c.text)
                     .fontSize(12)
-                    .fontColor(Theme.text2)
+                    .fontColor(palette(this.isDark).text2)
                     .width('100%')
                     .maxLines(3)
                     .textOverflow({ overflow: TextOverflow.Ellipsis })
 
                   Text(new Date(c.ts).toLocaleString())
                     .fontSize(10)
-                    .fontColor(Theme.text2)
+                    .fontColor(palette(this.isDark).text2)
                     .width('100%')
                 }
                 .alignItems(HorizontalAlign.Start)
                 .width('100%')
                 .padding(10)
                 .borderRadius(RADIUS_MD)
-                .backgroundColor(Theme.cardFill)
+                .backgroundColor(palette(this.isDark).cardFill)
                 .id(`mine_${c.siteId}`)
                 .onClick(() => {
                   this.openDetail(c.siteId);
@@ -657,7 +656,7 @@ export struct MineTab {
               Text('我的收藏')
                 .fontSize(15)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
                 .layoutWeight(1)
             }
             .width('100%')
@@ -667,10 +666,10 @@ export struct MineTab {
               ForEach(['全部', '待实地探访', '已去过', '研究资料', '未分类'], (t: string) => {
                 Text(t)
                   .fontSize(10)
-                  .fontColor(this.favFilter === t ? '#FFFFFF' : Theme.text2)
+                  .fontColor(this.favFilter === t ? '#FFFFFF' : palette(this.isDark).text2)
                   .padding({ left: 8, right: 8, top: 3, bottom: 3 })
                   .borderRadius(9)
-                  .backgroundColor(this.favFilter === t ? Theme.primary : Theme.primarySoft)
+                  .backgroundColor(this.favFilter === t ? palette(this.isDark).primary : palette(this.isDark).primarySoft)
                   .onClick(() => {
                     this.favFilter = t;
                   })
@@ -681,11 +680,11 @@ export struct MineTab {
             if (this.filteredFavs().length === 0) {
               Text('这个标签下还没有收藏，去探索页看看吧')
                 .fontSize(12)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
                 .width('100%')
                 .padding(16)
                 .borderRadius(RADIUS_MD)
-                .backgroundColor(Theme.primarySoft)
+                .backgroundColor(palette(this.isDark).primarySoft)
             }
             ForEach(this.filteredFavs(), (f: FavEntry) => {
               Row({ space: 10 }) {
@@ -703,12 +702,12 @@ export struct MineTab {
                       : this.siteName(this.favSiteId(f)))
                       .fontSize(14)
                       .fontWeight(FontWeight.Bold)
-                      .fontColor(Theme.text)
+                      .fontColor(palette(this.isDark).text)
                   }
                   .width('100%')
                   Text(f.tags.length > 0 ? f.tags.join(' · ') : '未分类')
                     .fontSize(10)
-                    .fontColor(Theme.primaryDeep)
+                    .fontColor(palette(this.isDark).primaryDeep)
                 }
                 .alignItems(HorizontalAlign.Start)
                 .layoutWeight(1)
@@ -717,7 +716,7 @@ export struct MineTab {
                   .fontSize(11)
                   .fontColor('#FFFFFF')
                   .padding({ left: 12, right: 12, top: 5, bottom: 5 })
-                  .backgroundColor(Theme.primary)
+                  .backgroundColor(palette(this.isDark).primary)
                   .borderRadius(12)
                   .onClick(() => {
                     this.openDetail(this.favSiteId(f));
@@ -726,7 +725,7 @@ export struct MineTab {
               .width('100%')
               .padding(10)
               .borderRadius(RADIUS_MD)
-              .backgroundColor(Theme.inputBg)
+              .backgroundColor(palette(this.isDark).inputBg)
               .id(`mine_${f.id}`)
               .onClick(() => {
                 this.openDetail(this.favSiteId(f));
@@ -739,7 +738,7 @@ export struct MineTab {
           // ===== 关于 =====
           Text('申忆 v1.0 · 基于开源鸿蒙 OpenHarmony 构建 · 分布式数据多端同步')
             .fontSize(10)
-            .fontColor(Theme.text2)
+            .fontColor(palette(this.isDark).text2)
             .textAlign(TextAlign.Center)
             .width('100%')
             .margin({ top: 6, bottom: 90 })
@@ -762,11 +761,11 @@ export struct MineTab {
               Text('编辑个人资料')
                 .fontSize(16)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(Theme.text)
+                .fontColor(palette(this.isDark).text)
               Blank()
               Text('✕')
                 .fontSize(16)
-                .fontColor(Theme.text2)
+                .fontColor(palette(this.isDark).text2)
                 .onClick(() => {
                   this.closeProfileSheet();
                 })
@@ -776,7 +775,7 @@ export struct MineTab {
             // 头像选择
             Text('选择头像')
               .fontSize(12)
-              .fontColor(Theme.text2)
+              .fontColor(palette(this.isDark).text2)
               .width('100%')
             Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
               ForEach(this.AVATARS, (a: string) => {
@@ -786,8 +785,8 @@ export struct MineTab {
                   .height(42)
                   .textAlign(TextAlign.Center)
                   .borderRadius(21)
-                  .backgroundColor(this.avatar === a ? 'rgba(217, 119, 6, 0.18)' : Theme.iconPlate)
-                  .border({ width: this.avatar === a ? 2 : 1, color: this.avatar === a ? Theme.primary : Theme.glassBorder })
+                  .backgroundColor(this.avatar === a ? 'rgba(217, 119, 6, 0.18)' : palette(this.isDark).iconPlate)
+                  .border({ width: this.avatar === a ? 2 : 1, color: this.avatar === a ? palette(this.isDark).primary : palette(this.isDark).glassBorder })
                   .onClick(() => {
                     this.avatar = a;
                   })
@@ -798,16 +797,16 @@ export struct MineTab {
             // 昵称
             Text('昵称')
               .fontSize(12)
-              .fontColor(Theme.text2)
+              .fontColor(palette(this.isDark).text2)
               .width('100%')
             TextInput({ text: this.editNickname, placeholder: '给自己起个名字…' })
               .height(40)
               .maxLength(16)
               .borderRadius(RADIUS_MD)
-              .fontColor(Theme.text)
-              .placeholderColor(Theme.text3)
-              .backgroundColor(Theme.inputBg)
-              .border({ width: 1, color: Theme.glassBorder })
+              .fontColor(palette(this.isDark).text)
+              .placeholderColor(palette(this.isDark).text3)
+              .backgroundColor(palette(this.isDark).inputBg)
+              .border({ width: 1, color: palette(this.isDark).glassBorder })
               .onChange((v: string) => {
                 this.editNickname = v;
               })
@@ -815,16 +814,16 @@ export struct MineTab {
             // 个性签名
             Text('个性签名')
               .fontSize(12)
-              .fontColor(Theme.text2)
+              .fontColor(palette(this.isDark).text2)
               .width('100%')
             TextArea({ text: this.editMotto, placeholder: '一句话介绍你和黄河的故事…' })
               .height(72)
               .maxLength(60)
               .borderRadius(RADIUS_MD)
-              .fontColor(Theme.text)
-              .placeholderColor(Theme.text3)
-              .backgroundColor(Theme.inputBg)
-              .border({ width: 1, color: Theme.glassBorder })
+              .fontColor(palette(this.isDark).text)
+              .placeholderColor(palette(this.isDark).text3)
+              .backgroundColor(palette(this.isDark).inputBg)
+              .border({ width: 1, color: palette(this.isDark).glassBorder })
               .onChange((v: string) => {
                 this.editMotto = v;
               })
@@ -845,8 +844,8 @@ export struct MineTab {
           }
           .padding(16)
           .borderRadius({ topLeft: 20, topRight: 20 })
-          .backgroundColor(Theme.sheetBg)
-          .border({ width: 1, color: Theme.glassBorder })
+          .backgroundColor(palette(this.isDark).sheetBg)
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
           // 避让悬浮导航胶囊，不与其重合
           .margin({ bottom: NAV_SHEET_GAP })
           .opacity(this.sheetIn)
@@ -855,7 +854,7 @@ export struct MineTab {
         }
         .width('100%')
         .height('100%')
-        .backgroundColor(Theme.scrim)
+        .backgroundColor(palette(this.isDark).scrim)
       }
     }
     .width('100%')

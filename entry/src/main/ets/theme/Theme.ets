@@ -38,6 +38,8 @@ interface Palette {
   scrim: string;
   navLine: string;
   ring: string;
+  blurRadius: number;
+  saturation: number;
 }
 
 const LIGHT: Palette = {
@@ -66,6 +68,8 @@ const LIGHT: Palette = {
   scrim: 'rgba(60, 40, 10, 0.35)',
   navLine: 'rgba(255, 255, 255, 0.95)',
   ring: 'rgba(255, 255, 255, 0.8)',
+  blurRadius: 20,
+  saturation: 1.8,
 };
 
 const DARK: Palette = {
@@ -94,7 +98,23 @@ const DARK: Palette = {
   scrim: 'rgba(0, 0, 0, 0.55)',
   navLine: 'rgba(253, 230, 138, 0.55)',
   ring: 'rgba(245, 239, 230, 0.14)',
+  blurRadius: 24,
+  saturation: 1.8,
 };
+
+/** 组件内请用 palette(this.isDark)，保证 ArkUI 追踪 isDark 依赖并在切换时重算颜色 */
+export function palette(dark: boolean): Palette {
+  return dark ? DARK : LIGHT;
+}
+
+export function glassShadow(dark: boolean): ShadowOptions {
+  return {
+    radius: 32,
+    color: palette(dark).shadow,
+    offsetX: 0,
+    offsetY: 8
+  };
+}
 
 export function isDark(): boolean {
   return AppStorage.get<boolean>('isDark') === true;
@@ -199,7 +219,7 @@ export struct AppBackground {
         .width('100%').height('100%')
         .linearGradient({
           angle: 165,
-          colors: [[Theme.bg, 0], [Theme.bg2, 0.5], [Theme.bg3, 1]]
+          colors: [[palette(this.dark).bg, 0], [palette(this.dark).bg2, 0.5], [palette(this.dark).bg3, 1]]
         })
       Column()
         .width(460).height(460).borderRadius(230)
