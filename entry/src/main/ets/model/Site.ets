@@ -30,7 +30,30 @@ export function contentKey(ref: ContentRef): string {
   return `${ref.kind}:${ref.siteId}:${ref.itemKey}`;
 }
 
+/** FNV-1a 32-bit，内容稳定 id，与数组顺序无关 */
+export function stableHash(input: string): string {
+  let h: number = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h = h ^ input.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(16);
+}
+
+export function discoveryItemKey(text: string): string {
+  return `d${stableHash(text)}`;
+}
+
+export function eventItemKey(id: string): string {
+  return `e${id}`;
+}
+
+export function poemItemKey(id: string): string {
+  return `p${id}`;
+}
+
 export interface SitePoem {
+  id: string;
   title: string;
   author: string;
   content: string;
@@ -38,6 +61,7 @@ export interface SitePoem {
 }
 
 export interface SiteEvent {
+  id: string;
   year: string;
   title: string;
   desc: string;
@@ -102,17 +126,19 @@ export function discoveryRef(site: Site, index: number): ContentRef {
   const raw: string | undefined = site.discovery[index];
   const text: string = raw !== undefined ? raw : '';
   const title = text.length > 18 ? `${text.substring(0, 18)}…` : text;
-  return { kind: 'discovery', siteId: site.id, itemKey: `d${index}`, title: title };
+  return { kind: 'discovery', siteId: site.id, itemKey: discoveryItemKey(text), title: title };
 }
 
 export function eventRef(site: Site, index: number): ContentRef {
   const ev = site.events[index];
   const title = ev ? `${ev.year} ${ev.title}` : `e${index}`;
-  return { kind: 'event', siteId: site.id, itemKey: `e${index}`, title: title };
+  const key = ev && ev.id !== undefined && ev.id.length > 0 ? eventItemKey(ev.id) : `e${index}`;
+  return { kind: 'event', siteId: site.id, itemKey: key, title: title };
 }
 
 export function poemRef(site: Site, index: number): ContentRef {
   const p = site.poems[index];
   const title = p ? `${p.title}·${p.author}` : `p${index}`;
-  return { kind: 'poem', siteId: site.id, itemKey: `p${index}`, title: title };
+  const key = p && p.id !== undefined && p.id.length > 0 ? poemItemKey(p.id) : `p${index}`;
+  return { kind: 'poem', siteId: site.id, itemKey: key, title: title };
 }

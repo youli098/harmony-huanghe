@@ -3,6 +3,7 @@ import { Site, ContentRef, ContentKind, SiteRelic, SiteEvent, SitePoem,
   discoveryRef, eventRef, poemRef, relicRef, contentKey } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { userStore, NoteEntry, DocEntry } from '../data/UserStore';
+import { buildTrailReport, trailResolver } from '../data/TrailReport';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import {
   Theme, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH
@@ -440,75 +441,16 @@ export struct NotesTab {
       this.mergeMsg = '还没有笔记，无法生成研学足迹';
       return;
     }
-    const p = (v: number): string => v < 10 ? `0${v}` : `${v}`;
-    const now = new Date();
-    let content = '《黄河研学足迹》\n';
-    content += `生成于 ${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}\n`;
-    content += `笔记 ${this.allNotes.length} 条 · 覆盖沿黄五城见下文\n`;
-    content += '━━━━━━━━━━━━━━━━\n\n';
-    let cityCount = 0;
-    CITIES.forEach((city: string) => {
-      const cityNotes: NoteEntry[] = [];
-      this.allNotes.forEach((n: NoteEntry) => {
-        const s = this.siteOf(n.siteId);
-        if (s && s.city === city) {
-          cityNotes.push(n);
-        }
-      });
-      if (cityNotes.length === 0) {
-        return;
-      }
-      cityCount += 1;
-      content += `【${city}】\n`;
-      // 遗址按年代序
-      const bySite = new Map<string, NoteEntry[]>();
-      cityNotes.forEach((n: NoteEntry) => {
-        const arr = bySite.get(n.siteId);
-        if (arr) {
-          arr.push(n);
-        } else {
-          bySite.set(n.siteId, [n]);
-        }
-      });
-      const siteIds: string[] = [];
-      bySite.forEach((v: NoteEntry[], k: string) => {
-        siteIds.push(k);
-      });
-      siteIds.sort((a: string, b: string) => {
-        const sa = this.siteOf(a);
-        const sb = this.siteOf(b);
-        const ea = sa ? eraOrder(sa.era) : 99;
-        const eb = sb ? eraOrder(sb.era) : 99;
-        return ea - eb;
-      });
-      siteIds.forEach((sid: string) => {
-        const s = this.siteOf(sid);
-        const name = s ? s.name : sid;
-        const era = s ? s.era : '';
-        const list = bySite.get(sid);
-        if (!list) {
-          return;
-        }
-        list.sort((x: NoteEntry, y: NoteEntry) => x.ts - y.ts);
-        content += `  · ${name}（${era}）\n`;
-        list.forEach((n: NoteEntry) => {
-          const target = n.title !== undefined && n.title.length > 0 ? ` → ${n.title}` : '';
-          content += `    【${n.tag}】${target} ${n.text}\n      —— ${this.fmtTime(n.ts)}\n`;
-          if (n.evidence !== undefined && n.evidence.length > 0) {
-            content += `      关联材料：${n.evidence.length} 条\n`;
-          }
-        });
-        content += '\n';
-      });
+    const report = buildTrailReport(this.allNotes, (siteId: string) => {
+      return trailResolver(this.siteOf(siteId));
     });
-    content += `\n— 共 ${cityCount} 座沿黄城市 —\n`;
     await userStore.saveDoc({
       siteId: 'trail',
       siteName: '黄河研学足迹',
-      content: content,
+      content: report.content,
       ts: Date.now()
     });
-    this.mergeMsg = `已生成研学足迹（${this.allNotes.length} 条笔记 / ${cityCount} 城）`;
+    this.mergeMsg = `已生成研学足迹（${report.noteCount} 条笔记 / ${report.cityCount} 城）`;
     await this.reload();
     if (this.mergeTimer >= 0) {
       clearTimeout(this.mergeTimer);

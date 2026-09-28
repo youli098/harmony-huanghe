@@ -10,18 +10,8 @@ import {
   Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH
 } from '../theme/Theme';
 
-/** 知识节点网络的节点（加分项 1：个人知识节点网络可视化） */
-interface GraphNode {
-  id: string;
-  name: string;
-  rel: string; // 'era' | 'city' | 'type'
-}
 
 /** 按关系分组的节点列表 */
-interface GraphGroup {
-  rel: string;
-  nodes: GraphNode[];
-}
 
 /**
  * 遗址详情（Index 内 Overlay，不走 router，避免页转场 scale 残留）。
@@ -384,104 +374,10 @@ export struct SiteDetail {
   }
 
   /** 构建知识节点网络：同年代 3 + 同城市 2 + 同类型 2，去重、不含自身，最多 7 个 */
-  private graphNodes(): GraphNode[] {
-    const out: GraphNode[] = [];
-    const cur: Site | null = this.site;
-    if (cur === null) {
-      return out;
-    }
-    const selfId: string = cur.id;
-    const selfEra: string = cur.era;
-    const selfCity: string = cur.city;
-    const selfType: string = cur.type;
-    const push = (s: Site, rel: string): void => {
-      if (out.length >= 7 || s.id === selfId) {
-        return;
-      }
-      let dup = false;
-      out.forEach((n: GraphNode) => {
-        if (n.id === s.id) {
-          dup = true;
-        }
-      });
-      if (dup) {
-        return;
-      }
-      out.push({ id: s.id, name: s.name, rel: rel });
-    };
-    SiteRepository.getAll().forEach((s: Site) => {
-      if (s.era === selfEra && s.city === selfCity) {
-        push(s, 'era');
-      }
-    });
-    SiteRepository.getAll().forEach((s: Site) => {
-      if (s.era === selfEra && s.city !== selfCity) {
-        push(s, 'era');
-      }
-    });
-    SiteRepository.getAll().forEach((s: Site) => {
-      if (s.city === selfCity && s.era !== selfEra) {
-        push(s, 'city');
-      }
-    });
-    SiteRepository.getAll().forEach((s: Site) => {
-      if (s.type === selfType && s.era !== selfEra && s.city !== selfCity) {
-        push(s, 'type');
-      }
-    });
-    return out;
-  }
 
-  private relGroups(): GraphGroup[] {
-    const all = this.graphNodes();
-    const eras: GraphNode[] = [];
-    const cities: GraphNode[] = [];
-    const types: GraphNode[] = [];
-    all.forEach((n: GraphNode) => {
-      if (n.rel === 'era') {
-        eras.push(n);
-      } else if (n.rel === 'city') {
-        cities.push(n);
-      } else {
-        types.push(n);
-      }
-    });
-    const groups: GraphGroup[] = [];
-    if (eras.length > 0) {
-      groups.push({ rel: 'era', nodes: eras });
-    }
-    if (cities.length > 0) {
-      groups.push({ rel: 'city', nodes: cities });
-    }
-    if (types.length > 0) {
-      groups.push({ rel: 'type', nodes: types });
-    }
-    return groups;
-  }
 
-  private relFill(rel: string): string {
-    if (rel === 'era') {
-      return '#D97706';
-    }
-    if (rel === 'city') {
-      return '#3A93A8';
-    }
-    return '#7E643C';
-  }
 
-  private relLabel(rel: string): string {
-    if (rel === 'era') {
-      return '同年代';
-    }
-    if (rel === 'city') {
-      return '同城市';
-    }
-    return '同类型';
-  }
 
-  private shortName(name: string): string {
-    return name.length > 4 ? name.substring(0, 4) : name;
-  }
 
   @Builder
   sectionTitle(title: string) {

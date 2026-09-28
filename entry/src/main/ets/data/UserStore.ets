@@ -3,6 +3,7 @@ import { common } from '@kit.AbilityKit';
 import { distributedDeviceManager } from '@kit.DistributedServiceKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { ContentKind, ContentRef, contentKey } from '../model/Site';
+import { BACKUP_SCHEMA_VERSION } from './BackupCodec';
 import { logInfo, logError } from '../utils/Logger';
 
 const BUNDLE_NAME: string = 'cn.huanghe.memory';
@@ -75,6 +76,8 @@ export interface KnowledgeGraphSnapshot {
 }
 
 export interface BackupPackage {
+  /** 备份结构版本，见 BackupCodec.BACKUP_SCHEMA_VERSION */
+  schemaVersion?: number;
   ts: number;
   device: string;
   favs: FavEntry[];
@@ -724,6 +727,7 @@ export class UserStore {
     const progresses: ProgressEntry[] = await this.getAllProgress();
     const graph: KnowledgeGraphSnapshot = await this.buildGraphSnapshot(favs, progresses);
     const pkg: BackupPackage = {
+      schemaVersion: BACKUP_SCHEMA_VERSION,
       ts: Date.now(),
       device: this.localDeviceName(),
       favs: favs,
