@@ -755,26 +755,32 @@ export struct NotesTab {
               })
           }
           if (this.allTags().length > 0 && this.viewMode !== 'doc') {
-            Select(this.buildTagOptions())
-              .selected(this.selTag.length === 0 ? 0 : this.allTags().indexOf(this.selTag))
-              .value(this.selTag.length === 0 ? '全部标签' : this.selTag)
-              .font({ size: 12 })
-              .fontColor(palette(this.isDark).text)
-              .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
-              .backgroundEffect({
-                radius: palette(this.isDark).blurRadius,
-                color: palette(this.isDark).glassColor,
-                saturation: palette(this.isDark).saturation
-              })
-              .border({ width: 1, color: palette(this.isDark).glassBorder })
-              .borderRadius(RADIUS_MD)
-              .margin({ bottom: 6 })
-              .onSelect((index: number) => {
-                const tags = this.allTags();
-                if (index >= 0 && index < tags.length) {
-                  this.selTag = tags[index];
-                }
-              })
+            Row() {
+              Select(this.buildTagOptions())
+                .selected(this.selTag.length === 0 ? 0 : this.allTags().indexOf(this.selTag))
+                .value(this.selTag.length === 0 ? '全部标签' : this.selTag)
+                .font({ size: 11 })
+                .fontColor(palette(this.isDark).text)
+                .backgroundColor(Color.Transparent)
+                .width('100%')
+                .onSelect((index: number) => {
+                  const tags = this.allTags();
+                  if (index >= 0 && index < tags.length) {
+                    this.selTag = tags[index];
+                  }
+                })
+            }
+            .height(32)
+            .padding({ left: 4, right: 8 })
+            .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
+            .backgroundEffect({
+              radius: palette(this.isDark).blurRadius,
+              color: palette(this.isDark).glassColor,
+              saturation: palette(this.isDark).saturation
+            })
+            .border({ width: 1, color: palette(this.isDark).glassBorder })
+            .borderRadius(14)
+            .margin({ bottom: 6 })
           }
         }
         .width('100%')
@@ -1005,22 +1011,29 @@ export struct NotesTab {
 
             // 遗址选择（新建时必选；编辑时只读展示）
             if (this.isNew) {
-              Select(this.buildSiteOptions())
-                .value(this.editSiteId.length === 0 ? '选择遗址' : this.siteLabel(this.editSiteId))
-                .font({ size: 13 })
-                .fontColor(palette(this.isDark).text)
-                .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
-                .backgroundEffect({
-                  radius: palette(this.isDark).blurRadius,
-                  color: palette(this.isDark).glassColor,
-                  saturation: palette(this.isDark).saturation
-                })
-                .border({ width: 1, color: palette(this.isDark).glassBorder })
-                .borderRadius(RADIUS_MD)
-                .width('100%')
-                .onSelect((index: number) => {
-                  this.editSiteId = SiteRepository.getAll()[index].id;
-                })
+              Row() {
+                Select(this.buildSiteOptions())
+                  .value(this.editSiteId.length === 0 ? '选择遗址' : this.siteLabel(this.editSiteId))
+                  .font({ size: 12 })
+                  .fontColor(palette(this.isDark).text)
+                  .backgroundColor(Color.Transparent)
+                  .width('100%')
+                  .onSelect((index: number) => {
+                    this.editSiteId = SiteRepository.getAll()[index].id;
+                  })
+              }
+              .height(36)
+              .width('100%')
+              .padding({ left: 4, right: 8 })
+              .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
+              .backgroundEffect({
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
+              })
+              .border({ width: 1, color: palette(this.isDark).glassBorder })
+              .borderRadius(RADIUS_MD)
+              .width('100%')
             } else {
               Row({ space: 8 }) {
                 Text(siteIcon(this.editSiteId)).fontSize(14)

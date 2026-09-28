@@ -327,7 +327,7 @@ export struct ExploreTab {
           Select(this.buildFilterOptions(ERAS, '年代'))
             .selected(this.selEra.length === 0 ? 0 : ERAS.indexOf(this.selEra) + 1)
             .value(this.selEra.length === 0 ? '年代' : this.selEra)
-            .font({ size: 12 })
+            .font({ size: 11 })
             .fontColor(palette(this.isDark).text)
             .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
             .backgroundEffect({
@@ -337,6 +337,7 @@ export struct ExploreTab {
             })
             .border({ width: 1, color: palette(this.isDark).glassBorder })
             .borderRadius(RADIUS_MD)
+            .height(34)
             .layoutWeight(1)
             .onSelect((index: number) => {
               this.selEra = index === 0 ? '' : ERAS[index - 1];
@@ -345,7 +346,7 @@ export struct ExploreTab {
           Select(this.buildFilterOptions(TYPES, '类型'))
             .selected(this.selType.length === 0 ? 0 : TYPES.indexOf(this.selType) + 1)
             .value(this.selType.length === 0 ? '类型' : this.selType)
-            .font({ size: 12 })
+            .font({ size: 11 })
             .fontColor(palette(this.isDark).text)
             .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
             .backgroundEffect({
@@ -355,6 +356,7 @@ export struct ExploreTab {
             })
             .border({ width: 1, color: palette(this.isDark).glassBorder })
             .borderRadius(RADIUS_MD)
+            .height(34)
             .layoutWeight(1)
             .onSelect((index: number) => {
               this.selType = index === 0 ? '' : TYPES[index - 1];
@@ -363,7 +365,7 @@ export struct ExploreTab {
           Select(this.buildFilterOptions(CITIES, '城市'))
             .selected(this.selCity.length === 0 ? 0 : CITIES.indexOf(this.selCity) + 1)
             .value(this.selCity.length === 0 ? '城市' : this.selCity)
-            .font({ size: 12 })
+            .font({ size: 11 })
             .fontColor(palette(this.isDark).text)
             .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
             .backgroundEffect({
@@ -373,6 +375,7 @@ export struct ExploreTab {
             })
             .border({ width: 1, color: palette(this.isDark).glassBorder })
             .borderRadius(RADIUS_MD)
+            .height(34)
             .layoutWeight(1)
             .onSelect((index: number) => {
               this.selCity = index === 0 ? '' : CITIES[index - 1];
