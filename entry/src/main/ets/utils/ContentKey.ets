@@ -4,7 +4,7 @@
  * itemKey：
  *   site → siteId；relic → relic.id
  *   discovery → d{hash(text)}；event → e{id}；poem → p{id}
- * 兼容旧键 d0/e0/p0（按下标回退由 resolveContentTitle 处理）。
+ * 兼容旧键 d0/e0/p0（按下标回退由 NotesTab.evidenceLabel 处理，仅限纯数字后缀）。
  */
 export type ContentKindName = 'site' | 'relic' | 'discovery' | 'event' | 'poem';
 

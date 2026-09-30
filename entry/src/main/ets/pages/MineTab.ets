@@ -1,5 +1,6 @@
 import { FavEntry, NoteEntry, CoEditEntry, BackupPackage, ProfileEntry, userStore } from '../data/UserStore';
 import { SiteRepository } from '../data/SiteRepository';
+import { ContentRef, ContentKind } from '../model/Site';
 import { siteIcon } from '../data/SiteIcon';
 import {
   Theme, AppBackground, setDarkMode, RADIUS_MD, RADIUS_LG,
@@ -200,6 +201,48 @@ export struct MineTab {
 
   favSiteId(f: FavEntry): string {
     return f.siteId !== undefined && f.siteId.length > 0 ? f.siteId : f.id;
+  }
+
+  /** 收藏筛选标签：固定三档 + 收藏里出现过的自定义标签 + 未分类（赛题：按标签分类管理） */
+  favTagOptions(): string[] {
+    const out: string[] = ['全部', '待实地探访', '已去过', '研究资料'];
+    this.favs.forEach((f: FavEntry) => {
+      f.tags.forEach((t: string) => {
+        if (t.length > 0 && out.indexOf(t) < 0 && t !== '未分类') {
+          out.push(t);
+        }
+      });
+    });
+    out.push('未分类');
+    return out;
+  }
+
+  /** 收藏条目 -> ContentRef（旧式条目退化为 site 引用，删除时走旧键清理） */
+  favRef(f: FavEntry): ContentRef {
+    const kind: ContentKind = f.kind !== undefined ? f.kind : 'site';
+    const siteId: string = f.siteId !== undefined ? f.siteId : this.favSiteId(f);
+    const itemKey: string = f.itemKey !== undefined ? f.itemKey : siteId;
+    return {
+      kind: kind,
+      siteId: siteId,
+      itemKey: itemKey,
+      title: f.title !== undefined ? f.title : ''
+    };
+  }
+
+  /** 取消收藏（收藏夹内直接移除，不必进详情页） */
+  private async unfav(f: FavEntry): Promise<void> {
+    if (!userStore.isReady) {
+      return;
+    }
+    await userStore.removeFav(this.favRef(f));
+    await this.loadAsync();
+  }
+
+  /** 收藏条目直达：携带内容键打开详情页，滚动到对应内容区块 */
+  openFavItem(f: FavEntry): void {
+    AppStorage.setOrCreate('navOverlayItem', f.id);
+    this.openDetail(this.favSiteId(f));
   }
 
   /** 收藏按标签分类（赛题必做 2：按标签对收藏内容进行分类管理） */
@@ -493,13 +536,20 @@ export struct MineTab {
                 Text('冲突记录')
                   .fontSize(10)
                   .fontColor(palette(this.isDark).text2)
-                Text(`${this.conflictN} 条`)
+                Text(this.conflictN > 0 ? `${this.conflictN} 条 · 点此清零` : '0 条')
                   .fontSize(12)
                   .fontWeight(FontWeight.Bold)
                   .fontColor(this.conflictN > 0 ? COLOR_WARNING : COLOR_SUCCESS)
               }
               .alignItems(HorizontalAlign.Start)
               .layoutWeight(1)
+              .onClick(() => {
+                if (this.conflictN > 0) {
+                  userStore.clearConflicts();
+                  this.conflictN = 0;
+                  this.opMsg = '冲突记录已清零（冲突内容本身已按最新时间戳收敛）';
+                }
+              })
             }
             .width('100%')
 
@@ -551,7 +601,7 @@ export struct MineTab {
                 .onClick(() => {
                   this.onBackup();
                 })
-              Button('从备份恢复')
+              Button('从备份恢复（合并覆盖）')
                 .layoutWeight(1)
                 .height(34)
                 .fontSize(12)
@@ -661,13 +711,14 @@ export struct MineTab {
             }
             .width('100%')
 
-            // 按标签分类（赛题必做 2）
-            Row({ space: 6 }) {
-              ForEach(['全部', '待实地探访', '已去过', '研究资料', '未分类'], (t: string) => {
+            // 按标签分类（赛题必做 2）：固定三档 + 自定义标签，可换行
+            Flex({ wrap: FlexWrap.Wrap }) {
+              ForEach(this.favTagOptions(), (t: string) => {
                 Text(t)
                   .fontSize(10)
                   .fontColor(this.favFilter === t ? '#FFFFFF' : palette(this.isDark).text2)
                   .padding({ left: 8, right: 8, top: 3, bottom: 3 })
+                  .margin({ right: 4, bottom: 4 })
                   .borderRadius(9)
                   .backgroundColor(this.favFilter === t ? palette(this.isDark).primary : palette(this.isDark).primarySoft)
                   .onClick(() => {
@@ -719,7 +770,16 @@ export struct MineTab {
                   .backgroundColor(palette(this.isDark).primary)
                   .borderRadius(12)
                   .onClick(() => {
-                    this.openDetail(this.favSiteId(f));
+                    this.openFavItem(f);
+                  })
+                Text('✕ 取消')
+                  .fontSize(11)
+                  .fontColor(palette(this.isDark).text2)
+                  .padding({ left: 10, right: 10, top: 5, bottom: 5 })
+                  .backgroundColor(palette(this.isDark).primarySoft)
+                  .borderRadius(12)
+                  .onClick(() => {
+                    this.unfav(f);
                   })
               }
               .width('100%')
@@ -728,7 +788,7 @@ export struct MineTab {
               .backgroundColor(palette(this.isDark).inputBg)
               .id(`mine_${f.id}`)
               .onClick(() => {
-                this.openDetail(this.favSiteId(f));
+                this.openFavItem(f);
               })
             }, (f: FavEntry) => `${f.id}_${f.ts}`)
           }

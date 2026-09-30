@@ -59,8 +59,6 @@ export function siteIcon(id: string): string {
       return '🐉'; // 蚌塑龙 · 中华第一龙
     case 'qicheng':
       return '🛡️'; // 戚城城防与会盟
-    case 'yinxu':
-      return '📜'; // 甲骨文
     case 'hangu_pass':
       return '🐂'; // 老子骑青牛出关
     case 'hongqing_grottoes':

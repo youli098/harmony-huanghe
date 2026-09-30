@@ -128,10 +128,10 @@ export class UserStore {
   private ready: boolean = false;
   // 自动同步心跳（写入即触发为主，心跳为兜底，确保双端最终一致）
   private syncTimer: number = -1;
-  // 同步进度示意动画定时器
-  private progressTimer: number = -1;
   // 冲突记录数：远端写入与本地既有版本时间戳不一致时计数（已按最新时间戳收敛）
   conflictCount: number = 0;
+  // 冲突明细：最近 20 条发生过并发编辑的键（展示用，点击面板可清零）
+  conflictKeys: string[] = [];
   // 最近一次同步进度 0-100
   lastProgress: number = 0;
   // 本机最近一次「写入/读取」时的条目时间戳快照。
@@ -248,10 +248,20 @@ export class UserStore {
       if (cached !== undefined && cached > 0 && cached !== remoteTs) {
         this.conflictCount += 1;
         AppStorage.setOrCreate('conflictCount', this.conflictCount);
+        if (this.conflictKeys.length < 20) {
+          this.conflictKeys.push(e.key);
+        }
       }
       // 以远端最新 ts 刷新快照
       this.localTsCache.set(e.key, remoteTs);
     });
+  }
+
+  /** 清零冲突记录（面板点击调用；冲突已按最新时间戳收敛，计数仅供观察） */
+  clearConflicts(): void {
+    this.conflictCount = 0;
+    this.conflictKeys = [];
+    AppStorage.setOrCreate('conflictCount', 0);
   }
 
   async init(context: common.UIAbilityContext,
@@ -679,6 +689,23 @@ export class UserStore {
     const json: string = JSON.stringify(pkg);
     await this.putAndCache('backup:latest', json);
     await this.putAndCache(`backup:${pkg.ts}`, json);
+    // 历史快照只保留最近 3 个，防止 backup:{ts} 无限累积撑爆分布式库
+    try {
+      const entries = await store.getEntries('backup:');
+      const hist: string[] = [];
+      entries.forEach((e: distributedKVStore.Entry) => {
+        const k = e.key;
+        if (k !== 'backup:latest' && k.indexOf('backup:') === 0) {
+          hist.push(k);
+        }
+      });
+      hist.sort((a: string, b: string) => b.localeCompare(a));
+      for (let i = 3; i < hist.length; i++) {
+        await store.delete(hist[i]);
+      }
+    } catch (e) {
+      logError('backup prune failed', e as BusinessError);
+    }
     await this.saveGraphSnapshot(graph);
     this.triggerSync();
     const total: number = favs.length + notes.length + pkg.coedits.length + pkg.docs.length
@@ -759,12 +786,21 @@ export class UserStore {
   }
 
   // ===== 学习进度（赛题必做功能 3 明确要求随收藏/笔记一同多设备同步）=====
-  /** 记录某遗址的学习进度（percent 0-100），多设备同步 */
+  /**
+   * 记录某遗址的学习进度（percent 0-100），多设备同步。
+   * 进度只进不退：重访已读（100%）遗址时进详情记 40% 不得把进度打回，
+   * 写入前与既有值取 max，无提升则不写、不触发同步。
+   */
   async saveProgress(siteId: string, percent: number): Promise<void> {
-    const store = this.assertReady();
+    this.assertReady();
+    const prev: number = await this.getProgress(siteId);
+    const next: number = Math.max(prev, percent);
+    if (next <= prev && prev > 0) {
+      return;
+    }
     const p: ProgressEntry = {
       siteId: siteId,
-      percent: percent,
+      percent: next,
       ts: Date.now()
     };
     await this.putAndCache(`progress:${siteId}`, JSON.stringify(p));
@@ -886,10 +922,6 @@ export class UserStore {
     if (this.syncTimer >= 0) {
       clearInterval(this.syncTimer);
       this.syncTimer = -1;
-    }
-    if (this.progressTimer >= 0) {
-      clearInterval(this.progressTimer);
-      this.progressTimer = -1;
     }
     this.ready = false;
   }

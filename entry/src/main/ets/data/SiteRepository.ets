@@ -157,8 +157,13 @@ export class SiteRepository {
     }
 
     const scored: Scored[] = [];
+    const favIdSet: string[] = hint ? hint.favIds : [];
     sites.forEach((s: Site) => {
       if (s.id === site.id) {
+        return;
+      }
+      // 已收藏的遗址不再推荐（避免把用户已有的内容再推一遍）
+      if (favIdSet.indexOf(s.id) >= 0) {
         return;
       }
       let score = 0;
@@ -178,25 +183,28 @@ export class SiteRepository {
       });
 
       // 基于用户行为的个性化加成（赛题要求推荐基于收藏与浏览行为）
+      // 加成封顶 4 分：收藏再多也不能淹没「站点相似度」本身
+      let behavior = 0;
       favSites.forEach((f: Site) => {
         if (s.era === f.era) {
-          score += 2;
+          behavior += 2;
         }
         if (s.city === f.city) {
-          score += 1.5;
+          behavior += 1.5;
         }
         if (s.type === f.type) {
-          score += 1;
+          behavior += 1;
         }
       });
       viewedSites.forEach((v: Site) => {
         if (s.era === v.era) {
-          score += 1;
+          behavior += 1;
         }
         if (s.city === v.city) {
-          score += 0.5;
+          behavior += 0.5;
         }
       });
+      score += Math.min(behavior, 4);
 
       const item: Scored = { s: s, score: score };
       scored.push(item);

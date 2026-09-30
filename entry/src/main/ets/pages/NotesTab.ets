@@ -6,6 +6,7 @@ import { userStore, NoteEntry, DocEntry } from '../data/UserStore';
 import { buildTrailReport, trailResolver } from '../data/TrailReport';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import { componentUtils } from '@kit.ArkUI';
+import { parseContentKey, discoveryItemKey, eventItemKey, poemItemKey, shortTitle } from '../utils/ContentKey';
 import {
   Theme, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH, palette, glassShadow, isDark} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
@@ -167,6 +168,20 @@ export struct NotesTab {
     return groups;
   }
 
+  /** 编辑弹层标签选项：固定三档 + 库里已有标签（含自定义）+ 当前标签，避免旧标签丢失 */
+  editTagOptions(): string[] {
+    const out: string[] = NOTE_TAG_OPTIONS.slice();
+    this.allTags().forEach((t: string) => {
+      if (t.length > 0 && out.indexOf(t) < 0) {
+        out.push(t);
+      }
+    });
+    if (this.editTag.length > 0 && out.indexOf(this.editTag) < 0) {
+      out.push(this.editTag);
+    }
+    return out;
+  }
+
   /** 出现过的全部标签（筛选 chips 动态生成） */
   allTags(): string[] {
     const tags: string[] = [''];
@@ -221,54 +236,71 @@ export struct NotesTab {
     return s ? s.name : siteId;
   }
 
-  /** contentKey -> 短标题（用于证据芯片） */
+  /**
+   * contentKey -> 短标题（用于证据芯片）。
+   * 现行键（discovery=d{hash}/event=e{id}/poem=p{id}）按生成器逐条反查；
+   * 旧键 d0/e0/p0 仅当后缀纯数字时按下标回退；其余原样返回，杜绝错位显示。
+   */
   evidenceLabel(key: string): string {
-    const i1 = key.indexOf(':');
-    if (i1 < 0) {
+    const parsed = parseContentKey(key);
+    if (parsed === null) {
       return key;
     }
-    const kind = key.substring(0, i1);
-    const rest = key.substring(i1 + 1);
-    const i2 = rest.indexOf(':');
-    if (i2 < 0) {
-      return key;
-    }
-    const siteId = rest.substring(0, i2);
-    const itemKey = rest.substring(i2 + 1);
-    const site = SiteRepository.getById(siteId);
+    const site = SiteRepository.getById(parsed.siteId);
     if (!site) {
       return key;
     }
-    if (kind === 'relic') {
+    const itemKey = parsed.itemKey;
+    const legacyIdx = (k: string): number => {
+      const tail = k.substring(1);
+      if (!/^[0-9]+$/.test(tail)) {
+        return -1;
+      }
+      return parseInt(tail, 10);
+    };
+    if (parsed.kind === 'relic') {
       for (let i = 0; i < site.relics.length; i++) {
-        const r = site.relics[i];
-        if (r.id === itemKey) {
-          return r.name;
+        if (site.relics[i].id === itemKey) {
+          return site.relics[i].name;
         }
       }
     }
-    if (kind === 'discovery' && itemKey.indexOf('d') === 0) {
-      const idx = parseInt(itemKey.substring(1), 10);
+    if (parsed.kind === 'discovery') {
+      for (let i = 0; i < site.discovery.length; i++) {
+        if (itemKey === discoveryItemKey(site.discovery[i])) {
+          return shortTitle(site.discovery[i], 12);
+        }
+      }
+      const idx = itemKey.indexOf('d') === 0 ? legacyIdx(itemKey) : -1;
       if (idx >= 0 && idx < site.discovery.length) {
-        const t = site.discovery[idx];
-        return t.length > 12 ? `${t.substring(0, 12)}…` : t;
+        return shortTitle(site.discovery[idx], 12);
       }
     }
-    if (kind === 'event' && itemKey.indexOf('e') === 0) {
-      const idx = parseInt(itemKey.substring(1), 10);
+    if (parsed.kind === 'event') {
+      for (let i = 0; i < site.events.length; i++) {
+        const ev = site.events[i];
+        if (itemKey === eventItemKey(ev.id)) {
+          return `${ev.year} ${ev.title}`;
+        }
+      }
+      const idx = itemKey.indexOf('e') === 0 ? legacyIdx(itemKey) : -1;
       if (idx >= 0 && idx < site.events.length) {
-        const ev = site.events[idx];
-        return `${ev.year} ${ev.title}`;
+        return `${site.events[idx].year} ${site.events[idx].title}`;
       }
     }
-    if (kind === 'poem' && itemKey.indexOf('p') === 0) {
-      const idx = parseInt(itemKey.substring(1), 10);
+    if (parsed.kind === 'poem') {
+      for (let i = 0; i < site.poems.length; i++) {
+        const p = site.poems[i];
+        if (itemKey === poemItemKey(p.id)) {
+          return p.title;
+        }
+      }
+      const idx = itemKey.indexOf('p') === 0 ? legacyIdx(itemKey) : -1;
       if (idx >= 0 && idx < site.poems.length) {
-        const p = site.poems[idx];
-        return `${p.title}`;
+        return site.poems[idx].title;
       }
     }
-    return itemKey;
+    return key;
   }
 
   /** 编辑弹层可选证据 */
@@ -1258,14 +1290,15 @@ export struct NotesTab {
                 this.editText = v;
               })
 
-            // 标签
-            Row({ space: 8 }) {
-              ForEach(NOTE_TAG_OPTIONS, (t: string) => {
+            // 标签（固定三档 + 已有标签，可换行）
+            Flex({ wrap: FlexWrap.Wrap }) {
+              ForEach(this.editTagOptions(), (t: string) => {
                 Text(t)
                   .fontSize(12)
                   .fontWeight(this.editTag === t ? FontWeight.Bold : FontWeight.Normal)
                   .fontColor(this.editTag === t ? '#FFFFFF' : palette(this.isDark).text2)
                   .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+                  .margin({ right: 6, bottom: 6 })
                   .borderRadius(14)
                   .backgroundColor(this.editTag === t ? palette(this.isDark).primary : palette(this.isDark).primarySoft)
                   .onClick(() => {

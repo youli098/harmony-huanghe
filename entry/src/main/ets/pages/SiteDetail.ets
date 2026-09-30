@@ -5,12 +5,18 @@ import {
 import { SiteRepository } from '../data/SiteRepository';
 import { userStore, NoteEntry, FavEntry, ProgressEntry } from '../data/UserStore';
 import { BehaviorHint } from '../data/SiteRepository';
+import { componentUtils } from '@kit.ArkUI';
+import { parseContentKey } from '../utils/ContentKey';
 import { siteIcon } from '../data/SiteIcon';
 import {
   Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, isDark } from '../theme/Theme';
 
 
-/** 按关系分组的节点列表 */
+/** 按关系分组的节点列表（知识节点网络） */
+interface GraphGroup {
+  relation: string;
+  sites: Site[];
+}
 
 /**
  * 遗址详情（Index 内 Overlay，不走 router，避免页转场 scale 残留）。
@@ -29,11 +35,20 @@ export struct SiteDetail {
   @State noteEvidence: string[] = [];
   @State showRelPicker: boolean = false;
   @State showNoteInput: boolean = false;
+  // ===== 协同共建（创新拓展 3：多端协同编辑）=====
+  @State showCoEditInput: boolean = false;
+  @State coeditText: string = '';
+  @State coeditEditor: string = '';
   @State recommendations: Site[] = [];
   @State relatedRelics: SiteRelic[] = [];
+  /** 知识节点网络分组（同年代/同城市/同类型） */
+  @State graphGroups: GraphGroup[] = [];
   @State myNotes: NoteEntry[] = [];
   @State noteTarget: ContentRef | null = null;
   @State itemFavKeys: string[] = [];
+  /** 收藏条目直达：待滚动定位的内容键（一次性） */
+  @State pendingScrollKey: string = '';
+  private scroller: Scroller = new Scroller();
 
   onSiteIdChange(): void {
     this.reloadSite();
@@ -69,7 +84,134 @@ export struct SiteDetail {
     }
     this.loadFavState();
     this.loadMyNotes();
+    this.buildGraphNodes();
+    this.showCoEditInput = false;
+    this.loadCoEdit();
     this.markLearned();
+    // 收藏条目直达：消费一次性定位键，渲染完成后滚到对应内容区块
+    const itemKey: string | undefined = AppStorage.get<string>('navOverlayItem');
+    this.pendingScrollKey = itemKey !== undefined ? itemKey : '';
+    AppStorage.setOrCreate('navOverlayItem', '');
+    if (this.pendingScrollKey.length > 0) {
+      setTimeout(() => {
+        this.scrollToPending();
+      }, 220);
+    }
+  }
+
+  /**
+   * 一次性定位：滚动到收藏条目所属内容区块。
+   * 各区块仅 1-4 条，落点即条目本身；区块不存在（该类型无内容）时静默。
+   */
+  private scrollToPending(): void {
+    const key: string = this.pendingScrollKey;
+    this.pendingScrollKey = '';
+    if (key.length === 0) {
+      return;
+    }
+    const parsed = parseContentKey(key);
+    if (parsed === null) {
+      return;
+    }
+    let sec = '';
+    if (parsed.kind === 'discovery') {
+      sec = 'sec_discovery';
+    } else if (parsed.kind === 'relic') {
+      sec = 'sec_relic';
+    } else if (parsed.kind === 'event') {
+      sec = 'sec_event';
+    } else if (parsed.kind === 'poem') {
+      sec = 'sec_poem';
+    }
+    if (sec.length === 0) {
+      return;
+    }
+    try {
+      const item = componentUtils.getRectangleById(sec);
+      const view = componentUtils.getRectangleById('detailScroll');
+      const delta = this.getUIContext().px2vp(item.windowOffset.y - view.windowOffset.y);
+      this.scroller.scrollTo({
+        xOffset: 0,
+        yOffset: Math.max(0, this.scroller.currentOffset().yOffset + delta - 8)
+      });
+    } catch (e) {
+      // 区块未渲染时不做定位
+    }
+  }
+
+  // ===== 协同共建（创新拓展 3：多端协同编辑，编辑记录标注来源设备）=====
+
+  /** 加载本遗址的协同共建内容 */
+  private async loadCoEdit(): Promise<void> {
+    if (!userStore.isReady || this.siteId.length === 0) {
+      return;
+    }
+    const c = await userStore.getCoEdit(this.siteId);
+    this.coeditText = c !== null ? c.text : '';
+    this.coeditEditor = c !== null ? c.editor : '';
+  }
+
+  /** 保存共建词条并同步（空文本 = 删除该词条，与 saveCoEdit 语义一致） */
+  private async saveCoEditAction(): Promise<void> {
+    if (!userStore.isReady || this.siteId.length === 0) {
+      return;
+    }
+    const name: string = this.site !== null ? this.site.name : this.siteId;
+    await userStore.saveCoEdit(this.siteId, name, this.coeditText.trim());
+    this.showCoEditInput = false;
+    await this.loadCoEdit();
+  }
+
+  // ===== 知识节点网络（创新拓展 1：知识结构可视化 + 拓展内容推荐）=====
+
+  /** 从候选里取前 cap 个未用过的站点，并登记到 used（去重、不含自身） */
+  private takeNodes(src: Site[], used: string[], cap: number): Site[] {
+    const out: Site[] = [];
+    src.forEach((s: Site) => {
+      if (out.length < cap && used.indexOf(s.id) < 0) {
+        out.push(s);
+        used.push(s.id);
+      }
+    });
+    return out;
+  }
+
+  /** 构建知识节点网络：同年代 3 + 同城市 2 + 同类型 2，去重、不含自身，最多 7 个 */
+  private buildGraphNodes(): void {
+    const self: Site | null = this.site;
+    if (self === null) {
+      return;
+    }
+    const all: Site[] = SiteRepository.getAll();
+    const used: string[] = [self.id];
+    const eras: Site[] = [];
+    const cities: Site[] = [];
+    const types: Site[] = [];
+    all.forEach((s: Site) => {
+      if (s.era === self.era) {
+        eras.push(s);
+      }
+      if (s.city === self.city) {
+        cities.push(s);
+      }
+      if (s.type === self.type) {
+        types.push(s);
+      }
+    });
+    const groups: GraphGroup[] = [];
+    const g1: Site[] = this.takeNodes(eras, used, 3);
+    const g2: Site[] = this.takeNodes(cities, used, 2);
+    const g3: Site[] = this.takeNodes(types, used, 2);
+    if (g1.length > 0) {
+      groups.push({ relation: `同年代 · ${self.era}`, sites: g1 });
+    }
+    if (g2.length > 0) {
+      groups.push({ relation: `同城市 · ${self.city}`, sites: g2 });
+    }
+    if (g3.length > 0) {
+      groups.push({ relation: `同类型 · ${self.type}`, sites: g3 });
+    }
+    this.graphGroups = groups;
   }
 
   /** 推荐遗址的关联文物（赛题：推荐遗址或文物） */
@@ -93,11 +235,7 @@ export struct SiteDetail {
         }
       });
     });
-    if (this.site) {
-      this.site.relics.forEach((r: SiteRelic) => {
-        pushUnique(r);
-      });
-    }
+    // 不再用本站文物凑数：本站文物已在「文物条目」区块展示，混进来冠名「相关」是误导
     this.relatedRelics = out;
   }
 
@@ -418,7 +556,7 @@ export struct SiteDetail {
         .width('100%')
         .padding({ left: 16, right: 16, top: STATUS_BAR_PAD + 8, bottom: 8 })
 
-        Scroll() {
+        Scroll(this.scroller) {
           Column({ space: 12 }) {
             if (this.site) {
               // 头部徽章：年代 / 类型 / 城市
@@ -492,26 +630,6 @@ export struct SiteDetail {
                           this.noteTag = '';
                         }
                       })
-                  }, (t: string) => t)
-
-                  ForEach(this.favTags, (t: string) => {
-                    if (this.noteTagOptions().indexOf(t) < 0) {
-                      Row({ space: 4 }) {
-                        Text(t)
-                          .fontSize(12)
-                          .fontColor('#FFFFFF')
-                        Text('×')
-                          .fontSize(13)
-                          .fontColor(palette(this.isDark).glassHighlight)
-                      }
-                      .padding({ left: 12, right: 8, top: 6, bottom: 6 })
-                      .borderRadius(16)
-                      .margin({ right: 8, bottom: 8 })
-                      .backgroundColor(this.isDark ? 'rgba(245,158,11,0.9)' : 'rgba(180,83,9,0.88)')
-                      .onClick(() => {
-                        this.toggleFavTag(t);
-                      })
-                    }
                   }, (t: string) => t)
 
                   Text('+ 自定义')
@@ -757,6 +875,7 @@ export struct SiteDetail {
                     .width('100%')
                   }, (d: string, idx: number) => `d${idx}_${d}`)
                 }
+                .id('sec_discovery')
                 .alignItems(HorizontalAlign.Start)
                 .width('100%')
               }
@@ -788,6 +907,7 @@ export struct SiteDetail {
                     .backgroundColor(palette(isDark()).primarySoft)
                   }, (r: SiteRelic) => r.id)
                 }
+                .id('sec_relic')
                 .alignItems(HorizontalAlign.Start)
                 .width('100%')
               }
@@ -825,6 +945,7 @@ export struct SiteDetail {
                     .backgroundColor(palette(isDark()).primarySoft)
                   }, (ev: SiteEvent, idx: number) => `e${idx}_${ev.year}${ev.title}`)
                 }
+                .id('sec_event')
                 .alignItems(HorizontalAlign.Start)
                 .width('100%')
               }
@@ -872,6 +993,7 @@ export struct SiteDetail {
                     .border({ width: 1, color: palette(this.isDark).glassBorder })
                   }, (p: SitePoem, idx: number) => `p${idx}_${p.title}`)
                 }
+                .id('sec_poem')
                 .alignItems(HorizontalAlign.Start)
                 .width('100%')
               }
@@ -938,6 +1060,160 @@ export struct SiteDetail {
                       }
                     })
                   }, (r: SiteRelic) => r.id)
+                }
+                .alignItems(HorizontalAlign.Start)
+                .width('100%')
+              }
+
+              // ===== 协同共建词条（创新拓展 3：多端协同编辑，记录来源设备）=====
+              Column({ space: 8 }) {
+                Row() {
+                  Text('🤝 协同共建词条')
+                    .fontSize(15)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(palette(this.isDark).text)
+                  Blank()
+                  if (this.coeditEditor.length > 0) {
+                    Text(`来自 ${this.coeditEditor}`)
+                      .fontSize(10)
+                      .fontColor('#FFFFFF')
+                      .padding({ left: 7, right: 7, top: 2, bottom: 2 })
+                      .backgroundColor(palette(this.isDark).primary)
+                      .borderRadius(8)
+                  }
+                }
+                .width('100%')
+
+                if (!this.showCoEditInput) {
+                  Text(this.coeditText.length > 0 ? this.coeditText
+                    : '暂无共建内容。多台设备可共同补充本词条，内容随分布式数据库自动同步。')
+                    .fontSize(12)
+                    .fontColor(this.coeditText.length > 0 ? palette(this.isDark).text : palette(this.isDark).text2)
+                    .width('100%')
+                  Text(this.coeditText.length > 0 ? '编辑共建' : '＋ 写共建')
+                    .fontSize(12)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(palette(this.isDark).primary)
+                    .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+                    .borderRadius(14)
+                    .backgroundColor(palette(this.isDark).primarySoft)
+                    .onClick(() => {
+                      this.showCoEditInput = true;
+                    })
+                } else {
+                  TextArea({ text: this.coeditText, placeholder: '补充本遗址的档案内容（保存后同步到同账号设备）…' })
+                    .height(90)
+                    .fontSize(12)
+                    .borderRadius(RADIUS_MD)
+                    .backgroundColor(palette(this.isDark).inputBg)
+                    .onChange((v: string) => {
+                      this.coeditText = v;
+                    })
+                  Row({ space: 8 }) {
+                    Text('保存并同步')
+                      .fontSize(12)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor('#FFFFFF')
+                      .textAlign(TextAlign.Center)
+                      .layoutWeight(1)
+                      .padding(8)
+                      .borderRadius(RADIUS_MD)
+                      .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
+                      .onClick(() => {
+                        this.saveCoEditAction();
+                      })
+                    Text('取消')
+                      .fontSize(12)
+                      .fontColor(palette(this.isDark).text2)
+                      .textAlign(TextAlign.Center)
+                      .padding(8)
+                      .borderRadius(RADIUS_MD)
+                      .backgroundColor(palette(this.isDark).primarySoft)
+                      .onClick(() => {
+                        this.showCoEditInput = false;
+                        this.loadCoEdit();
+                      })
+                  }
+                  .width('100%')
+                }
+              }
+              .alignItems(HorizontalAlign.Start)
+              .width('100%')
+              .padding(12)
+              .borderRadius(RADIUS_LG)
+              .backgroundColor(palette(this.isDark).glassColor)
+              .backgroundEffect({
+                radius: palette(this.isDark).blurRadius,
+                color: palette(this.isDark).glassColor,
+                saturation: palette(this.isDark).saturation
+              })
+              .border({ width: 1, color: palette(this.isDark).glassBorder })
+
+              // 知识节点网络（创新拓展 1：知识结构可视化，节点可跳转即拓展内容推荐）
+              if (this.graphGroups.length > 0) {
+                Column({ space: 8 }) {
+                  Row() {
+                    Text('知识节点网络')
+                      .fontSize(15)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(palette(this.isDark).text)
+                    Blank()
+                    Text('同脉络 · 点节点跳转')
+                      .fontSize(11)
+                      .fontColor(palette(this.isDark).text2)
+                  }
+                  .width('100%')
+
+                  // 中心节点 = 当前遗址
+                  Row({ space: 6 }) {
+                    Text('◎')
+                      .fontSize(14)
+                      .fontColor(palette(this.isDark).primary)
+                    Text(this.site !== null ? this.site.name : '')
+                      .fontSize(13)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(palette(this.isDark).text)
+                    Text(this.site !== null ? `${this.site.era} · ${this.site.city}` : '')
+                      .fontSize(10)
+                      .fontColor(palette(this.isDark).text2)
+                  }
+                  .width('100%')
+                  .padding({ left: 12, right: 12, top: 7, bottom: 7 })
+                  .borderRadius(14)
+                  .backgroundColor(palette(this.isDark).primarySoft)
+                  .border({ width: 1, color: palette(this.isDark).primary })
+
+                  ForEach(this.graphGroups, (g: GraphGroup) => {
+                    Column({ space: 6 }) {
+                      Row({ space: 4 }) {
+                        Text('└─')
+                          .fontSize(10)
+                          .fontColor(palette(this.isDark).primaryDeep)
+                        Text(g.relation)
+                          .fontSize(11)
+                          .fontColor(palette(this.isDark).primaryDeep)
+                      }
+                      .width('100%')
+                      Flex({ wrap: FlexWrap.Wrap }) {
+                        ForEach(g.sites, (s: Site) => {
+                          Text(s.name)
+                            .fontSize(11)
+                            .fontColor(palette(this.isDark).text)
+                            .maxLines(1)
+                            .padding({ left: 10, right: 10, top: 5, bottom: 5 })
+                            .borderRadius(12)
+                            .margin({ right: 6, bottom: 4 })
+                            .backgroundColor(palette(this.isDark).inputBg)
+                            .border({ width: 1, color: palette(this.isDark).glassBorder })
+                            .onClick(() => {
+                              this.openDetail(s.id);
+                            })
+                        }, (s: Site) => s.id)
+                      }
+                      .width('100%')
+                    }
+                    .width('100%')
+                  }, (g: GraphGroup) => g.relation)
                 }
                 .alignItems(HorizontalAlign.Start)
                 .width('100%')
@@ -1039,6 +1315,7 @@ export struct SiteDetail {
           .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
           .width('100%')
         }
+        .id('detailScroll')
         .layoutWeight(1)
         .align(Alignment.Top)
         .scrollBar(BarState.Off)
