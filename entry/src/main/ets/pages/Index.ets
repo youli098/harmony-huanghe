@@ -2,6 +2,7 @@ import { common } from '@kit.AbilityKit';
 import { SiteRepository } from '../data/SiteRepository';
 import { userStore } from '../data/UserStore';
 import { HomeTab } from './HomeTab';
+import { VecIcon } from '../components/VecIcons';
 import { ExploreTab } from './ExploreTab';
 import { NotesTab } from './NotesTab';
 import { MineTab } from './MineTab';
@@ -90,8 +91,11 @@ struct Index {
   @Builder
   navItem(icon: string, label: string, idx: number) {
     Column({ space: 1 }) {
-      Text(icon)
-        .fontSize(13)
+      VecIcon({
+        name: icon,
+        iconSize: 15,
+        color: this.tab === idx ? palette(this.isDark).primary : palette(this.isDark).text2
+      })
       Text(label)
         .fontSize(10)
         .fontWeight(this.tab === idx ? FontWeight.Bold : FontWeight.Normal)
@@ -177,10 +181,10 @@ struct Index {
         .position({ x: '19%', y: 1 })
 
       Row() {
-        this.navItem('🏠', '首页', 0)
-        this.navItem('🧭', '探索', 1)
-        this.navItem('📖', '笔记', 2)
-        this.navItem('👤', '我的', 3)
+        this.navItem('home', '首页', 0)
+        this.navItem('compass', '探索', 1)
+        this.navItem('book', '笔记', 2)
+        this.navItem('person', '我的', 3)
       }
       .width('100%')
       .height('100%')

@@ -9,6 +9,13 @@ import { logInfo, logError } from '../utils/Logger';
 const BUNDLE_NAME: string = 'cn.huanghe.memory';
 const STORE_ID: string = 'user_data_store';
 
+/** 并发编辑冲突记录：键 + 检出时间 + 被保留（较新）版本的时间戳 */
+export interface ConflictRecord {
+  key: string;
+  detectedTs: number;
+  keptTs: number;
+}
+
 /** KVStore 中收藏条目的值结构（JSON 字符串存储，兼容跨设备同步） */
 export interface FavEntry {
   /** 复合键 kind:siteId:itemKey，兼容旧数据时为 siteId */
@@ -130,8 +137,8 @@ export class UserStore {
   private syncTimer: number = -1;
   // 冲突记录数：远端写入与本地既有版本时间戳不一致时计数（已按最新时间戳收敛）
   conflictCount: number = 0;
-  // 冲突明细：最近 20 条发生过并发编辑的键（展示用，点击面板可清零）
-  conflictKeys: string[] = [];
+  // 冲突明细：最近 20 条并发编辑记录（键 + 检出时间 + 被保留版本时间戳，面板可展开查看）
+  conflictRecords: ConflictRecord[] = [];
   // 最近一次同步进度 0-100
   lastProgress: number = 0;
   // 本机最近一次「写入/读取」时的条目时间戳快照。
@@ -248,8 +255,12 @@ export class UserStore {
       if (cached !== undefined && cached > 0 && cached !== remoteTs) {
         this.conflictCount += 1;
         AppStorage.setOrCreate('conflictCount', this.conflictCount);
-        if (this.conflictKeys.length < 20) {
-          this.conflictKeys.push(e.key);
+        if (this.conflictRecords.length < 20) {
+          this.conflictRecords.push({
+            key: e.key,
+            detectedTs: Date.now(),
+            keptTs: remoteTs
+          });
         }
       }
       // 以远端最新 ts 刷新快照
@@ -257,10 +268,10 @@ export class UserStore {
     });
   }
 
-  /** 清零冲突记录（面板点击调用；冲突已按最新时间戳收敛，计数仅供观察） */
+  /** 清零冲突记录（面板调用；冲突内容本身已按最新时间戳收敛，计数/明细仅供观察） */
   clearConflicts(): void {
     this.conflictCount = 0;
-    this.conflictKeys = [];
+    this.conflictRecords = [];
     AppStorage.setOrCreate('conflictCount', 0);
   }
 

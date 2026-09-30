@@ -11,6 +11,7 @@ import {
   Theme, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH, palette, glassShadow, isDark} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
+import { VecIcon } from '../components/VecIcons';
 
 /** 按遗址分组的列表项（ArkTS 禁止对象字面量当类型，显式声明） */
 interface NoteGroup {
@@ -538,7 +539,7 @@ export struct NotesTab {
   @Builder
   statCard(icon: string, num: string, label: string) {
     Column({ space: 2 }) {
-      Text(icon).fontSize(16)
+      VecIcon({ name: icon, iconSize: 16, color: palette(this.isDark).primaryDeep })
       Text(num)
         .fontSize(20)
         .fontWeight(FontWeight.Bold)
@@ -900,9 +901,9 @@ export struct NotesTab {
 
         // 统计卡
         Row({ space: 8 }) {
-          this.statCard('📝', `${this.allNotes.length}`, '笔记总数')
-          this.statCard('🏛️', `${this.groupedNotes().length}`, '涉及遗址')
-          this.statCard('🔥', `${this.weekCount()}`, '本周新增')
+          this.statCard('doc', `${this.allNotes.length}`, '笔记总数')
+          this.statCard('building', `${this.groupedNotes().length}`, '涉及遗址')
+          this.statCard('flame', `${this.weekCount()}`, '本周新增')
         }
         .width('100%')
 
@@ -1033,7 +1034,7 @@ export struct NotesTab {
           Column({ space: 10 }) {
             if (this.allNotes.length === 0) {
               Column({ space: 10 }) {
-                Text('📖').fontSize(40)
+                VecIcon({ name: 'book', iconSize: 40, color: palette(this.isDark).primaryDeep })
                 Text('还没有笔记')
                   .fontSize(15)
                   .fontWeight(FontWeight.Bold)

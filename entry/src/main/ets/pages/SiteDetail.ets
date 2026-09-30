@@ -7,6 +7,7 @@ import { userStore, NoteEntry, FavEntry, ProgressEntry } from '../data/UserStore
 import { BehaviorHint } from '../data/SiteRepository';
 import { componentUtils } from '@kit.ArkUI';
 import { parseContentKey } from '../utils/ContentKey';
+import { GraphCanvas, GNode } from '../components/GraphCanvas';
 import { siteIcon } from '../data/SiteIcon';
 import {
   Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, isDark } from '../theme/Theme';
@@ -212,6 +213,20 @@ export struct SiteDetail {
       groups.push({ relation: `同类型 · ${self.type}`, sites: g3 });
     }
     this.graphGroups = groups;
+  }
+
+  /** 知识节点网络画布数据：中心节点 + 关系分组卫星 */
+  graphNodes(): GNode[] {
+    const out: GNode[] = [];
+    if (this.site !== null) {
+      out.push({ id: this.site.id, label: this.site.name, group: '', isHub: true });
+    }
+    this.graphGroups.forEach((g: GraphGroup) => {
+      g.sites.forEach((s: Site) => {
+        out.push({ id: s.id, label: s.name, group: g.relation });
+      });
+    });
+    return out;
   }
 
   /** 推荐遗址的关联文物（赛题：推荐遗址或文物） */
@@ -1164,56 +1179,15 @@ export struct SiteDetail {
                   }
                   .width('100%')
 
-                  // 中心节点 = 当前遗址
-                  Row({ space: 6 }) {
-                    Text('◎')
-                      .fontSize(14)
-                      .fontColor(palette(this.isDark).primary)
-                    Text(this.site !== null ? this.site.name : '')
-                      .fontSize(13)
-                      .fontWeight(FontWeight.Bold)
-                      .fontColor(palette(this.isDark).text)
-                    Text(this.site !== null ? `${this.site.era} · ${this.site.city}` : '')
-                      .fontSize(10)
-                      .fontColor(palette(this.isDark).text2)
-                  }
-                  .width('100%')
-                  .padding({ left: 12, right: 12, top: 7, bottom: 7 })
-                  .borderRadius(14)
-                  .backgroundColor(palette(this.isDark).primarySoft)
-                  .border({ width: 1, color: palette(this.isDark).primary })
-
-                  ForEach(this.graphGroups, (g: GraphGroup) => {
-                    Column({ space: 6 }) {
-                      Row({ space: 4 }) {
-                        Text('└─')
-                          .fontSize(10)
-                          .fontColor(palette(this.isDark).primaryDeep)
-                        Text(g.relation)
-                          .fontSize(11)
-                          .fontColor(palette(this.isDark).primaryDeep)
-                      }
-                      .width('100%')
-                      Flex({ wrap: FlexWrap.Wrap }) {
-                        ForEach(g.sites, (s: Site) => {
-                          Text(s.name)
-                            .fontSize(11)
-                            .fontColor(palette(this.isDark).text)
-                            .maxLines(1)
-                            .padding({ left: 10, right: 10, top: 5, bottom: 5 })
-                            .borderRadius(12)
-                            .margin({ right: 6, bottom: 4 })
-                            .backgroundColor(palette(this.isDark).inputBg)
-                            .border({ width: 1, color: palette(this.isDark).glassBorder })
-                            .onClick(() => {
-                              this.openDetail(s.id);
-                            })
-                        }, (s: Site) => s.id)
-                      }
-                      .width('100%')
+                  GraphCanvas({
+                    nodes: this.graphNodes(),
+                    mode: 'radial',
+                                        graphH: 300,
+                    labelSize: 9,
+                    onNodeTap: (id: string) => {
+                      this.openDetail(id);
                     }
-                    .width('100%')
-                  }, (g: GraphGroup) => g.relation)
+                  })
                 }
                 .alignItems(HorizontalAlign.Start)
                 .width('100%')
