@@ -5,6 +5,7 @@ import { SiteRepository } from '../data/SiteRepository';
 import { userStore, NoteEntry, DocEntry } from '../data/UserStore';
 import { buildTrailReport, trailResolver } from '../data/TrailReport';
 import { siteIcon, typeFill } from '../data/SiteIcon';
+import { componentUtils } from '@kit.ArkUI';
 import {
   Theme, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH, palette, glassShadow, isDark} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
@@ -55,10 +56,22 @@ export struct NotesTab {
   @State mergeMsg: string = '';
   @StorageProp('remoteDataChanged') @Watch('onRemoteChanged') remoteFlag: number = 0;
   @StorageProp('notesTick') @Watch('onRemoteChanged') notesTick: number = 0;
+  // ===== 玻璃下拉（自绘：系统 Select 弹层不支持毛玻璃，与探索页同一套）=====
+  /** 当前展开的下拉：0 标签筛选 / 1 编辑弹层遗址选择 / -1 全收起 */
+  @State openMenu: number = -1;
+  /** 玻璃面板位置与宽度（vp，由触发器实测坐标换算） */
+  @State popupX: number = 0;
+  @State popupY: number = 0;
+  @State popupW: number = 0;
+  /** 澎湃风格展开：高度从 0 长到满 + 渐显 + 触发器箭头旋转 */
+  @State menuH: number = 0;
+  @State menuOpacity: number = 0;
+  @State menuOpenAnim: boolean = false;
 
   private pollTimer: number = -1;
   private mergeTimer: number = -1;
   private sheetTimer: number = -1;
+  private menuCloseTimer: number = -1;
 
   aboutToAppear(): void {
     // UserStore 可能稍晚 ready，轮询几次直到拿到数据
@@ -88,6 +101,10 @@ export struct NotesTab {
     if (this.sheetTimer >= 0) {
       clearTimeout(this.sheetTimer);
       this.sheetTimer = -1;
+    }
+    if (this.menuCloseTimer >= 0) {
+      clearTimeout(this.menuCloseTimer);
+      this.menuCloseTimer = -1;
     }
   }
 
@@ -168,24 +185,7 @@ export struct NotesTab {
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   }
 
-  /** 动态构建 Select 选项（ArkTS 严格模式不用 map 返回对象字面量） */
-  buildTagOptions(): SelectOption[] {
-    const opts: SelectOption[] = [];
-    this.allTags().forEach((t: string) => {
-      const label: string = t.length > 0 ? t : '全部标签';
-      opts.push({ value: label });
-    });
-    return opts;
-  }
-
-  /** 遗址选择选项（名称+城市） */
-  buildSiteOptions(): SelectOption[] {
-    const opts: SelectOption[] = [];
-    SiteRepository.getAll().forEach((s: Site) => {
-      opts.push({ value: `${s.name}（${s.city}）` });
-    });
-    return opts;
-  }
+  // buildTagOptions / buildSiteOptions 已移除：下拉改用自绘玻璃面板 menuOptions()
 
   /** 本周（近 7 天）新增数 */
   weekCount(): number {
@@ -342,6 +342,10 @@ export struct NotesTab {
   }
 
   private closeSheet(): void {
+    // 弹层关闭时把玻璃下拉也收掉，避免遮罩滞留
+    if (this.openMenu >= 0) {
+      this.closeMenu();
+    }
     this.getUIContext().animateTo({
       duration: Motion.POP_EXIT,
       curve: Motion.EASE_IN
@@ -642,6 +646,200 @@ export struct NotesTab {
     .shadow(glassShadow(this.isDark))
   }
 
+  // ===== 玻璃下拉面板（与 ExploreTab 同一套：触发器实测坐标 + 根 Stack 顶层挂面板）=====
+
+  /** 下拉完全展开高度：行高 36 + 上下 padding 6，上限 266 */
+  private fullMenuHeight(): number {
+    return Math.min(266, this.menuOptions().length * 36 + 12);
+  }
+
+  /** 当前展开下拉的选项列表（标签菜单首位固定「全部标签」） */
+  private menuOptions(): string[] {
+    const opts: string[] = [];
+    if (this.openMenu === 0) {
+      opts.push('全部标签');
+      this.allTags().forEach((t: string) => {
+        if (t.length > 0) {
+          opts.push(t);
+        }
+      });
+    } else {
+      SiteRepository.getAll().forEach((s: Site) => {
+        opts.push(`${s.name}（${s.city}）`);
+      });
+    }
+    return opts;
+  }
+
+  /** 当前选中项下标（-1 = 未选中） */
+  private menuSelIndex(): number {
+    if (this.openMenu === 0) {
+      return this.selTag.length === 0 ? 0 : this.allTags().indexOf(this.selTag);
+    }
+    const all: Site[] = SiteRepository.getAll();
+    for (let i = 0; i < all.length; i++) {
+      if (all[i].id === this.editSiteId) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  private pickOption(idx: number): void {
+    if (this.openMenu === 0) {
+      this.selTag = idx === 0 ? '' : this.allTags()[idx];
+    } else {
+      const all: Site[] = SiteRepository.getAll();
+      if (idx >= 0 && idx < all.length) {
+        this.editSiteId = all[idx].id;
+      }
+    }
+    this.closeMenu();
+  }
+
+  /**
+   * 展开第 id 个下拉：贴触发器下方，放不下翻到触发器上方（避开悬浮导航胶囊），
+   * 高度从 0 弹性长到满。
+   */
+  private openMenuAt(id: number): void {
+    if (this.openMenu === id) {
+      this.closeMenu();
+      return;
+    }
+    let rootOffsetX = 0;
+    let rootOffsetY = 0;
+    let rootW = 0;
+    let rootH = 0;
+    let trigX = 0;
+    let trigY = 0;
+    let trigH = 0;
+    let trigW = 0;
+    try {
+      const root = componentUtils.getRectangleById('notesRoot');
+      const trig = componentUtils.getRectangleById(`ntdd${id}`);
+      rootOffsetX = root.windowOffset.x;
+      rootOffsetY = root.windowOffset.y;
+      rootW = root.size.width;
+      rootH = root.size.height;
+      trigX = trig.windowOffset.x;
+      trigY = trig.windowOffset.y;
+      trigH = trig.size.height;
+      trigW = trig.size.width;
+    } catch (e) {
+      this.closeMenu();
+      return;
+    }
+    const ui = this.getUIContext();
+    let x = ui.px2vp(trigX - rootOffsetX);
+    let y = ui.px2vp(trigY + trigH - rootOffsetY) + 4;
+    const w = ui.px2vp(trigW);
+    // 夹紧到根容器内，避免右/下出界
+    const rootWVp = ui.px2vp(rootW);
+    const rootHVp = ui.px2vp(rootH);
+    if (x + w > rootWVp - 8) {
+      x = Math.max(8, rootWVp - w - 8);
+    }
+    if (x < 8) {
+      x = 8;
+    }
+    // 悬浮导航胶囊占底部约 58vp，面板不压它；放不下则翻到触发器上方
+    const bottomLimit = rootHVp - 70;
+    const panelH = this.fullMenuHeight();
+    if (y + panelH > bottomLimit) {
+      const above: number = ui.px2vp(trigY - rootOffsetY) - panelH - 4;
+      y = above >= 8 ? above : Math.max(8, bottomLimit - panelH);
+    }
+    if (y < 8) {
+      y = 8;
+    }
+    this.popupX = x;
+    this.popupY = y;
+    this.popupW = w;
+    // 先置零再开启动画，保证「从 0 长出」
+    this.menuH = 0;
+    this.menuOpacity = 0;
+    this.openMenu = id;
+    this.menuOpenAnim = true;
+    ui.animateTo({
+      duration: Motion.POP_ENTER,
+      curve: Motion.EASE_OUT
+    }, () => {
+      this.menuH = this.fullMenuHeight();
+      this.menuOpacity = 1;
+    });
+  }
+
+  private closeMenu(): void {
+    const ui = this.getUIContext();
+    this.menuOpenAnim = false;
+    ui.animateTo({
+      duration: Motion.POP_EXIT,
+      curve: Motion.EASE_IN
+    }, () => {
+      this.menuH = 0;
+      this.menuOpacity = 0;
+    });
+    if (this.menuCloseTimer >= 0) {
+      clearTimeout(this.menuCloseTimer);
+    }
+    this.menuCloseTimer = setTimeout(() => {
+      if (!this.menuOpenAnim) {
+        this.openMenu = -1;
+      }
+      this.menuCloseTimer = -1;
+    }, Motion.POP_EXIT);
+  }
+
+  /** 毛玻璃下拉面板：从触发器下方弹性长出，选中项琥珀高亮 */
+  @Builder
+  menuPanel() {
+    Column() {
+      Scroll() {
+        Column({ space: 2 }) {
+          ForEach(this.menuOptions(), (opt: string, idx: number) => {
+            Row({ space: 6 }) {
+              Text(opt)
+                .fontSize(13)
+                .fontColor(this.menuSelIndex() === idx ? palette(this.isDark).primary : palette(this.isDark).text)
+                .fontWeight(this.menuSelIndex() === idx ? FontWeight.Bold : FontWeight.Normal)
+                .maxLines(1)
+                .layoutWeight(1)
+              if (this.menuSelIndex() === idx) {
+                Text('✓')
+                  .fontSize(13)
+                  .fontColor(palette(this.isDark).primary)
+              }
+            }
+            .width('100%')
+            .height(36)
+            .padding({ left: 12, right: 12 })
+            .borderRadius(10)
+            .backgroundColor(this.menuSelIndex() === idx ? palette(this.isDark).primarySoft : 'rgba(0, 0, 0, 0)')
+            .onClick(() => {
+              this.pickOption(idx);
+            })
+          }, (opt: string, idx: number) => `${this.openMenu}_${idx}`)
+        }
+        .width('100%')
+        .padding({ top: 6, bottom: 6 })
+      }
+      .width('100%')
+      .height('100%')
+      .scrollBar(BarState.Off)
+      .align(Alignment.Top)
+    }
+    .width(this.popupW)
+    .height(this.menuH)
+    .clip(true)
+    .borderRadius(RADIUS_MD)
+    // 更透的毛玻璃：大模糊半径，下层内容隐约可见
+    .backgroundEffect({ radius: 36, color: palette(this.isDark).glassColor, saturation: 1.9 })
+    .border({ width: 1, color: palette(this.isDark).glassColor })
+    .shadow({ radius: 28, color: 'rgba(120, 80, 20, 0.20)', offsetX: 0, offsetY: 10 })
+    .opacity(this.menuOpacity)
+    .position({ x: this.popupX, y: this.popupY })
+  }
+
   build() {
     Stack() {
       AppBackground()
@@ -756,22 +954,24 @@ export struct NotesTab {
           }
           if (this.allTags().length > 0 && this.viewMode !== 'doc') {
             Row() {
-              Select(this.buildTagOptions())
-                .selected(this.selTag.length === 0 ? 0 : this.allTags().indexOf(this.selTag))
-                .value(this.selTag.length === 0 ? '全部标签' : this.selTag)
-                .font({ size: 11 })
-                .fontColor(palette(this.isDark).text)
-                .backgroundColor(Color.Transparent)
-                .width('100%')
-                .onSelect((index: number) => {
-                  const tags = this.allTags();
-                  if (index >= 0 && index < tags.length) {
-                    this.selTag = tags[index];
-                  }
-                })
+              Text(this.selTag.length === 0 ? '全部标签' : this.selTag)
+                .fontSize(11)
+                .fontWeight(this.selTag.length === 0 ? FontWeight.Normal : FontWeight.Medium)
+                .fontColor(this.openMenu === 0 ? palette(this.isDark).primary : palette(this.isDark).text)
+                .maxLines(1)
+                .layoutWeight(1)
+              Text('▾')
+                .fontSize(9)
+                .fontColor(this.openMenu === 0 ? palette(this.isDark).primary : palette(this.isDark).text2)
+                .rotate({ angle: this.openMenu === 0 ? 180 : 0 })
             }
+            .id('ntdd0')
+            .onClick(() => {
+              this.openMenuAt(0);
+            })
             .height(32)
-            .padding({ left: 4, right: 8 })
+            .width('100%')
+            .padding({ left: 10, right: 10 })
             .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
             .backgroundEffect({
               radius: palette(this.isDark).blurRadius,
@@ -1012,19 +1212,23 @@ export struct NotesTab {
             // 遗址选择（新建时必选；编辑时只读展示）
             if (this.isNew) {
               Row() {
-                Select(this.buildSiteOptions())
-                  .value(this.editSiteId.length === 0 ? '选择遗址' : this.siteLabel(this.editSiteId))
-                  .font({ size: 12 })
-                  .fontColor(palette(this.isDark).text)
-                  .backgroundColor(Color.Transparent)
-                  .width('100%')
-                  .onSelect((index: number) => {
-                    this.editSiteId = SiteRepository.getAll()[index].id;
-                  })
+                Text(this.editSiteId.length === 0 ? '选择遗址' : this.siteLabel(this.editSiteId))
+                  .fontSize(12)
+                  .fontColor(this.editSiteId.length === 0 ? palette(this.isDark).text3 : palette(this.isDark).text)
+                  .maxLines(1)
+                  .layoutWeight(1)
+                Text('▾')
+                  .fontSize(10)
+                  .fontColor(this.openMenu === 1 ? palette(this.isDark).primary : palette(this.isDark).text2)
+                  .rotate({ angle: this.openMenu === 1 ? 180 : 0 })
               }
+              .id('ntdd1')
+              .onClick(() => {
+                this.openMenuAt(1);
+              })
               .height(36)
               .width('100%')
-              .padding({ left: 4, right: 8 })
+              .padding({ left: 10, right: 10 })
               .backgroundColor(this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor)
               .backgroundEffect({
                 radius: palette(this.isDark).blurRadius,
@@ -1171,7 +1375,20 @@ export struct NotesTab {
           this.docViewOpen = false;
         })
       }
+
+      // ===== 玻璃下拉：透明遮罩（点空白收起）+ 毛玻璃面板（根 Stack 顶层，盖住列表与弹层）=====
+      if (this.openMenu >= 0) {
+        Column()
+          .width('100%')
+          .height('100%')
+          .backgroundColor(this.isDark ? 'rgba(0,0,0,0.25)' : 'rgba(60,40,10,0.05)')
+          .onClick(() => {
+            this.closeMenu();
+          })
+        this.menuPanel()
+      }
     }
+    .id('notesRoot')
     .width('100%')
     .height('100%')
   }
