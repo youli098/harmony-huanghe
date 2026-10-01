@@ -66,7 +66,7 @@ const LIGHT: Palette = {
   shadow: 'rgba(217, 119, 6, 0.18)',
   inputBg: 'rgba(255, 255, 255, 0.72)',
   scrim: 'rgba(60, 40, 10, 0.35)',
-  navLine: 'rgba(255, 255, 255, 0.95)',
+  navLine: 'rgba(255, 255, 255, 0.45)',
   ring: 'rgba(255, 255, 255, 0.8)',
   blurRadius: 20,
   saturation: 1.8,
@@ -114,6 +114,16 @@ export function glassShadow(dark: boolean): ShadowOptions {
     offsetX: 0,
     offsetY: 8
   };
+}
+
+/**
+ * 玻璃边缘反射（上沿反光带）：linearGradient 顶部亮带渐隐，
+ * 叠在 backgroundEffect 磨砂层之上，模拟玻璃倒角的镜面反射。
+ */
+export function glassSheenColors(dark: boolean): Array<[ResourceColor, number]> {
+  return dark
+    ? [['rgba(253, 230, 138, 0.22)', 0.0], ['rgba(253, 230, 138, 0.04)', 0.12], ['rgba(0, 0, 0, 0)', 0.32]]
+    : [['rgba(255, 255, 255, 0.42)', 0.0], ['rgba(255, 255, 255, 0.08)', 0.12], ['rgba(255, 255, 255, 0)', 0.32]];
 }
 
 export function isDark(): boolean {

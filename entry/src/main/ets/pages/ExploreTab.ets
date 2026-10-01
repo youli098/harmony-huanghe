@@ -3,7 +3,7 @@ import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import { componentUtils } from '@kit.ArkUI';
 import {
-  Theme, isDark, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow } from '../theme/Theme';
+  Theme, isDark, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, glassSheenColors } from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
 
@@ -221,6 +221,7 @@ export struct ExploreTab {
     })
     .border({ width: 1, color: this.openMenu === id ? 'rgba(217, 119, 6, 0.45)' : palette(this.isDark).glassBorder })
     .shadow(glassShadow(this.isDark))
+    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
     .onClick(() => {
       this.openMenuAt(id);
     })
@@ -404,6 +405,7 @@ export struct ExploreTab {
               })
               .border({ width: 1, color: palette(this.isDark).glassHighlight })
               .shadow(glassShadow(this.isDark))
+              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
               .id(`explore_${s.id}`)
               .onClick(() => {
                 this.openDetail(s.id);

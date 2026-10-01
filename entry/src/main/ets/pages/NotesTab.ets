@@ -8,7 +8,7 @@ import { siteIcon, typeFill } from '../data/SiteIcon';
 import { componentUtils } from '@kit.ArkUI';
 import { parseContentKey, discoveryItemKey, eventItemKey, poemItemKey, shortTitle } from '../utils/ContentKey';
 import {
-  Theme, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH, palette, glassShadow, isDark} from '../theme/Theme';
+  Theme, RADIUS_MD, RADIUS_LG, AppBackground, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH, palette, glassShadow, glassSheenColors, isDark} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
 import { VecIcon } from '../components/VecIcons';
@@ -51,6 +51,9 @@ export struct NotesTab {
   @State editEvidence: string[] = [];
   @State editText: string = '';
   @State editTag: string = '研学心得';
+  // 自定义标签输入（笔记弹层）
+  @State showEditTagInput: boolean = false;
+  @State customTagInput: string = '';
   // 知识文档查看弹层
   @State docViewOpen: boolean = false;
   @State docContent: string = '';
@@ -379,6 +382,7 @@ export struct NotesTab {
     if (this.openMenu >= 0) {
       this.closeMenu();
     }
+    this.showEditTagInput = false;
     this.getUIContext().animateTo({
       duration: Motion.POP_EXIT,
       curve: Motion.EASE_IN
@@ -539,7 +543,7 @@ export struct NotesTab {
   @Builder
   statCard(icon: string, num: string, label: string) {
     Column({ space: 2 }) {
-      VecIcon({ name: icon, iconSize: 16, color: palette(this.isDark).primaryDeep })
+      VecIcon({ name: icon, iconSize: 20, color: palette(this.isDark).primaryDeep })
       Text(num)
         .fontSize(20)
         .fontWeight(FontWeight.Bold)
@@ -677,6 +681,7 @@ export struct NotesTab {
               })
     .border({ width: 1, color: palette(this.isDark).glassBorder })
     .shadow(glassShadow(this.isDark))
+    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
   }
 
   // ===== 玻璃下拉面板（与 ExploreTab 同一套：触发器实测坐标 + 根 Stack 顶层挂面板）=====
@@ -1034,7 +1039,7 @@ export struct NotesTab {
           Column({ space: 10 }) {
             if (this.allNotes.length === 0) {
               Column({ space: 10 }) {
-                VecIcon({ name: 'book', iconSize: 40, color: palette(this.isDark).primaryDeep })
+                VecIcon({ name: 'book', iconSize: 48, color: palette(this.isDark).primaryDeep })
                 Text('还没有笔记')
                   .fontSize(15)
                   .fontWeight(FontWeight.Bold)
@@ -1306,8 +1311,48 @@ export struct NotesTab {
                     this.editTag = t;
                   })
               }, (t: string) => t)
+              Text('＋ 自定义')
+                .fontSize(12)
+                .fontColor(palette(this.isDark).primaryDeep)
+                .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+                .margin({ right: 6, bottom: 6 })
+                .borderRadius(14)
+                .backgroundColor('transparent')
+                .border({ width: 1, color: palette(this.isDark).primaryDeep, style: BorderStyle.Dashed })
+                .onClick(() => {
+                  this.showEditTagInput = !this.showEditTagInput;
+                })
             }
             .width('100%')
+            if (this.showEditTagInput) {
+              Row({ space: 8 }) {
+                TextInput({ placeholder: '自定义标签（≤8字）', text: this.customTagInput })
+                  .height(40)
+                  .layoutWeight(1)
+                  .fontSize(14)
+                  .fontColor(palette(this.isDark).text)
+                  .placeholderColor(palette(this.isDark).text3)
+                  .backgroundColor(palette(this.isDark).inputBg)
+                  .onChange((v: string) => {
+                    this.customTagInput = v;
+                  })
+                Text('确定')
+                  .fontSize(14)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor('#FFFFFF')
+                  .padding({ left: 16, right: 16, top: 9, bottom: 9 })
+                  .borderRadius(18)
+                  .backgroundColor(palette(this.isDark).primary)
+                  .onClick(() => {
+                    const t = this.customTagInput.trim();
+                    if (t.length > 0) {
+                      this.editTag = t.substring(0, 8);
+                    }
+                    this.showEditTagInput = false;
+                  })
+              }
+              .width('100%')
+            }
 
             // 证据锚（可增删）
             Text(`关联材料（可选）已选 ${this.editEvidence.length} 条`)

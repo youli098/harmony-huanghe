@@ -2,7 +2,7 @@ import { Site } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import {
-  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, isDark} from '../theme/Theme';
+  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, glassSheenColors, isDark} from '../theme/Theme';
 
 /**
  * 城市遗产页（Index 内 Overlay，不走 router，避免页转场 scale 残留）。
@@ -112,6 +112,7 @@ export struct CityPage {
               })
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .shadow(glassShadow(this.isDark))
+              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
               .onClick(() => {
                 this.openDetail(s.id);
               })

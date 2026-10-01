@@ -10,7 +10,7 @@ import { parseContentKey } from '../utils/ContentKey';
 import { GraphCanvas, GNode } from '../components/GraphCanvas';
 import { siteIcon } from '../data/SiteIcon';
 import {
-  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, isDark } from '../theme/Theme';
+  Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, glassSheenColors, isDark } from '../theme/Theme';
 
 
 /** 按关系分组的节点列表（知识节点网络） */
@@ -607,6 +607,7 @@ export struct SiteDetail {
               })
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .shadow(glassShadow(this.isDark))
+              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
 
               // 收藏 · 笔记：标签 + 写笔记 + 本遗址笔记列表，合成一块
               Column({ space: 10 }) {
@@ -840,6 +841,7 @@ export struct SiteDetail {
               })
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .shadow(glassShadow(this.isDark))
+              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
 
               // 图文介绍（每处遗址唯一插画 + 正文；插画按 site id 在 rawfile 懒加载）
               Column({ space: 10 }) {
@@ -868,6 +870,7 @@ export struct SiteDetail {
               })
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .shadow(glassShadow(this.isDark))
+              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
 
               // 考古发现
               if (this.site.discovery.length > 0) {

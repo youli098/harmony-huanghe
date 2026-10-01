@@ -5,7 +5,7 @@ import { GraphCanvas, GNode } from '../components/GraphCanvas';
 import { siteIcon } from '../data/SiteIcon';
 import {
   Theme, AppBackground, setDarkMode, RADIUS_MD, RADIUS_LG,
-  COLOR_SUCCESS, COLOR_ERROR, COLOR_WARNING, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH, palette, glassShadow, isDark} from '../theme/Theme';
+  COLOR_SUCCESS, COLOR_ERROR, COLOR_WARNING, NAV_SAFE_BOTTOM, NAV_SHEET_GAP, CONTENT_MAX_WIDTH, palette, glassShadow, glassSheenColors, isDark} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
 
@@ -394,6 +394,7 @@ export struct MineTab {
           })
           .border({ width: 1, color: palette(this.isDark).glassBorder })
           .shadow(glassShadow(this.isDark))
+          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
 
           // ===== 显示设置：深夜模式 =====
           Row({ space: 12 }) {
@@ -431,6 +432,7 @@ export struct MineTab {
           })
           .border({ width: 1, color: palette(this.isDark).glassBorder })
           .shadow(glassShadow(this.isDark))
+          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
 
           // ===== 数据统计 + 同步状态 =====
           Row({ space: 10 }) {
@@ -651,6 +653,7 @@ export struct MineTab {
           .backgroundColor(palette(this.isDark).cardFill)
           .border({ width: 1, color: palette(this.isDark).glassBorder })
           .shadow(glassShadow(this.isDark))
+          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
 
           // ===== 分布式备份与恢复（加分项）=====
           Column({ space: 10 }) {
@@ -906,13 +909,15 @@ export struct MineTab {
               GraphCanvas({
                 nodes: this.graphNodes(),
                 mode: 'cluster',
-                                graphH: 430,
-                labelSize: 7,
+                graphH: 520,
+                labelSize: 9,
+                showLabels: false,
+                tapTwiceToOpen: true,
                 onNodeTap: (id: string) => {
                   this.openDetail(id);
                 }
               })
-              Text('全部 57 处遗产按年代聚类 · 点节点直达遗址详情')
+              Text('按年代聚类 · 点节点看名称，再点一次打开详情')
                 .fontSize(10)
                 .fontColor(palette(this.isDark).text2)
                 .width('100%')

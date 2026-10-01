@@ -37,9 +37,14 @@ export struct GraphCanvas {
   mode: string = 'radial';
   graphH: number = 300;
   labelSize: number = 9;
+  /** 是否显示节点标签（总览模式关闭：仅枢纽与选中节点显示） */
+  showLabels: boolean = true;
+  /** 两次点击才打开（第一次点选显示名称），用于密集总览 */
+  tapTwiceToOpen: boolean = false;
   onNodeTap: (id: string) => void = (id: string) => {};
   @State private w: number = 0;
   @State private pos: GPos[] = [];
+  @State private selId: string = '';
   private ctx: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
 
   aboutToAppear(): void {
@@ -93,8 +98,8 @@ export struct GraphCanvas {
       });
       return out;
     }
-    // cluster：组枢纽网格 + 组内小圆环绕
-    const cols = groups.length <= 4 ? 2 : 3;
+    // cluster：组枢纽 2 列网格 + 组内小圆环绕（无标签时光点间距足够）
+    const cols = 2;
     const rows = Math.ceil(groups.length / cols);
     const cellW = w / cols;
     const cellH = h / Math.max(1, rows);
@@ -108,7 +113,7 @@ export struct GraphCanvas {
         x: gx, y: gy, isHub: true, hx: gx, hy: gy
       });
       const inGroup = this.nodes.filter((n: GNode) => n.group === g && !n.isHub);
-      const r = Math.min(cellW, cellH) * 0.34;
+      const r = Math.min(cellW, cellH) * 0.36;
       inGroup.forEach((n: GNode, i: number) => {
         const a = (i / Math.max(1, inGroup.length)) * Math.PI * 2 - Math.PI / 2;
         out.push({
@@ -153,22 +158,37 @@ export struct GraphCanvas {
             .fill(p.color)
             .stroke(p.isHub ? '#FFFFFF' : p.color)
             .strokeWidth(p.isHub ? 2 : 0)
-          Text(p.label)
-            .fontSize(p.isHub ? this.labelSize + 1 : this.labelSize)
-            .fontWeight(p.isHub ? FontWeight.Bold : FontWeight.Normal)
-            .fontColor('#3B2F1E')
-            .maxLines(1)
-            .width(p.isHub ? 92 : 72)
-            .textAlign(TextAlign.Center)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
+          if (this.showLabels || p.isHub || p.id === this.selId) {
+            Text(p.label)
+              .fontSize(p.isHub ? this.labelSize + 1 : this.labelSize)
+              .fontWeight(p.isHub || p.id === this.selId ? FontWeight.Bold : FontWeight.Normal)
+              .fontColor('#3B2F1E')
+              .maxLines(1)
+              .width(p.isHub ? 92 : 72)
+              .textAlign(TextAlign.Center)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+          }
         }
-        .width(p.isHub ? 92 : 72)
+        .width(p.isHub ? 92 : ((this.showLabels || p.id === this.selId) ? 72 : 18))
         .padding({ top: 2, bottom: 2 })
         .borderRadius(8)
-        .backgroundColor('rgba(255, 252, 246, 0.72)')
-        .position({ x: p.x - (p.isHub ? 46 : 36), y: p.y - 6 })
+        .backgroundColor(this.showLabels || p.isHub || p.id === this.selId
+          ? 'rgba(255, 252, 246, 0.72)' : 'rgba(0,0,0,0)')
+        .position({
+          x: p.x - (p.isHub ? 46 : ((this.showLabels || p.id === this.selId) ? 36 : 9)),
+          y: p.y - 6
+        })
         .onClick(() => {
-          if (!p.isHub) {
+          if (p.isHub) {
+            return;
+          }
+          if (this.tapTwiceToOpen) {
+            if (this.selId === p.id) {
+              this.onNodeTap(p.id);
+            } else {
+              this.selId = p.id;
+            }
+          } else {
             this.onNodeTap(p.id);
           }
         })

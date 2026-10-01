@@ -9,7 +9,7 @@ import { MineTab } from './MineTab';
 import { SiteDetail } from './SiteDetail';
 import { CityPage } from './CityPage';
 import {
-  Theme, initTheme, STATUS_BAR_PAD, palette, isDark} from '../theme/Theme';
+  Theme, initTheme, STATUS_BAR_PAD, palette, glassSheenColors, isDark} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 
 /**
@@ -93,7 +93,7 @@ struct Index {
     Column({ space: 1 }) {
       VecIcon({
         name: icon,
-        iconSize: 15,
+        iconSize: 24,
         color: this.tab === idx ? palette(this.isDark).primary : palette(this.isDark).text2
       })
       Text(label)
@@ -194,12 +194,13 @@ struct Index {
     .height(44)
     .borderRadius(22)
     // 只用 backgroundEffect，不要再叠 backgroundColor——会把磨砂压成实色
-    // 浅色参考原版：rgba(255,253,248,0.34) + blur 26 + sat 2.2
+    // 泛白修复：tint 更透（0.22），底下背景/字体透出=边缘折射感；模糊加大增强折射
     .backgroundEffect({
-      radius: 26,
-      color: this.isDark ? 'rgba(52, 42, 34, 0.40)' : 'rgba(255, 253, 248, 0.34)',
-      saturation: 2.2
+      radius: 38,
+      color: this.isDark ? 'rgba(52, 42, 34, 0.34)' : 'rgba(255, 250, 242, 0.22)',
+      saturation: 2.0
     })
+    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
     .border({ width: 1, color: palette(this.isDark).glassBorder })
     .shadow({
       radius: 16,
