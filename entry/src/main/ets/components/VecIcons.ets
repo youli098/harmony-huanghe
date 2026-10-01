@@ -10,6 +10,26 @@ export struct VecIcon {
   iconSize: number = 20;
   color: string = '#000000';
 
+  /**
+   * 光学尺寸补偿：包围盒虽已统一 19×19，但实心图形视觉重、
+   * 细环/分体图形视觉轻——按图形质量给每类一个放大系数拉平观感。
+   */
+  private optScale(): number {
+    if (this.name === 'compass') {
+      return 1.12;
+    }
+    if (this.name === 'book') {
+      return 1.06;
+    }
+    if (this.name === 'flame') {
+      return 1.05;
+    }
+    if (this.name === 'person') {
+      return 1.02;
+    }
+    return 1.0;
+  }
+
   build() {
     Stack({ alignContent: Alignment.Center }) {
       Stack({ alignContent: Alignment.Center }) {
@@ -65,7 +85,7 @@ export struct VecIcon {
       }
       .width(24)
       .height(24)
-      .scale({ x: this.iconSize / 24, y: this.iconSize / 24 })
+      .scale({ x: this.iconSize / 24 * this.optScale(), y: this.iconSize / 24 * this.optScale() })
     }
     .width(this.iconSize)
     .height(this.iconSize)

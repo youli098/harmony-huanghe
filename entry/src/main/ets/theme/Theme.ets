@@ -121,9 +121,10 @@ export function glassShadow(dark: boolean): ShadowOptions {
  * 叠在 backgroundEffect 磨砂层之上，模拟玻璃倒角的镜面反射。
  */
 export function glassSheenColors(dark: boolean): Array<[ResourceColor, number]> {
+  // 停点拉长（0.18/0.5）：陡过渡在小面积上会出 banding 条纹
   return dark
-    ? [['rgba(253, 230, 138, 0.22)', 0.0], ['rgba(253, 230, 138, 0.04)', 0.12], ['rgba(0, 0, 0, 0)', 0.32]]
-    : [['rgba(255, 255, 255, 0.42)', 0.0], ['rgba(255, 255, 255, 0.08)', 0.12], ['rgba(255, 255, 255, 0)', 0.32]];
+    ? [['rgba(253, 230, 138, 0.18)', 0.0], ['rgba(253, 230, 138, 0.04)', 0.18], ['rgba(0, 0, 0, 0)', 0.5]]
+    : [['rgba(255, 255, 255, 0.34)', 0.0], ['rgba(255, 255, 255, 0.07)', 0.18], ['rgba(255, 255, 255, 0)', 0.5]];
 }
 
 export function isDark(): boolean {

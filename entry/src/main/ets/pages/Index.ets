@@ -9,7 +9,7 @@ import { MineTab } from './MineTab';
 import { SiteDetail } from './SiteDetail';
 import { CityPage } from './CityPage';
 import {
-  Theme, initTheme, STATUS_BAR_PAD, palette, glassSheenColors, isDark} from '../theme/Theme';
+  Theme, initTheme, STATUS_BAR_PAD, palette, isDark} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 
 /**
@@ -194,13 +194,20 @@ struct Index {
     .height(44)
     .borderRadius(22)
     // 只用 backgroundEffect，不要再叠 backgroundColor——会把磨砂压成实色
-    // 泛白修复：tint 更透（0.22），底下背景/字体透出=边缘折射感；模糊加大增强折射
+    // 泛白修复：tint 更透，底下背景/字体透出=边缘折射感；
+    // blur 不超过 28：过大在部分机型/模拟器会退化为纯色平涂（tint 色块）
     .backgroundEffect({
-      radius: 38,
-      color: this.isDark ? 'rgba(52, 42, 34, 0.34)' : 'rgba(255, 250, 242, 0.22)',
+      radius: 28,
+      color: this.isDark ? 'rgba(52, 42, 34, 0.36)' : 'rgba(255, 250, 242, 0.26)',
       saturation: 2.0
     })
-    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
+    // 反光带：44vp 小高度上用长渐变过渡，短过渡会出横向条纹（banding）
+    .linearGradient({
+      angle: 180,
+      colors: this.isDark
+        ? [['rgba(253, 230, 138, 0.16)', 0.0], ['rgba(253, 230, 138, 0.05)', 0.35], ['rgba(0, 0, 0, 0)', 0.75]]
+        : [['rgba(255, 255, 255, 0.28)', 0.0], ['rgba(255, 255, 255, 0.06)', 0.35], ['rgba(255, 255, 255, 0)', 0.75]]
+    })
     .border({ width: 1, color: palette(this.isDark).glassBorder })
     .shadow({
       radius: 16,
