@@ -11,21 +11,12 @@ export struct VecIcon {
   color: string = '#000000';
 
   /**
-   * 光学尺寸补偿：包围盒虽已统一 19×19，但实心图形视觉重、
-   * 细环/分体图形视觉轻——按图形质量给每类一个放大系数拉平观感。
+   * 光学尺寸补偿：仅人形保留小幅放大（头部+肩线天然偏轻），
+   * 其余图形已统一为实心块风格（墨量相当），无需补偿。
    */
   private optScale(): number {
-    if (this.name === 'compass') {
-      return 1.12;
-    }
-    if (this.name === 'book') {
-      return 1.06;
-    }
-    if (this.name === 'flame') {
-      return 1.05;
-    }
     if (this.name === 'person') {
-      return 1.02;
+      return 1.05;
     }
     return 1.0;
   }
@@ -37,27 +28,32 @@ export struct VecIcon {
           Path().commands('M12 2.5 L21.5 11.2 L18.6 11.2 L18.6 21.5 L14.6 21.5 L14.6 15 L9.4 15 L9.4 21.5 L5.4 21.5 L5.4 11.2 L2.5 11.2 Z')
             .fill(this.color)
         } else if (this.name === 'compass') {
-          Circle({ width: 19, height: 19 })
-            .stroke(this.color)
-            .strokeWidth(2)
-            .fill('rgba(0,0,0,0)')
-          Path().commands('M12 5.6 L14.9 12 L12 18.4 L9.1 12 Z')
+          // 实心圆盘 + 白色指针（线框圆环墨量太轻，与实心图标不齐）
+          Circle({ width: 18.5, height: 18.5 })
             .fill(this.color)
+          Path().commands('M12 5.8 L15.2 12 L12 18.2 L8.8 12 Z')
+            .fill('#FFFFFF')
+          Path().commands('M12 5.8 L12 12 L8.8 12 Z')
+            .fill(this.color)
+            .opacity(0.5)
         } else if (this.name === 'book') {
-          Path().commands('M3 2.8 L11 2.8 L11 21.2 L3 21.2 Z')
+          // 整块书形（双页+缝的分体画法视觉碎、显窄）
+          Path().commands('M3.5 3.2 L20.5 3.2 L20.5 20.8 L3.5 20.8 Z')
             .fill(this.color)
-          Path().commands('M13 2.8 L21 2.8 L21 21.2 L13 21.2 Z')
-            .fill(this.color)
-            .opacity(0.62)
-          Path().commands('M12 3 L12 21')
+          Path().commands('M12 3.2 L12 20.8')
             .stroke('#FFFFFF')
-            .strokeWidth(1.6)
+            .strokeWidth(1.8)
             .fill('rgba(0,0,0,0)')
+          Path().commands('M15 7.5 L18 7.5 M15 10.5 L18 10.5')
+            .stroke('#FFFFFF')
+            .strokeWidth(1.4)
+            .fill('rgba(0,0,0,0)')
+            .opacity(0.7)
         } else if (this.name === 'person') {
-          Circle({ width: 9, height: 9 })
+          Circle({ width: 10, height: 10 })
             .fill(this.color)
-            .translate({ y: -6 })
-          Path().commands('M3 21.5 C3 15 21 15 21 21.5 Z')
+            .translate({ y: -5.5 })
+          Path().commands('M4 21.5 C4 14.6 20 14.6 20 21.5 Z')
             .fill(this.color)
         } else if (this.name === 'doc') {
           Path().commands('M3.5 2.5 L14.8 2.5 L20.5 8.2 L20.5 21.5 L3.5 21.5 Z')
