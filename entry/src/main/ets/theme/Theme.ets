@@ -57,9 +57,9 @@ const LIGHT: Palette = {
   iconPlate: '#FFE3B3',
   iconInk: '#5B4222',
   // 参考 .glass --glass-bg
-  glassColor: 'rgba(255, 255, 255, 0.62)',
-  navGlass: 'rgba(255, 255, 255, 0.55)',
-  glassBorder: 'rgba(255, 255, 255, 0.65)',
+  glassColor: 'rgba(255, 255, 255, 0.52)',
+  navGlass: 'rgba(255, 255, 255, 0.45)',
+  glassBorder: 'rgba(255, 255, 255, 0.82)',
   glassHighlight: 'rgba(255, 255, 255, 0.85)',
   cardFill: 'rgba(255, 255, 255, 0.58)',
   sheetBg: 'rgba(255, 252, 246, 0.97)',
@@ -73,31 +73,33 @@ const LIGHT: Palette = {
 };
 
 const DARK: Palette = {
-  // 比参考 #1C1714 稍亮一档，避免「死黑」
-  bg: '#2A231E',
-  bg2: '#322821',
-  bg3: '#3D332A',
-  text: '#F5EFE6',
-  text2: '#B8AC9A',
-  text3: '#8A7E70',
-  primary: '#F59E0B',
-  primaryDeep: '#FCD34D',
-  primarySoft: 'rgba(245, 158, 11, 0.14)',
-  divider: '#4A3E34',
-  muted: '#3A3028',
-  iconPlate: '#4A3C2E',
-  iconInk: '#F0D9A8',
-  glassColor: 'rgba(68, 56, 46, 0.48)',
-  navGlass: 'rgba(52, 42, 34, 0.36)',
-  glassBorder: 'rgba(245, 239, 230, 0.14)',
-  glassHighlight: 'rgba(253, 230, 138, 0.28)',
-  cardFill: 'rgba(72, 58, 46, 0.55)',
-  sheetBg: 'rgba(58, 48, 40, 0.94)',
-  shadow: 'rgba(0, 0, 0, 0.42)',
-  inputBg: 'rgba(78, 64, 52, 0.72)',
-  scrim: 'rgba(0, 0, 0, 0.55)',
-  navLine: 'rgba(253, 230, 138, 0.55)',
-  ring: 'rgba(245, 239, 230, 0.14)',
+  // 「墨金」深夜主题：深暖石色打底（低饱和，去泥棕），金色只做点睛
+  bg: '#1C1815',
+  bg2: '#241F1A',
+  bg3: '#2E2721',
+  text: '#F4EEE3',
+  text2: '#C2B6A4',
+  text3: '#8E8272',
+  primary: '#F5B942',
+  primaryDeep: '#FFD97A',
+  primarySoft: 'rgba(245, 185, 66, 0.16)',
+  divider: '#3C342B',
+  muted: '#2B251F',
+  iconPlate: '#3A3128',
+  iconInk: '#FFE7B3',
+  // 液态烟熏玻璃：中性霜白 tint（脏棕玻璃的根源就是棕 tint）
+  glassColor: 'rgba(255, 248, 235, 0.10)',
+  navGlass: 'rgba(255, 248, 235, 0.08)',
+  glassBorder: 'rgba(255, 235, 200, 0.20)',
+  glassHighlight: 'rgba(255, 222, 155, 0.34)',
+  cardFill: 'rgba(255, 248, 235, 0.07)',
+  sheetBg: 'rgba(40, 34, 28, 0.82)',
+  shadow: 'rgba(0, 0, 0, 0.5)',
+  // 搜索框/输入框：霜白玻璃（旧版深棕实底=「太黑」的根源）
+  inputBg: 'rgba(255, 248, 235, 0.12)',
+  scrim: 'rgba(12, 9, 7, 0.5)',
+  navLine: 'rgba(255, 214, 140, 0.6)',
+  ring: 'rgba(255, 235, 200, 0.2)',
   blurRadius: 28,
   saturation: 2.2,
 };
@@ -124,18 +126,18 @@ export function glassShadow(dark: boolean): ShadowOptions {
  */
 export function glassSheenColors(dark: boolean): Array<[ResourceColor, number]> {
   return dark
-    ? [['rgba(253, 230, 138, 0.22)', 0.0],
-       ['rgba(253, 230, 138, 0.06)', 0.20],
+    ? [['rgba(255, 222, 155, 0.30)', 0.0],
+       ['rgba(255, 222, 155, 0.09)', 0.20],
        ['rgba(0, 0, 0, 0)', 0.50],
-       ['rgba(0, 0, 0, 0)', 0.68],
-       ['rgba(253, 230, 138, 0.08)', 0.88],
-       ['rgba(255, 244, 205, 0.22)', 1.0]]
-    : [['rgba(255, 255, 255, 0.42)', 0.0],
-       ['rgba(255, 255, 255, 0.11)', 0.20],
+       ['rgba(0, 0, 0, 0)', 0.66],
+       ['rgba(255, 214, 140, 0.13)', 0.87],
+       ['rgba(255, 230, 175, 0.32)', 1.0]]
+    : [['rgba(255, 255, 255, 0.62)', 0.0],
+       ['rgba(255, 255, 255, 0.18)', 0.20],
        ['rgba(255, 255, 255, 0)', 0.50],
-       ['rgba(255, 255, 255, 0)', 0.68],
-       ['rgba(255, 236, 200, 0.13)', 0.88],
-       ['rgba(255, 255, 255, 0.34)', 1.0]];
+       ['rgba(255, 255, 255, 0)', 0.66],
+       ['rgba(255, 232, 190, 0.22)', 0.87],
+       ['rgba(255, 255, 255, 0.52)', 1.0]];
 }
 
 /** 无 sheen 的玻璃面（输入框/下拉面板）补液态截面时用同一配方 */

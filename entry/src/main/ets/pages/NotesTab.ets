@@ -929,6 +929,13 @@ export struct NotesTab {
           .height(40)
           .borderRadius(RADIUS_MD)
           .backgroundColor(palette(this.isDark).inputBg)
+          .backgroundEffect({
+            radius: palette(this.isDark).blurRadius,
+            color: palette(this.isDark).inputBg,
+            saturation: palette(this.isDark).saturation
+          })
+          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
+          .border({ width: 1, color: palette(this.isDark).glassBorder })
           .onChange((v: string) => {
             this.keyword = v;
           })
@@ -1419,6 +1426,12 @@ export struct NotesTab {
           .padding(16)
           .borderRadius({ topLeft: 20, topRight: 20 })
           .backgroundColor(palette(this.isDark).sheetBg)
+          .backgroundEffect({
+            radius: palette(this.isDark).blurRadius,
+            color: palette(this.isDark).glassColor,
+            saturation: palette(this.isDark).saturation
+          })
+          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
           .border({ width: 1, color: palette(this.isDark).glassBorder })
           // 避让悬浮导航胶囊（胶囊高 44 + bottom margin 14），不再与导航重合
           .margin({ bottom: NAV_SHEET_GAP })
@@ -1469,6 +1482,12 @@ export struct NotesTab {
           .padding(16)
           .borderRadius(20)
           .backgroundColor(palette(this.isDark).sheetBg)
+          .backgroundEffect({
+            radius: palette(this.isDark).blurRadius,
+            color: palette(this.isDark).glassColor,
+            saturation: palette(this.isDark).saturation
+          })
+          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
           .border({ width: 1, color: palette(this.isDark).glassBorder })
           .margin({ left: 16, right: 16, bottom: 78 })
         }

@@ -909,6 +909,7 @@ export struct MineTab {
               GraphCanvas({
                 nodes: this.graphNodes(),
                 mode: 'cluster',
+                dark: this.isDark,
                 graphH: 520,
                 labelSize: 9,
                 showLabels: false,
@@ -928,6 +929,12 @@ export struct MineTab {
           .padding(14)
           .borderRadius(RADIUS_LG)
           .backgroundColor(palette(this.isDark).cardFill)
+          .backgroundEffect({
+            radius: palette(this.isDark).blurRadius,
+            color: palette(this.isDark).glassColor,
+            saturation: palette(this.isDark).saturation
+          })
+          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
           .border({ width: 1, color: palette(this.isDark).glassBorder })
 
           // ===== 关于 =====
@@ -1040,6 +1047,12 @@ export struct MineTab {
           .padding(16)
           .borderRadius({ topLeft: 20, topRight: 20 })
           .backgroundColor(palette(this.isDark).sheetBg)
+          .backgroundEffect({
+            radius: palette(this.isDark).blurRadius,
+            color: palette(this.isDark).glassColor,
+            saturation: palette(this.isDark).saturation
+          })
+          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
           .border({ width: 1, color: palette(this.isDark).glassBorder })
           // 避让悬浮导航胶囊，不与其重合
           .margin({ bottom: NAV_SHEET_GAP })

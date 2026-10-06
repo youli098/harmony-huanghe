@@ -1186,6 +1186,7 @@ export struct SiteDetail {
                   GraphCanvas({
                     nodes: this.graphNodes(),
                     mode: 'radial',
+                    dark: this.isDark,
                                         graphH: 300,
                     labelSize: 9,
                     onNodeTap: (id: string) => {

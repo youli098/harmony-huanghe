@@ -121,11 +121,11 @@ struct Index {
     .borderRadius(16)
     .backgroundColor(this.tab === idx ? palette(this.isDark).primarySoft : 'rgba(255, 255, 255, 0)')
     .scale({
-      x: this.pressTab === idx ? 0.90 : 1,
-      y: this.pressTab === idx ? 0.90 : 1
+      x: this.pressTab === idx ? Motion.PRESS_SCALE_NAV : 1,
+      y: this.pressTab === idx ? Motion.PRESS_SCALE_NAV : 1
     })
     .animation({
-      duration: this.pressTab === idx ? Motion.PRESS : Motion.POP_ENTER,
+      duration: this.pressTab === idx ? Motion.DUR_SMALL : Motion.TAP_OUT,
       curve: Motion.EASE_OUT
     })
     .onClick(() => {

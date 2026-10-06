@@ -1,11 +1,20 @@
 /**
- * 知识节点网络画布（创新拓展 1 的可视化核心）。
- * 结构：Canvas 只画连线（中心→节点 / 组枢纽→节点），节点圆点与标签是 DOM 覆盖层，
+ * 知识节点网络画布（创新拓展 1 的可视化核心）——星链风格重绘版。
+ * 结构：Canvas 只画连线（中心→节点 / 枢纽→节点），节点圆点与标签是 DOM 覆盖层，
  * 天然可点击（onNodeTap），比 Canvas 命中测试稳。
+ *
+ * 视觉（2026-10 液态玻璃改版）：
+ *   · 连线：贝塞尔微弧 + 枢纽→节点渐变淡出 + 外发光
+ *   · 节点：辉光环 + 白描边玻璃心圆点，枢纽双环
+ *   · 标签：玻璃薄片（霜面 + 亮描边），深浅色两套
+ *   · 背景：极淡渐变雾面，不抢节点
+ * 性能：全部静态绘制（仅 onReady / 尺寸变化时重绘），零动画零定时器。
+ *
  * 布局：
  *   mode='radial'  —— 中心节点 + 各分组扇区环绕（SiteDetail 的个人知识网络）
  *   mode='cluster' —— 每组一个枢纽，组内节点绕枢纽小圆环绕（我的页图谱总览）
  */
+import { palette } from '../theme/Theme';
 
 /** 图谱节点 */
 export interface GNode {
@@ -41,6 +50,8 @@ export struct GraphCanvas {
   showLabels: boolean = true;
   /** 两次点击才打开（第一次点选显示名称），用于密集总览 */
   tapTwiceToOpen: boolean = false;
+  /** 深夜模式（标签玻璃片与雾面背景配色） */
+  dark: boolean = false;
   onNodeTap: (id: string) => void = (id: string) => {};
   @State private w: number = 0;
   @State private pos: GPos[] = [];
@@ -126,20 +137,51 @@ export struct GraphCanvas {
     return out;
   }
 
+  /** #RRGGBB → rgba(..., a) */
+  private withAlpha(hex: string, a: number): string {
+    const r: number = parseInt(hex.substring(1, 3), 16);
+    const g: number = parseInt(hex.substring(3, 5), 16);
+    const b: number = parseInt(hex.substring(5, 7), 16);
+    return `rgba(${r}, ${g}, ${b}, ${a})`;
+  }
+
+  /**
+   * 星链连线：微弧贝塞尔 + 枢纽→节点渐变淡出 + 外发光。
+   * 控制点取弦中点外法线偏移 12%——曲线让图谱「活」起来但不喧宾夺主。
+   */
   private drawLines(): void {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.w, this.graphH);
-    ctx.lineWidth = 1;
-    ctx.globalAlpha = 0.4;
     this.pos.forEach((p: GPos) => {
       if (p.isHub) {
         return;
       }
+      const dx: number = p.x - p.hx;
+      const dy: number = p.y - p.hy;
+      const mx: number = (p.hx + p.x) / 2 - dy * 0.12;
+      const my: number = (p.hy + p.y) / 2 + dx * 0.12;
+      const grad = ctx.createLinearGradient(p.hx, p.hy, p.x, p.y);
+      grad.addColorStop(0, this.withAlpha(p.color, 0.55));
+      grad.addColorStop(1, this.withAlpha(p.color, 0.10));
+      // 外发光底层
+      ctx.save();
+      ctx.globalAlpha = 0.16;
+      ctx.lineWidth = 3.2;
       ctx.strokeStyle = p.color;
       ctx.beginPath();
       ctx.moveTo(p.hx, p.hy);
-      ctx.lineTo(p.x, p.y);
+      ctx.quadraticCurveTo(mx, my, p.x, p.y);
       ctx.stroke();
+      // 主线（渐变淡出）
+      ctx.restore();
+      ctx.save();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(p.hx, p.hy);
+      ctx.quadraticCurveTo(mx, my, p.x, p.y);
+      ctx.stroke();
+      ctx.restore();
     });
     ctx.globalAlpha = 1;
   }
@@ -153,30 +195,42 @@ export struct GraphCanvas {
           this.drawLines();
         })
       ForEach(this.pos, (p: GPos) => {
-        Column({ space: 2 }) {
-          Circle({ width: p.isHub ? 14 : 9, height: p.isHub ? 14 : 9 })
-            .fill(p.color)
-            .stroke(p.isHub ? '#FFFFFF' : p.color)
-            .strokeWidth(p.isHub ? 2 : 0)
+        Column({ space: 3 }) {
+          Stack({ alignContent: Alignment.Center }) {
+            // 辉光环
+            Circle({ width: p.isHub ? 30 : 20, height: p.isHub ? 30 : 20 })
+              .fill(this.withAlpha(p.color, 0.16))
+            // 主圆点：白描边玻璃心
+            Circle({ width: p.isHub ? 17 : 11, height: p.isHub ? 17 : 11 })
+              .fill(p.color)
+              .stroke('rgba(255, 255, 255, 0.9)')
+              .strokeWidth(p.isHub ? 2.2 : 1.4)
+            if (p.isHub) {
+              Circle({ width: 7, height: 7 })
+                .fill('rgba(255, 255, 255, 0.85)')
+            }
+          }
+          .width(p.isHub ? 30 : 20)
+          .height(p.isHub ? 30 : 20)
           if (this.showLabels || p.isHub || p.id === this.selId) {
             Text(p.label)
-              .fontSize(p.isHub ? this.labelSize + 1 : this.labelSize)
-              .fontWeight(p.isHub || p.id === this.selId ? FontWeight.Bold : FontWeight.Normal)
-              .fontColor('#3B2F1E')
+              .fontSize(p.isHub ? this.labelSize + 2 : this.labelSize)
+              .fontWeight(p.isHub || p.id === this.selId ? FontWeight.Bold : FontWeight.Medium)
+              .fontColor(palette(this.dark).text)
               .maxLines(1)
-              .width(p.isHub ? 92 : 72)
+              .width(p.isHub ? 96 : 76)
               .textAlign(TextAlign.Center)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
+              .borderRadius(8)
+              .backgroundColor(this.dark ? 'rgba(255, 248, 235, 0.12)' : 'rgba(255, 255, 255, 0.72)')
+              .border({ width: 1, color: this.dark ? 'rgba(255, 235, 200, 0.22)' : 'rgba(255, 255, 255, 0.85)' })
           }
         }
-        .width(p.isHub ? 92 : ((this.showLabels || p.id === this.selId) ? 72 : 18))
-        .padding({ top: 2, bottom: 2 })
-        .borderRadius(8)
-        .backgroundColor(this.showLabels || p.isHub || p.id === this.selId
-          ? 'rgba(255, 252, 246, 0.72)' : 'rgba(0,0,0,0)')
+        .width(p.isHub ? 96 : ((this.showLabels || p.id === this.selId) ? 76 : 20))
         .position({
-          x: p.x - (p.isHub ? 46 : ((this.showLabels || p.id === this.selId) ? 36 : 9)),
-          y: p.y - 6
+          x: p.x - (p.isHub ? 48 : ((this.showLabels || p.id === this.selId) ? 38 : 10)),
+          y: p.y - (p.isHub ? 22 : 14)
         })
         .onClick(() => {
           if (p.isHub) {
@@ -198,7 +252,12 @@ export struct GraphCanvas {
     .height(this.graphH)
     .clip(true)
     .borderRadius(16)
-    .backgroundColor('rgba(255, 250, 240, 0.5)')
+    .linearGradient({
+      angle: 135,
+      colors: this.dark
+        ? [['rgba(255, 248, 235, 0.05)', 0.0], ['rgba(255, 248, 235, 0.0)', 1.0]]
+        : [['rgba(255, 255, 255, 0.55)', 0.0], ['rgba(255, 246, 232, 0.30)', 1.0]]
+    })
     .onAreaChange((_old: Area, area: Area) => {
       const nw = Number(area.width);
       if (nw > 0 && Math.abs(nw - this.w) > 2) {

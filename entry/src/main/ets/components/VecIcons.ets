@@ -15,8 +15,15 @@ export struct VecIcon {
    * 其余图形已统一为实心块风格（墨量相当），无需补偿。
    */
   private optScale(): number {
+    // 光学归一：实心方块（book）视觉最重故缩小，人形天然窄故放大
     if (this.name === 'person') {
-      return 1.05;
+      return 1.08;
+    }
+    if (this.name === 'book') {
+      return 0.92;
+    }
+    if (this.name === 'compass') {
+      return 0.98;
     }
     return 1.0;
   }
@@ -53,7 +60,7 @@ export struct VecIcon {
           Circle({ width: 10, height: 10 })
             .fill(this.color)
             .translate({ y: -5.5 })
-          Path().commands('M4 21.5 C4 14.6 20 14.6 20 21.5 Z')
+          Path().commands('M3.2 21.5 C3.2 14.3 20.8 14.3 20.8 21.5 Z')
             .fill(this.color)
         } else if (this.name === 'doc') {
           Path().commands('M3.5 2.5 L14.8 2.5 L20.5 8.2 L20.5 21.5 L3.5 21.5 Z')

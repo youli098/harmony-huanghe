@@ -95,4 +95,8 @@ export class Motion {
   static readonly CURVE_SWEEP: Curve = Curve.EaseInOut;
   /** 导航活性指示形变 / 玻璃面状态切换 */
   static readonly MORPH: number = DUR_SMALL;
+  /** 点按回弹（松手段）：慢进慢出，iOS 式从容触感 */
+  static readonly TAP_OUT: number = 320;
+  /** 导航按压缩放（旧 0.90 回缩过狠显廉价） */
+  static readonly PRESS_SCALE_NAV: number = 0.93;
 }
