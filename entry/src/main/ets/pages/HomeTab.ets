@@ -3,6 +3,7 @@ import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon } from '../data/SiteIcon';
 import { MapWidget } from './MapWidget';
 import { Theme, AppBackground, RADIUS_MD, RADIUS_LG, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, glassSheenColors, isDark} from '../theme/Theme';
+import { Motion } from '../theme/Motion';
 import { SharedNav } from '../utils/SharedNav';
 
 /** 首页：hero + 黄河文化地图 + 全部遗址卡片流（毛玻璃） */
@@ -133,6 +134,18 @@ export struct HomeTab {
             .shadow(glassShadow(this.isDark))
             .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
             .id(`home_${s.id}`)
+            // 液态触感：按压回缩（只动 scale，GPU 合成层零重绘）
+            .stateStyles({
+              normal: {
+                .scale({ x: 1, y: 1 })
+              },
+              pressed: {
+                .scale({ x: Motion.PRESS_SCALE, y: Motion.PRESS_SCALE })
+              }
+            })
+            // 入场：淡入 + 上浮（iOS 式内容显影）
+            .transition(TransitionEffect.opacity(0.01).combine(TransitionEffect.translate({ y: 14 }))
+              .animation({ duration: Motion.DUR_SMALL, curve: Motion.CURVE_ENTER }))
             .onClick(() => {
               this.openDetail(s.id);
             })

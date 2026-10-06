@@ -222,6 +222,14 @@ export struct ExploreTab {
     .border({ width: 1, color: this.openMenu === id ? 'rgba(217, 119, 6, 0.45)' : palette(this.isDark).glassBorder })
     .shadow(glassShadow(this.isDark))
     .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
+    .stateStyles({
+      normal: {
+        .scale({ x: 1, y: 1 })
+      },
+      pressed: {
+        .scale({ x: Motion.PRESS_SOFT, y: Motion.PRESS_SOFT })
+      }
+    })
     .onClick(() => {
       this.openMenuAt(id);
     })
@@ -279,8 +287,9 @@ export struct ExploreTab {
     .height(this.menuH)
     .clip(true)
     .borderRadius(RADIUS_MD)
-    // 更透的毛玻璃：tint 压到 0.55，模糊半径加大，下层内容隐约可见
-    .backgroundEffect({ radius: 36, color: palette(this.isDark).glassColor, saturation: 1.9 })
+    // 更透的液态玻璃：tint 压到 0.55，模糊半径加大，下层内容隐约可见
+    .backgroundEffect({ radius: 36, color: palette(this.isDark).glassColor, saturation: 2.2 })
+    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
     .border({ width: 1, color: palette(this.isDark).glassColor })
     .shadow({ radius: 28, color: 'rgba(120, 80, 20, 0.20)', offsetX: 0, offsetY: 10 })
     .opacity(this.menuOpacity)
@@ -309,6 +318,7 @@ export struct ExploreTab {
             color: palette(this.isDark).inputBg,
             saturation: palette(this.isDark).saturation
           })
+          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
           .border({ width: 1, color: palette(this.isDark).glassBorder })
           .onChange((v: string) => {
             this.keyword = v;
@@ -407,6 +417,18 @@ export struct ExploreTab {
               .shadow(glassShadow(this.isDark))
               .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
               .id(`explore_${s.id}`)
+              // 液态触感：按压回缩（只动 scale，GPU 合成层零重绘）
+            .stateStyles({
+              normal: {
+                .scale({ x: 1, y: 1 })
+              },
+              pressed: {
+                .scale({ x: Motion.PRESS_SCALE, y: Motion.PRESS_SCALE })
+              }
+            })
+            // 入场：淡入 + 上浮
+            .transition(TransitionEffect.opacity(0.01).combine(TransitionEffect.translate({ y: 14 }))
+              .animation({ duration: Motion.DUR_SMALL, curve: Motion.CURVE_ENTER }))
               .onClick(() => {
                 this.openDetail(s.id);
               })

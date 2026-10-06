@@ -11,6 +11,7 @@ import { GraphCanvas, GNode } from '../components/GraphCanvas';
 import { siteIcon } from '../data/SiteIcon';
 import {
   Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, glassSheenColors, isDark } from '../theme/Theme';
+import { Motion } from '../theme/Motion';
 
 
 /** 按关系分组的节点列表（知识节点网络） */
@@ -1271,6 +1272,17 @@ export struct SiteDetail {
                       color: palette(this.isDark).glassColor,
                       saturation: palette(this.isDark).saturation
                     })
+                    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
+                    .stateStyles({
+                      normal: {
+                        .scale({ x: 1, y: 1 })
+                      },
+                      pressed: {
+                        .scale({ x: Motion.PRESS_SCALE, y: Motion.PRESS_SCALE })
+                      }
+                    })
+                    .transition(TransitionEffect.opacity(0.01).combine(TransitionEffect.translate({ y: 14 }))
+                      .animation({ duration: Motion.DUR_SMALL, curve: Motion.CURVE_ENTER }))
                     .border({ width: 1, color: palette(this.isDark).glassBorder })
                     .onClick(() => {
                       AppStorage.setOrCreate('navOverlaySite', r.id);

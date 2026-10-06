@@ -9,7 +9,7 @@ import { MineTab } from './MineTab';
 import { SiteDetail } from './SiteDetail';
 import { CityPage } from './CityPage';
 import {
-  Theme, initTheme, STATUS_BAR_PAD, palette, isDark} from '../theme/Theme';
+  Theme, initTheme, STATUS_BAR_PAD, palette, isDark, glassSheenColors, glassSweepColors} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
 
 /**
@@ -22,6 +22,8 @@ struct Index {
   @State loaded: boolean = false;
   @StorageLink('mainTab') tab: number = 0;
   @State pressTab: number = -1;
+  /** 液态流光条 x 位置（切 Tab 一次性扫过导航胶囊） */
+  @State sweepX: number = -220;
   @StorageLink('navOverlaySite') overlaySite: string = '';
   @StorageLink('navOverlayCity') overlayCity: string = '';
   @StorageLink('isDark') @Watch('onThemeTick') isDark: boolean = false;
@@ -88,6 +90,18 @@ struct Index {
     this.loaded = true;
   }
 
+  /** 一次性流光扫过：animateTo 平移出去，结束后 1ms 无声复位（裁切区内不可见） */
+  fireSweep(): void {
+    animateTo({ duration: Motion.SWEEP, curve: Motion.CURVE_SWEEP }, () => {
+      this.sweepX = 560;
+    });
+    setTimeout(() => {
+      animateTo({ duration: 1 }, () => {
+        this.sweepX = -220;
+      });
+    }, Motion.SWEEP + 30);
+  }
+
   @Builder
   navItem(icon: string, label: string, idx: number) {
     Column({ space: 1 }) {
@@ -117,6 +131,7 @@ struct Index {
     .onClick(() => {
       this.pressTab = idx;
       this.tab = idx;
+      this.fireSweep();
       setTimeout(() => {
         this.pressTab = -1;
       }, Motion.PRESS);
@@ -189,10 +204,20 @@ struct Index {
       .width('100%')
       .height('100%')
       .justifyContent(FlexAlign.SpaceEvenly)
+
+      // 液态流光：切 Tab 时高光扫过胶囊（translate 走 GPU 合成层，零重绘）
+      Column()
+        .width(90)
+        .height('140%')
+        .rotate({ angle: 18 })
+        .linearGradient({ angle: 90, colors: glassSweepColors(this.isDark) })
+        .translate({ x: this.sweepX })
+        .position({ x: -40, y: '-20%' })
     }
     .width('62%')
     .height(44)
     .borderRadius(22)
+    .clip(true)
     // 只用 backgroundEffect，不要再叠 backgroundColor——会把磨砂压成实色
     // 泛白修复：tint 更透，底下背景/字体透出=边缘折射感；
     // blur 不超过 28：过大在部分机型/模拟器会退化为纯色平涂（tint 色块）
@@ -201,13 +226,8 @@ struct Index {
       color: this.isDark ? 'rgba(52, 42, 34, 0.36)' : 'rgba(255, 250, 242, 0.26)',
       saturation: 2.0
     })
-    // 反光带：44vp 小高度上用长渐变过渡，短过渡会出横向条纹（banding）
-    .linearGradient({
-      angle: 180,
-      colors: this.isDark
-        ? [['rgba(253, 230, 138, 0.16)', 0.0], ['rgba(253, 230, 138, 0.05)', 0.35], ['rgba(0, 0, 0, 0)', 0.75]]
-        : [['rgba(255, 255, 255, 0.28)', 0.0], ['rgba(255, 255, 255, 0.06)', 0.35], ['rgba(255, 255, 255, 0)', 0.75]]
-    })
+    // 液态玻璃竖截面（上沿镜面 + 底缘折射亮线），44vp 小高度长渐变防 banding
+    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
     .border({ width: 1, color: palette(this.isDark).glassBorder })
     .shadow({
       radius: 16,

@@ -1,6 +1,7 @@
 import { Site } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
 import { siteIcon, typeFill } from '../data/SiteIcon';
+import { Motion } from '../theme/Motion';
 import {
   Theme, RADIUS_MD, RADIUS_LG, AppBackground, STATUS_BAR_PAD, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, glassSheenColors, isDark} from '../theme/Theme';
 
@@ -113,6 +114,18 @@ export struct CityPage {
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .shadow(glassShadow(this.isDark))
               .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
+              // 液态触感：按压回缩（只动 scale，GPU 合成层零重绘）
+            .stateStyles({
+              normal: {
+                .scale({ x: 1, y: 1 })
+              },
+              pressed: {
+                .scale({ x: Motion.PRESS_SCALE, y: Motion.PRESS_SCALE })
+              }
+            })
+            // 入场：淡入 + 上浮
+            .transition(TransitionEffect.opacity(0.01).combine(TransitionEffect.translate({ y: 14 }))
+              .animation({ duration: Motion.DUR_SMALL, curve: Motion.CURVE_ENTER }))
               .onClick(() => {
                 this.openDetail(s.id);
               })

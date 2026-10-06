@@ -68,8 +68,8 @@ const LIGHT: Palette = {
   scrim: 'rgba(60, 40, 10, 0.35)',
   navLine: 'rgba(255, 255, 255, 0.45)',
   ring: 'rgba(255, 255, 255, 0.8)',
-  blurRadius: 20,
-  saturation: 1.8,
+  blurRadius: 24,
+  saturation: 2.2,
 };
 
 const DARK: Palette = {
@@ -98,8 +98,8 @@ const DARK: Palette = {
   scrim: 'rgba(0, 0, 0, 0.55)',
   navLine: 'rgba(253, 230, 138, 0.55)',
   ring: 'rgba(245, 239, 230, 0.14)',
-  blurRadius: 24,
-  saturation: 1.8,
+  blurRadius: 28,
+  saturation: 2.2,
 };
 
 /** 组件内请用 palette(this.isDark)，保证 ArkUI 追踪 isDark 依赖并在切换时重算颜色 */
@@ -117,14 +117,37 @@ export function glassShadow(dark: boolean): ShadowOptions {
 }
 
 /**
- * 玻璃边缘反射（上沿反光带）：linearGradient 顶部亮带渐隐，
- * 叠在 backgroundEffect 磨砂层之上，模拟玻璃倒角的镜面反射。
+ * 液态玻璃竖截面（iOS 26 Liquid Glass 仿形）：一条 180° 渐变同时表达
+ *   上沿镜面高光 → 柔和衰减 → 中段纯净 → 下沿内辉光 → 底缘折射亮线
+ * 底缘亮线是「透镜感」的关键（光在玻璃下沿弯折），全站玻璃面统一走这里。
+ * ⚠️ banding 约束：相邻停点落差≤0.25，小高度面（44vp 导航）禁陡过渡。
  */
 export function glassSheenColors(dark: boolean): Array<[ResourceColor, number]> {
-  // 停点拉长（0.18/0.5）：陡过渡在小面积上会出 banding 条纹
   return dark
-    ? [['rgba(253, 230, 138, 0.18)', 0.0], ['rgba(253, 230, 138, 0.04)', 0.18], ['rgba(0, 0, 0, 0)', 0.5]]
-    : [['rgba(255, 255, 255, 0.34)', 0.0], ['rgba(255, 255, 255, 0.07)', 0.18], ['rgba(255, 255, 255, 0)', 0.5]];
+    ? [['rgba(253, 230, 138, 0.22)', 0.0],
+       ['rgba(253, 230, 138, 0.06)', 0.20],
+       ['rgba(0, 0, 0, 0)', 0.50],
+       ['rgba(0, 0, 0, 0)', 0.68],
+       ['rgba(253, 230, 138, 0.08)', 0.88],
+       ['rgba(255, 244, 205, 0.22)', 1.0]]
+    : [['rgba(255, 255, 255, 0.42)', 0.0],
+       ['rgba(255, 255, 255, 0.11)', 0.20],
+       ['rgba(255, 255, 255, 0)', 0.50],
+       ['rgba(255, 255, 255, 0)', 0.68],
+       ['rgba(255, 236, 200, 0.13)', 0.88],
+       ['rgba(255, 255, 255, 0.34)', 1.0]];
+}
+
+/** 无 sheen 的玻璃面（输入框/下拉面板）补液态截面时用同一配方 */
+export function glassLiquidColors(dark: boolean): Array<[ResourceColor, number]> {
+  return glassSheenColors(dark);
+}
+
+/** 高光扫过条（液态流光）：窄白渐变条，translate 平移即「光在玻璃上流过」 */
+export function glassSweepColors(dark: boolean): Array<[ResourceColor, number]> {
+  return dark
+    ? [['rgba(253, 230, 138, 0)', 0.0], ['rgba(253, 230, 138, 0.16)', 0.5], ['rgba(253, 230, 138, 0)', 1.0]]
+    : [['rgba(255, 255, 255, 0)', 0.0], ['rgba(255, 255, 255, 0.30)', 0.5], ['rgba(255, 255, 255, 0)', 1.0]];
 }
 
 export function isDark(): boolean {
@@ -161,13 +184,13 @@ export class Theme {
   static get navLine(): string { return P().navLine; }
   static get ring(): string { return P().ring; }
 
-  /** backdrop-filter blur：参考卡片 20px / 暗色略强 */
+  /** backdrop-filter blur：液态玻璃 24px / 暗色 28（>28 部分机型退化平涂，勿超） */
   static get blurRadius(): number {
-    return isDark() ? 24 : 20;
+    return isDark() ? 28 : 24;
   }
-  /** saturate：参考 180% */
+  /** saturate：液态玻璃 220%（色彩鲜活度是 iOS 26 玻璃的识别点） */
   static get saturation(): number {
-    return isDark() ? 1.8 : 1.8;
+    return 2.2;
   }
   static get glassShadow(): ShadowOptions {
     return {

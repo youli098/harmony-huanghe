@@ -561,6 +561,7 @@ export struct NotesTab {
                 color: palette(this.isDark).glassColor,
                 saturation: palette(this.isDark).saturation
               })
+    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
     .border({ width: 1, color: palette(this.isDark).glassBorder })
   }
 
@@ -682,6 +683,16 @@ export struct NotesTab {
     .border({ width: 1, color: palette(this.isDark).glassBorder })
     .shadow(glassShadow(this.isDark))
     .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
+    .stateStyles({
+      normal: {
+        .scale({ x: 1, y: 1 })
+      },
+      pressed: {
+        .scale({ x: Motion.PRESS_SCALE, y: Motion.PRESS_SCALE })
+      }
+    })
+    .transition(TransitionEffect.opacity(0.01).combine(TransitionEffect.translate({ y: 14 }))
+      .animation({ duration: Motion.DUR_SMALL, curve: Motion.CURVE_ENTER }))
   }
 
   // ===== 玻璃下拉面板（与 ExploreTab 同一套：触发器实测坐标 + 根 Stack 顶层挂面板）=====
@@ -870,8 +881,9 @@ export struct NotesTab {
     .height(this.menuH)
     .clip(true)
     .borderRadius(RADIUS_MD)
-    // 更透的毛玻璃：大模糊半径，下层内容隐约可见
-    .backgroundEffect({ radius: 36, color: palette(this.isDark).glassColor, saturation: 1.9 })
+    // 更透的液态玻璃：大模糊半径，下层内容隐约可见
+    .backgroundEffect({ radius: 36, color: palette(this.isDark).glassColor, saturation: 2.2 })
+    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
     .border({ width: 1, color: palette(this.isDark).glassColor })
     .shadow({ radius: 28, color: 'rgba(120, 80, 20, 0.20)', offsetX: 0, offsetY: 10 })
     .opacity(this.menuOpacity)
@@ -1016,6 +1028,7 @@ export struct NotesTab {
               color: palette(this.isDark).glassColor,
               saturation: palette(this.isDark).saturation
             })
+            .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
             .border({ width: 1, color: palette(this.isDark).glassBorder })
             .borderRadius(14)
             .margin({ bottom: 6 })
@@ -1211,6 +1224,17 @@ export struct NotesTab {
                 color: palette(this.isDark).glassColor,
                 saturation: palette(this.isDark).saturation
               })
+                .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
+                .stateStyles({
+                  normal: {
+                    .scale({ x: 1, y: 1 })
+                  },
+                  pressed: {
+                    .scale({ x: Motion.PRESS_SCALE, y: Motion.PRESS_SCALE })
+                  }
+                })
+                .transition(TransitionEffect.opacity(0.01).combine(TransitionEffect.translate({ y: 14 }))
+                  .animation({ duration: Motion.DUR_SMALL, curve: Motion.CURVE_ENTER }))
                 .border({ width: 1, color: palette(this.isDark).glassBorder })
               }, (d: DocEntry) => `${d.siteId}_${d.ts}`)
             }
@@ -1273,6 +1297,7 @@ export struct NotesTab {
                 color: palette(this.isDark).glassColor,
                 saturation: palette(this.isDark).saturation
               })
+              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .borderRadius(RADIUS_MD)
               .width('100%')

@@ -79,4 +79,20 @@ export class Motion {
   static readonly POP_EXIT: number = DUR_SMALL;
   /** 按压反馈 */
   static readonly PRESS: number = DUR_MICRO;
+
+  // ===== 液态玻璃微交互（iOS 26 风）=====
+  /**
+   * 性能红线（液态玻璃动效全站遵守）：
+   * 只动 transform / opacity / shadow —— 它们走 GPU 合成层；
+   * 严禁动画 backgroundEffect / blur / 模糊半径 / tint（重绘即掉帧，见 07-18 画布事故）。
+   */
+  /** 按压缩放：玻璃面回缩 0.965（iOS 触感），松手回弹走 CURVE_ENTER */
+  static readonly PRESS_SCALE: number = 0.965;
+  /** 悬停/预按（大卡）轻压缩放 */
+  static readonly PRESS_SOFT: number = 0.985;
+  /** 高光扫过（流光）一次性时长 */
+  static readonly SWEEP: number = 720;
+  static readonly CURVE_SWEEP: Curve = Curve.EaseInOut;
+  /** 导航活性指示形变 / 玻璃面状态切换 */
+  static readonly MORPH: number = DUR_SMALL;
 }
