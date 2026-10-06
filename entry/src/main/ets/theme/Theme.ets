@@ -251,30 +251,46 @@ export struct AppBackground {
 
   build() {
     Stack() {
+      // 基底：夕照渐变（上浅下暖，155° 斜向流动，告别三段式平板）
       Column()
         .width('100%').height('100%')
         .linearGradient({
-          angle: 165,
-          colors: [[palette(this.dark).bg, 0], [palette(this.dark).bg2, 0.5], [palette(this.dark).bg3, 1]]
+          angle: 155,
+          colors: this.dark
+            ? [['#1A1613', 0], ['#221D19', 0.45], ['#2B2420', 0.8], ['#332B23', 1]]
+            : [['#FFFCF7', 0], ['#FFF6EA', 0.45], ['#FDEBD3', 0.8], ['#F7DFBE', 1]]
         })
+      // 极光暖斑：radialGradient 渐隐（零模糊开销；旧版三颗 blur(70) 大圆有 banding 风险）
       Column()
-        .width(460).height(460).borderRadius(230)
-        .backgroundColor('#F59E0B')
-        .opacity(this.dark ? 0.26 : 0.30)
-        .blur(70)
-        .position({ x: 200, y: -180 })
+        .width(560).height(560)
+        .radialGradient({
+          center: ['50%', '50%'],
+          radius: '50%',
+          colors: this.dark
+            ? [['rgba(245, 185, 66, 0.10)', 0], ['rgba(245, 185, 66, 0)', 1]]
+            : [['rgba(245, 165, 74, 0.20)', 0], ['rgba(245, 165, 74, 0)', 1]]
+        })
+        .position({ x: 150, y: -230 })
       Column()
-        .width(320).height(320).borderRadius(160)
-        .backgroundColor('#D97706')
-        .opacity(this.dark ? 0.22 : 0.22)
-        .blur(64)
-        .position({ x: -90, y: 10 })
+        .width(480).height(480)
+        .radialGradient({
+          center: ['50%', '50%'],
+          radius: '50%',
+          colors: this.dark
+            ? [['rgba(180, 83, 9, 0.12)', 0], ['rgba(180, 83, 9, 0)', 1]]
+            : [['rgba(248, 200, 154, 0.22)', 0], ['rgba(248, 200, 154, 0)', 1]]
+        })
+        .position({ x: -170, y: 60 })
       Column()
-        .width(280).height(280).borderRadius(140)
-        .backgroundColor('#FCD34D')
-        .opacity(this.dark ? 0.18 : 0.22)
-        .blur(56)
-        .position({ x: 150, y: 460 })
+        .width(540).height(540)
+        .radialGradient({
+          center: ['50%', '50%'],
+          radius: '50%',
+          colors: this.dark
+            ? [['rgba(255, 217, 122, 0.07)', 0], ['rgba(255, 217, 122, 0)', 1]]
+            : [['rgba(251, 217, 138, 0.20)', 0], ['rgba(251, 217, 138, 0)', 1]]
+        })
+        .position({ x: 70, y: 430 })
     }
     .width('100%').height('100%')
     .clip(true)
