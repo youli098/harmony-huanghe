@@ -223,8 +223,8 @@ struct Index {
     // blur 不超过 28：过大在部分机型/模拟器会退化为纯色平涂（tint 色块）
     .backgroundEffect({
       radius: 28,
-      color: this.isDark ? 'rgba(52, 42, 34, 0.36)' : 'rgba(255, 250, 242, 0.26)',
-      saturation: 2.0
+      color: this.isDark ? 'rgba(255, 248, 235, 0.14)' : 'rgba(255, 255, 255, 0.14)',
+      saturation: 2.2
     })
     // 液态玻璃竖截面（上沿镜面 + 底缘折射亮线），44vp 小高度长渐变防 banding
     .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })

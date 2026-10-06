@@ -74,9 +74,9 @@ const LIGHT: Palette = {
 
 const DARK: Palette = {
   // 「墨金」深夜主题：深暖石色打底（低饱和，去泥棕），金色只做点睛
-  bg: '#1C1815',
-  bg2: '#241F1A',
-  bg3: '#2E2721',
+  bg: '#2B2420',
+  bg2: '#352D26',
+  bg3: '#3E352B',
   text: '#F4EEE3',
   text2: '#C2B6A4',
   text3: '#8E8272',
@@ -257,7 +257,7 @@ export struct AppBackground {
         .linearGradient({
           angle: 155,
           colors: this.dark
-            ? [['#1A1613', 0], ['#221D19', 0.45], ['#2B2420', 0.8], ['#332B23', 1]]
+            ? [['#2B2420', 0], ['#352D26', 0.45], ['#3E352B', 0.8], ['#463A2E', 1]]
             : [['#FFFCF7', 0], ['#FFF6EA', 0.45], ['#FDEBD3', 0.8], ['#F7DFBE', 1]]
         })
       // 极光暖斑：radialGradient 渐隐（零模糊开销；旧版三颗 blur(70) 大圆有 banding 风险）
@@ -267,7 +267,7 @@ export struct AppBackground {
           center: ['50%', '50%'],
           radius: '50%',
           colors: this.dark
-            ? [['rgba(245, 185, 66, 0.10)', 0], ['rgba(245, 185, 66, 0)', 1]]
+            ? [['rgba(245, 185, 66, 0.18)', 0], ['rgba(245, 185, 66, 0)', 1]]
             : [['rgba(245, 165, 74, 0.20)', 0], ['rgba(245, 165, 74, 0)', 1]]
         })
         .position({ x: 150, y: -230 })
@@ -277,7 +277,7 @@ export struct AppBackground {
           center: ['50%', '50%'],
           radius: '50%',
           colors: this.dark
-            ? [['rgba(180, 83, 9, 0.12)', 0], ['rgba(180, 83, 9, 0)', 1]]
+            ? [['rgba(212, 120, 40, 0.20)', 0], ['rgba(212, 120, 40, 0)', 1]]
             : [['rgba(248, 200, 154, 0.22)', 0], ['rgba(248, 200, 154, 0)', 1]]
         })
         .position({ x: -170, y: 60 })
@@ -287,7 +287,7 @@ export struct AppBackground {
           center: ['50%', '50%'],
           radius: '50%',
           colors: this.dark
-            ? [['rgba(255, 217, 122, 0.07)', 0], ['rgba(255, 217, 122, 0)', 1]]
+            ? [['rgba(255, 217, 122, 0.14)', 0], ['rgba(255, 217, 122, 0)', 1]]
             : [['rgba(251, 217, 138, 0.20)', 0], ['rgba(251, 217, 138, 0)', 1]]
         })
         .position({ x: 70, y: 430 })

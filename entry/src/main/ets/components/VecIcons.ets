@@ -15,15 +15,17 @@ export struct VecIcon {
    * 其余图形已统一为实心块风格（墨量相当），无需补偿。
    */
   private optScale(): number {
-    // 光学归一：实心方块（book）视觉最重故缩小，人形天然窄故放大
+    // 光学归一（2026-10 二次校准）：四个导航图标视觉外框统一到 ~18-19。
+    // home 19x19 实心为基准；圆盘（compass）同尺寸看起来更大故 -6%；
+    // 实心方块（book）-3%；人形轮廓按身高对齐 home。
     if (this.name === 'person') {
-      return 1.08;
+      return 0.97;
     }
     if (this.name === 'book') {
-      return 0.92;
+      return 0.97;
     }
     if (this.name === 'compass') {
-      return 0.98;
+      return 0.94;
     }
     return 1.0;
   }
