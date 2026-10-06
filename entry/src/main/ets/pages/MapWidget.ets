@@ -68,6 +68,13 @@ export struct MapWidget {
         .objectFit(ImageFit.Cover)
         .shadow({ radius: 14, color: 'rgba(140, 90, 20, 0.18)', offsetX: 0, offsetY: 4 })
 
+      // 深夜模式：底图压暗罩（浅色插画在暗底上过刺眼，与烟熏玻璃冲突）
+      Column()
+        .width('100%')
+        .aspectRatio(1.18)
+        .borderRadius(MAP_RADIUS)
+        .backgroundColor(this.isDark ? 'rgba(28, 21, 15, 0.42)' : 'rgba(0, 0, 0, 0)')
+
       ForEach(CITY_POINTS, (c: CityPoint) => {
         Stack({ alignContent: Alignment.Center }) {
           Circle({ width: 24, height: 24 })

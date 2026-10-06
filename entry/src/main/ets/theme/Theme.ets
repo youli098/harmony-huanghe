@@ -57,14 +57,14 @@ const LIGHT: Palette = {
   iconPlate: '#FFE3B3',
   iconInk: '#5B4222',
   // 参考 .glass --glass-bg
-  glassColor: 'rgba(255, 255, 255, 0.52)',
+  glassColor: 'rgba(255, 255, 255, 0.60)',
   navGlass: 'rgba(255, 255, 255, 0.45)',
-  glassBorder: 'rgba(255, 255, 255, 0.82)',
+  glassBorder: 'rgba(178, 118, 56, 0.78)',
   glassHighlight: 'rgba(255, 255, 255, 0.85)',
   cardFill: 'rgba(255, 255, 255, 0.58)',
   sheetBg: 'rgba(255, 252, 246, 0.97)',
-  shadow: 'rgba(217, 119, 6, 0.18)',
-  inputBg: 'rgba(255, 255, 255, 0.72)',
+  shadow: 'rgba(217, 119, 6, 0.30)',
+  inputBg: 'rgba(255, 255, 255, 0.55)',
   scrim: 'rgba(60, 40, 10, 0.35)',
   navLine: 'rgba(255, 255, 255, 0.45)',
   ring: 'rgba(255, 255, 255, 0.8)',
@@ -110,12 +110,10 @@ export function palette(dark: boolean): Palette {
 }
 
 export function glassShadow(dark: boolean): ShadowOptions {
-  return {
-    radius: 32,
-    color: palette(dark).shadow,
-    offsetX: 0,
-    offsetY: 8
-  };
+  // 紧实接触影（SDK shadow 不支持数组）：小半径 + 高浓度 = 浅底上也能读出「浮起」
+  return dark
+    ? { radius: 16, color: 'rgba(0, 0, 0, 0.46)', offsetX: 0, offsetY: 7 }
+    : { radius: 16, color: 'rgba(140, 88, 30, 0.32)', offsetX: 0, offsetY: 7 };
 }
 
 /**
@@ -136,8 +134,8 @@ export function glassSheenColors(dark: boolean): Array<[ResourceColor, number]> 
        ['rgba(255, 255, 255, 0.18)', 0.20],
        ['rgba(255, 255, 255, 0)', 0.50],
        ['rgba(255, 255, 255, 0)', 0.66],
-       ['rgba(255, 232, 190, 0.22)', 0.87],
-       ['rgba(255, 255, 255, 0.52)', 1.0]];
+       ['rgba(222, 158, 82, 0.26)', 0.87],
+       ['rgba(255, 255, 255, 0.55)', 1.0]];
 }
 
 /** 无 sheen 的玻璃面（输入框/下拉面板）补液态截面时用同一配方 */
@@ -195,12 +193,7 @@ export class Theme {
     return 2.2;
   }
   static get glassShadow(): ShadowOptions {
-    return {
-      radius: 32,
-      color: P().shadow,
-      offsetX: 0,
-      offsetY: 8
-    };
+    return glassShadow(isDark());
   }
 }
 

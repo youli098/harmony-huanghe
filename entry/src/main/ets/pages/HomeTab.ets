@@ -101,6 +101,7 @@ export struct HomeTab {
                 Text(s.summary)
                   .fontSize(12)
                   .fontColor(palette(this.isDark).text2)
+                  .lineHeight(18)
                   .maxLines(2)
                   .textOverflow({ overflow: TextOverflow.Ellipsis })
                   .width('100%')

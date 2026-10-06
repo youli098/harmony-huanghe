@@ -690,7 +690,7 @@ export struct MineTab {
                 .onClick(() => {
                   this.onBackup();
                 })
-              Button('从备份恢复（合并覆盖）')
+              Button('恢复备份（合并）')
                 .layoutWeight(1)
                 .height(34)
                 .fontSize(12)
