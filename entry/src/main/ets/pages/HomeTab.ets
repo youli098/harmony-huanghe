@@ -37,7 +37,7 @@ export struct HomeTab {
     Stack() {
       AppBackground()
       Scroll() {
-        Column({ space: 14 }) {
+        Column({ space: 3 }) {
           Column({ space: 6 }) {
             Text('申忆')
               .fontSize(32)
@@ -64,13 +64,21 @@ export struct HomeTab {
                 Row({ space: 12 }) {
                   Stack({ alignContent: Alignment.Center }) {
                     Text(siteIcon(s.id))
-                      .fontSize(24)
-                      .fontColor(palette(this.isDark).iconInk)
+                      .fontSize(26)
+                      .fontWeight(FontWeight.Bold)
+                      .fontColor(this.isDark ? '#FFE7B3' : '#8A5A1D')
                   }
                   .width(50)
                   .height(50)
                   .borderRadius(RADIUS_MD)
-                  .backgroundColor(palette(this.isDark).iconPlate)
+                  .linearGradient({
+                    angle: 135,
+                    colors: this.isDark
+                      ? [['#5A462E', 0], ['#3E3022', 1]]
+                      : [['#FFE8BE', 0], ['#F0BC72', 1]]
+                  })
+                  .border({ width: 1.5, color: this.isDark ? 'rgba(255, 231, 179, 0.45)' : 'rgba(255, 255, 255, 0.85)' })
+                  .shadow({ radius: 6, color: this.isDark ? 'rgba(0, 0, 0, 0.35)' : 'rgba(150, 95, 30, 0.25)', offsetX: 0, offsetY: 2 })
 
                   Column({ space: 4 }) {
                     Row({ space: 6 }) {
@@ -109,20 +117,6 @@ export struct HomeTab {
               .alignItems(HorizontalAlign.Start)
               .width('100%')
               .padding(14)
-
-              // 上沿反光线（玻璃受光面）
-              Column()
-                .width('70%')
-                .height(1.2)
-                .linearGradient({
-                  angle: 90,
-                  colors: [
-                    ['rgba(255,255,255,0)', 0],
-                    [palette(this.isDark).glassHighlight, 0.5],
-                    ['rgba(255,255,255,0)', 1]
-                  ]
-                })
-                .position({ x: '15%', y: 0.5 })
             }
             .width('100%')
             .borderRadius(RADIUS_LG)
@@ -131,10 +125,9 @@ export struct HomeTab {
               color: this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor,
               saturation: palette(this.isDark).saturation
             })
-            .border({ width: 1, color: palette(this.isDark).glassHighlight })
+            .border({ width: 1, color: 'rgba(255,255,255,0)' })
             .shadow(glassShadow(this.isDark))
-            .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-            .id(`home_${s.id}`)
+                        .id(`home_${s.id}`)
             // 液态触感：按压回缩（只动 scale，GPU 合成层零重绘）
             .stateStyles({
               normal: {

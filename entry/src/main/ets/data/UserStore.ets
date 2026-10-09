@@ -108,6 +108,7 @@ export interface ProfileEntry {
   avatar: string;
   nickname: string;
   motto: string;
+  avatarImg?: string;
   ts: number;
 }
 
@@ -877,9 +878,9 @@ export class UserStore {
   }
 
   // ===== 个人资料（头像/昵称/签名，随分布式库跨设备同步）=====
-  async saveProfile(avatar: string, nickname: string, motto: string): Promise<void> {
+  async saveProfile(avatar: string, nickname: string, motto: string, avatarImg?: string): Promise<void> {
     const store = this.assertReady();
-    const p: ProfileEntry = { avatar: avatar, nickname: nickname, motto: motto, ts: Date.now() };
+    const p: ProfileEntry = { avatar: avatar, nickname: nickname, motto: motto, avatarImg: avatarImg, ts: Date.now() };
     await this.putAndCache('profile:local', JSON.stringify(p));
     this.triggerSync();
   }

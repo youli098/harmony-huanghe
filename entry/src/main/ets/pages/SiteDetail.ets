@@ -608,8 +608,7 @@ export struct SiteDetail {
               })
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .shadow(glassShadow(this.isDark))
-              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-
+              
               // 收藏 · 笔记：标签 + 写笔记 + 本遗址笔记列表，合成一块
               Column({ space: 10 }) {
                 Row() {
@@ -842,8 +841,7 @@ export struct SiteDetail {
               })
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .shadow(glassShadow(this.isDark))
-              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-
+              
               // 图文介绍（每处遗址唯一插画 + 正文；插画按 site id 在 rawfile 懒加载）
               Column({ space: 10 }) {
                 this.sectionTitle('图文介绍')
@@ -871,8 +869,7 @@ export struct SiteDetail {
               })
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .shadow(glassShadow(this.isDark))
-              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-
+              
               // 考古发现
               if (this.site.discovery.length > 0) {
                 Column({ space: 6 }) {
@@ -1220,7 +1217,13 @@ export struct SiteDetail {
                       .width(48)
                       .height(48)
                       .borderRadius(14)
-                      .backgroundColor(palette(this.isDark).iconPlate)
+                      .linearGradient({
+                        angle: 135,
+                        colors: this.isDark
+                          ? [['#5A462E', 0], ['#3E3022', 1]]
+                          : [['#FFE8BE', 0], ['#F0BC72', 1]]
+                      })
+                      .border({ width: 1.5, color: this.isDark ? 'rgba(255, 231, 179, 0.45)' : 'rgba(255, 255, 255, 0.85)' })
 
                       Column({ space: 3 }) {
                         Text(r.name)
@@ -1273,8 +1276,7 @@ export struct SiteDetail {
                       color: palette(this.isDark).glassColor,
                       saturation: palette(this.isDark).saturation
                     })
-                    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-                    .stateStyles({
+                                        .stateStyles({
                       normal: {
                         .scale({ x: 1, y: 1 })
                       },

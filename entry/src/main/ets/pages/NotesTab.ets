@@ -561,8 +561,7 @@ export struct NotesTab {
                 color: palette(this.isDark).glassColor,
                 saturation: palette(this.isDark).saturation
               })
-    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-    .border({ width: 1, color: palette(this.isDark).glassBorder })
+        .border({ width: 1, color: palette(this.isDark).glassBorder })
   }
 
   @Builder
@@ -682,8 +681,7 @@ export struct NotesTab {
               })
     .border({ width: 1, color: palette(this.isDark).glassBorder })
     .shadow(glassShadow(this.isDark))
-    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-    .stateStyles({
+        .stateStyles({
       normal: {
         .scale({ x: 1, y: 1 })
       },
@@ -883,8 +881,7 @@ export struct NotesTab {
     .borderRadius(RADIUS_MD)
     // 更透的液态玻璃：大模糊半径，下层内容隐约可见
     .backgroundEffect({ radius: 36, color: palette(this.isDark).glassColor, saturation: 2.2 })
-    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-    .border({ width: 1, color: palette(this.isDark).glassColor })
+        .border({ width: 1, color: palette(this.isDark).glassColor })
     .shadow({ radius: 28, color: 'rgba(120, 80, 20, 0.20)', offsetX: 0, offsetY: 10 })
     .opacity(this.menuOpacity)
     .position({ x: this.popupX, y: this.popupY })
@@ -934,8 +931,7 @@ export struct NotesTab {
             color: palette(this.isDark).inputBg,
             saturation: palette(this.isDark).saturation
           })
-          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-          .border({ width: 1, color: palette(this.isDark).glassBorder })
+                    .border({ width: 1, color: palette(this.isDark).glassBorder })
           .onChange((v: string) => {
             this.keyword = v;
           })
@@ -1035,8 +1031,7 @@ export struct NotesTab {
               color: palette(this.isDark).glassColor,
               saturation: palette(this.isDark).saturation
             })
-            .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-            .border({ width: 1, color: palette(this.isDark).glassBorder })
+                        .border({ width: 1, color: palette(this.isDark).glassBorder })
             .borderRadius(14)
             .margin({ bottom: 6 })
           }
@@ -1231,8 +1226,7 @@ export struct NotesTab {
                 color: palette(this.isDark).glassColor,
                 saturation: palette(this.isDark).saturation
               })
-                .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-                .stateStyles({
+                                .stateStyles({
                   normal: {
                     .scale({ x: 1, y: 1 })
                   },
@@ -1304,8 +1298,7 @@ export struct NotesTab {
                 color: palette(this.isDark).glassColor,
                 saturation: palette(this.isDark).saturation
               })
-              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-              .border({ width: 1, color: palette(this.isDark).glassBorder })
+                            .border({ width: 1, color: palette(this.isDark).glassBorder })
               .borderRadius(RADIUS_MD)
               .width('100%')
             } else {
@@ -1431,8 +1424,7 @@ export struct NotesTab {
             color: palette(this.isDark).glassColor,
             saturation: palette(this.isDark).saturation
           })
-          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-          .border({ width: 1, color: palette(this.isDark).glassBorder })
+                    .border({ width: 1, color: palette(this.isDark).glassBorder })
           // 避让悬浮导航胶囊（胶囊高 44 + bottom margin 14），不再与导航重合
           .margin({ bottom: NAV_SHEET_GAP })
           // 澎湃弹层：从底部上浮 + 轻缩放展开
@@ -1487,8 +1479,7 @@ export struct NotesTab {
             color: palette(this.isDark).glassColor,
             saturation: palette(this.isDark).saturation
           })
-          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-          .border({ width: 1, color: palette(this.isDark).glassBorder })
+                    .border({ width: 1, color: palette(this.isDark).glassBorder })
           .margin({ left: 16, right: 16, bottom: 78 })
         }
         .width('100%')

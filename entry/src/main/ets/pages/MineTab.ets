@@ -1,4 +1,6 @@
 import { FavEntry, NoteEntry, CoEditEntry, BackupPackage, ProfileEntry, ConflictRecord, userStore } from '../data/UserStore';
+import { photoAccessHelper } from '@kit.MediaLibraryKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
 import { SiteRepository } from '../data/SiteRepository';
 import { ContentRef, ContentKind, Site } from '../model/Site';
 import { GraphCanvas, GNode } from '../components/GraphCanvas';
@@ -35,6 +37,7 @@ export struct MineTab {
   @State coSortBy: string = 'time';
   // 个人资料（可编辑，随分布式库跨设备同步）
   @State avatar: string = '🏺';
+  @State avatarImg: string = '';
   @State nickname: string = '黄河文化探索者';
   @State motto: string = '把黄河装进记忆，把记忆带到每台设备';
   @State profileOpen: boolean = false;
@@ -109,6 +112,7 @@ export struct MineTab {
     const p: ProfileEntry | null = await userStore.getProfile();
     if (p) {
       this.avatar = p.avatar;
+      this.avatarImg = p.avatarImg ?? '';
       this.nickname = p.nickname;
       this.motto = p.motto;
     }
@@ -153,11 +157,37 @@ export struct MineTab {
     }, Motion.POP_EXIT);
   }
 
+  /** 从相册自主上传头像（系统 PhotoViewPicker，无需权限） */
+  async pickAvatar(): Promise<void> {
+    try {
+      const picker = new photoAccessHelper.PhotoViewPicker();
+      const res = await picker.select({
+        MIMEType: photoAccessHelper.PhotoViewMIMETypes.IMAGE_TYPE,
+        maxSelectNumber: 1
+      });
+      if (!res || res.photoUris.length === 0) {
+        return;
+      }
+      const st = fs.statSync(res.photoUris[0]);
+      const src = fs.openSync(res.photoUris[0], fs.OpenMode.READ_ONLY);
+      const buf = new ArrayBuffer(st.size);
+      fs.readSync(src.fd, buf);
+      fs.closeSync(src);
+      const dest = `${getContext(this).filesDir}/avatar_${Date.now()}.img`;
+      const dst = fs.openSync(dest, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY);
+      fs.writeSync(dst.fd, buf);
+      fs.closeSync(dst);
+      this.avatarImg = dest;
+    } catch {
+      console.error('pickAvatar failed');
+    }
+  }
+
   /** 保存个人资料：写入 KVStore 后 autoSync 推到其他设备 */
   async saveProfile(): Promise<void> {
     const name: string = this.editNickname.trim().length > 0 ? this.editNickname.trim() : this.nickname;
     const motto: string = this.editMotto.trim();
-    await userStore.saveProfile(this.avatar, name, motto);
+    await userStore.saveProfile(this.avatar, name, motto, this.avatarImg);
     this.closeProfileSheet();
     await this.loadAsync();
   }
@@ -343,8 +373,16 @@ export struct MineTab {
           Row({ space: 14 }) {
             // 头像（琥珀金渐变底 + 可编辑 emoji 标志物）
             Column() {
-              Text(this.avatar)
-                .fontSize(26)
+              if (this.avatarImg.length > 0) {
+                Image(this.avatarImg)
+                  .width(60)
+                  .height(60)
+                  .objectFit(ImageFit.Cover)
+                  .borderRadius(30)
+              } else {
+                Text(this.avatar)
+                  .fontSize(26)
+              }
             }
             .width(60)
             .height(60)
@@ -394,8 +432,7 @@ export struct MineTab {
           })
           .border({ width: 1, color: palette(this.isDark).glassBorder })
           .shadow(glassShadow(this.isDark))
-          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-
+          
           // ===== 显示设置：深夜模式 =====
           Row({ space: 12 }) {
             Text(this.isDark ? '🌙' : '☀️')
@@ -432,8 +469,7 @@ export struct MineTab {
           })
           .border({ width: 1, color: palette(this.isDark).glassBorder })
           .shadow(glassShadow(this.isDark))
-          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-
+          
           // ===== 数据统计 + 同步状态 =====
           Row({ space: 10 }) {
             Column({ space: 2 }) {
@@ -653,8 +689,7 @@ export struct MineTab {
           .backgroundColor(palette(this.isDark).cardFill)
           .border({ width: 1, color: palette(this.isDark).glassBorder })
           .shadow(glassShadow(this.isDark))
-          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-
+          
           // ===== 分布式备份与恢复（加分项）=====
           Column({ space: 10 }) {
             Row({ space: 8 }) {
@@ -934,8 +969,7 @@ export struct MineTab {
             color: palette(this.isDark).glassColor,
             saturation: palette(this.isDark).saturation
           })
-          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-          .border({ width: 1, color: palette(this.isDark).glassBorder })
+                    .border({ width: 1, color: palette(this.isDark).glassBorder })
 
           // ===== 关于 =====
           Text('申忆 v1.0 · 基于开源鸿蒙 OpenHarmony 构建 · 分布式数据多端同步')
@@ -993,6 +1027,16 @@ export struct MineTab {
                     this.avatar = a;
                   })
               }, (a: string) => a)
+              Text('📷 上传照片')
+                .fontSize(13)
+                .fontColor(palette(this.isDark).primary)
+                .backgroundColor(palette(this.isDark).glassColor)
+                .borderRadius(12)
+                .padding({ left: 12, right: 12, top: 8, bottom: 8 })
+                .margin({ top: 8 })
+                .onClick(() => {
+                  this.pickAvatar();
+                })
             }
             .width('100%')
 
@@ -1052,8 +1096,7 @@ export struct MineTab {
             color: palette(this.isDark).glassColor,
             saturation: palette(this.isDark).saturation
           })
-          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-          .border({ width: 1, color: palette(this.isDark).glassBorder })
+                    .border({ width: 1, color: palette(this.isDark).glassBorder })
           // 避让悬浮导航胶囊，不与其重合
           .margin({ bottom: NAV_SHEET_GAP })
           .opacity(this.sheetIn)

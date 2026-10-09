@@ -113,8 +113,7 @@ export struct CityPage {
               })
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .shadow(glassShadow(this.isDark))
-              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-              // 液态触感：按压回缩（只动 scale，GPU 合成层零重绘）
+                            // 液态触感：按压回缩（只动 scale，GPU 合成层零重绘）
             .stateStyles({
               normal: {
                 .scale({ x: 1, y: 1 })

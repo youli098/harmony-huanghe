@@ -1,7 +1,8 @@
 /**
  * 矢量自绘图标（零字体依赖）。
- * 替代 emoji：真机/投影/评委设备上渲染完全一致，不赌 sys.symbol 命名。
- * 全部图形在 24×24 坐标系内用 Path/Circle 绘制，整体等比缩放到 size。
+ * 2026-10 四次重绘：圆头线条精致风（Feather/Phosphor 系）——
+ *   LineCap/LineJoin 全 Round、笔画 2.2/1.8、外框统一 17(3.5-20.5)、
+ *   几何饱满圆润（平头尖角=呆板，圆头=精致，这是前三版丑的根源）。
  */
 @Component
 export struct VecIcon {
@@ -10,87 +11,63 @@ export struct VecIcon {
   iconSize: number = 20;
   color: string = '#000000';
 
-  /**
-   * 光学尺寸补偿：仅人形保留小幅放大（头部+肩线天然偏轻），
-   * 其余图形已统一为实心块风格（墨量相当），无需补偿。
-   */
-  private optScale(): number {
-    // 光学归一（2026-10 二次校准）：四个导航图标视觉外框统一到 ~18-19。
-    // home 19x19 实心为基准；圆盘（compass）同尺寸看起来更大故 -6%；
-    // 实心方块（book）-3%；人形轮廓按身高对齐 home。
-    if (this.name === 'person') {
-      return 0.97;
-    }
-    if (this.name === 'book') {
-      return 0.97;
-    }
-    if (this.name === 'compass') {
-      return 0.94;
-    }
-    return 1.0;
-  }
-
   build() {
     Stack({ alignContent: Alignment.Center }) {
       Stack({ alignContent: Alignment.Center }) {
         if (this.name === 'home') {
-          Path().commands('M12 2.5 L21.5 11.2 L18.6 11.2 L18.6 21.5 L14.6 21.5 L14.6 15 L9.4 15 L9.4 21.5 L5.4 21.5 L5.4 11.2 L2.5 11.2 Z')
-            .fill(this.color)
+          // 圆屋顶 + 圆门
+          Path().commands('M4.2 11.1 L12 4.6 L19.8 11.1 V19.6 H4.2 Z')
+            .stroke(this.color).strokeWidth(1.45 / vp2px(1)).strokeLineCap(LineCapStyle.Round).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
+          Path().commands('M9.7 19.6 V14.9 H14.3 V19.6')
+            .stroke(this.color).strokeWidth(1.1 / vp2px(1)).strokeLineCap(LineCapStyle.Round).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
         } else if (this.name === 'compass') {
-          // 实心圆盘 + 白色指针（线框圆环墨量太轻，与实心图标不齐）
-          Circle({ width: 18.5, height: 18.5 })
-            .fill(this.color)
-          Path().commands('M12 5.8 L15.2 12 L12 18.2 L8.8 12 Z')
-            .fill('#FFFFFF')
-          Path().commands('M12 5.8 L12 12 L8.8 12 Z')
-            .fill(this.color)
-            .opacity(0.5)
+          // 圆环 + 菱形指针（圆头）
+          Path().commands('M12 2.8 C17.05 2.8 21.2 6.95 21.2 12 C21.2 17.05 17.05 21.2 12 21.2 C6.95 21.2 2.8 17.05 2.8 12 C2.8 6.95 6.95 2.8 12 2.8 Z')
+            .stroke(this.color).strokeWidth(1.45 / vp2px(1)).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
+          Path().commands('M15.6 8.4 C15.9 8.1 16.3 8.5 16 8.8 L13.2 13.2 C12.9 13.5 12.5 13.5 12.2 13.2 L8.4 10.4 C8.1 10.1 8.5 9.7 8.8 10 Z')
+            .stroke(this.color).strokeWidth(1.1 / vp2px(1)).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
+          Circle({ width: 1.7, height: 1.7 }).fill(this.color)
         } else if (this.name === 'book') {
-          // 整块书形（双页+缝的分体画法视觉碎、显窄）
-          Path().commands('M3.5 3.2 L20.5 3.2 L20.5 20.8 L3.5 20.8 Z')
-            .fill(this.color)
-          Path().commands('M12 3.2 L12 20.8')
-            .stroke('#FFFFFF')
-            .strokeWidth(1.8)
-            .fill('rgba(0,0,0,0)')
-          Path().commands('M15 7.5 L18 7.5 M15 10.5 L18 10.5')
-            .stroke('#FFFFFF')
-            .strokeWidth(1.4)
-            .fill('rgba(0,0,0,0)')
-            .opacity(0.7)
+          // 圆角笔记本 + 两横线
+          Path().commands('M4.6 5.2 H19.4 V18.8 H4.6 Z')
+            .stroke(this.color).strokeWidth(1.45 / vp2px(1)).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
+          Path().commands('M8.2 5.2 V18.8')
+            .stroke(this.color).strokeWidth(1.1 / vp2px(1)).strokeLineCap(LineCapStyle.Round).fill('rgba(0,0,0,0)')
+          Path().commands('M11.2 9.4 H16.4 M11.2 13.4 H16.4')
+            .stroke(this.color).strokeWidth(1.1 / vp2px(1)).strokeLineCap(LineCapStyle.Round).fill('rgba(0,0,0,0)')
         } else if (this.name === 'person') {
-          Circle({ width: 10, height: 10 })
-            .fill(this.color)
-            .translate({ y: -5.5 })
-          Path().commands('M3.2 21.5 C3.2 14.3 20.8 14.3 20.8 21.5 Z')
-            .fill(this.color)
+          // 圆头 + 圆肩（严格对称）
+          Path().commands('M12 3.9 C14.05 3.9 15.7 5.55 15.7 7.6 C15.7 9.65 14.05 11.3 12 11.3 C9.95 11.3 8.3 9.65 8.3 7.6 C8.3 5.55 9.95 3.9 12 3.9 Z')
+            .stroke(this.color).strokeWidth(1.45 / vp2px(1)).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
+          Path().commands('M5.4 20.2 C5.4 16.5 8.35 14.1 12 14.1 C15.65 14.1 18.6 16.5 18.6 20.2')
+            .stroke(this.color).strokeWidth(1.45 / vp2px(1)).strokeLineCap(LineCapStyle.Round).fill('rgba(0,0,0,0)')
         } else if (this.name === 'doc') {
-          Path().commands('M3.5 2.5 L14.8 2.5 L20.5 8.2 L20.5 21.5 L3.5 21.5 Z')
-            .fill(this.color)
-          Path().commands('M7.2 9.5 L16.8 9.5 M7.2 13.5 L16.8 13.5 M7.2 17.5 L13.8 17.5')
-            .stroke('#FFFFFF')
-            .strokeWidth(1.6)
-            .fill('rgba(0,0,0,0)')
+          // 圆角文档 + 折角 + 一横线
+          Path().commands('M6.2 3.8 H14 L18.6 8.4 V20.2 H6.2 Z')
+            .stroke(this.color).strokeWidth(1.45 / vp2px(1)).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
+          Path().commands('M13.8 4 V8.4 H18.4')
+            .stroke(this.color).strokeWidth(1.1 / vp2px(1)).strokeLineCap(LineCapStyle.Round).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
+          Path().commands('M9.2 13.4 H15.6')
+            .stroke(this.color).strokeWidth(1.1 / vp2px(1)).strokeLineCap(LineCapStyle.Round).fill('rgba(0,0,0,0)')
         } else if (this.name === 'building') {
-          Path().commands('M4 8 L4 21.5 L20 21.5 L20 8 Z')
-            .fill(this.color)
-          Path().commands('M2.5 8 L12 2.5 L21.5 8 Z')
-            .fill(this.color)
-          Path().commands('M8 11.5 L8 18.5 M12 11.5 L12 18.5 M16 11.5 L16 18.5')
-            .stroke('#FFFFFF')
-            .strokeWidth(1.6)
-            .fill('rgba(0,0,0,0)')
+          // 圆头飞檐 + 两柱
+          Path().commands('M3.8 9.8 L12 4.4 L20.2 9.8')
+            .stroke(this.color).strokeWidth(1.45 / vp2px(1)).strokeLineCap(LineCapStyle.Round).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
+          Path().commands('M5.6 9.8 V19.6 M18.4 9.8 V19.6')
+            .stroke(this.color).strokeWidth(1.45 / vp2px(1)).strokeLineCap(LineCapStyle.Round).fill('rgba(0,0,0,0)')
+          Path().commands('M9.8 13 V19.6 M14.2 13 V19.6')
+            .stroke(this.color).strokeWidth(1.1 / vp2px(1)).strokeLineCap(LineCapStyle.Round).fill('rgba(0,0,0,0)')
         } else if (this.name === 'flame') {
-          Path().commands('M12 2.5 C12 2.5 3.4 10.5 3.4 15.6 C3.4 19.5 7.2 21.5 12 21.5 C16.8 21.5 20.6 19.5 20.6 15.6 C20.6 10.5 12 2.5 12 2.5 Z')
-            .fill(this.color)
-          Path().commands('M12 12.2 C12 12.2 8.5 15.6 8.5 17.7 C8.5 19.5 10 20.7 12 20.7 C14 20.7 15.5 19.5 15.5 17.7 C15.5 15.6 12 12.2 12 12.2 Z')
-            .fill('#FFFFFF')
-            .opacity(0.85)
+          // 圆头火焰 + 内焰
+          Path().commands('M12 3.6 C12 3.6 6.8 8.2 6.8 13.2 C6.8 16.7 9.1 20.4 12 20.4 C14.9 20.4 17.2 16.7 17.2 13.2 C17.2 8.2 12 3.6 12 3.6 Z')
+            .stroke(this.color).strokeWidth(1.45 / vp2px(1)).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
+          Path().commands('M12 11.6 C12 11.6 10 13.4 10 15.2 C10 16.8 10.9 18.1 12 18.1 C13.1 18.1 14 16.8 14 15.2 C14 13.4 12 11.6 12 11.6 Z')
+            .stroke(this.color).strokeWidth(1.1 / vp2px(1)).strokeLineJoin(LineJoinStyle.Round).fill('rgba(0,0,0,0)')
         }
       }
       .width(24)
       .height(24)
-      .scale({ x: this.iconSize / 24 * this.optScale(), y: this.iconSize / 24 * this.optScale() })
+      .scale({ x: vp2px(this.iconSize) / 24, y: vp2px(this.iconSize) / 24 })
     }
     .width(this.iconSize)
     .height(this.iconSize)

@@ -22,11 +22,12 @@ interface CityPoint {
 // 百分比坐标贴合当前 map_bg 的 S 形河道（左下入图 → 右上出图）
 // 图标用单字，避免 emoji 在部分机型上发糊/缺字
 const CITY_POINTS: CityPoint[] = [
-  { name: '三门峡', x: 16, y: 74, labelX: 22, labelY: 71, icon: '峡' },
-  { name: '洛阳', x: 36, y: 72, labelX: 42, labelY: 69, icon: '洛' },
-  { name: '郑州', x: 56, y: 58, labelX: 50, labelY: 51, icon: '郑' },
-  { name: '开封', x: 72, y: 44, labelX: 78, labelY: 41, icon: '开' },
-  { name: '濮阳', x: 88, y: 28, labelX: 74, labelY: 25, icon: '濮' }
+  // 标签统一贴节点右侧垂直居中（濮阳靠右缘改左贴）；简称统一取首字
+  { name: '三门峡', x: 16, y: 77.1, labelX: 21.5, labelY: 74.5, icon: '三' },
+  { name: '洛阳', x: 36, y: 74.3, labelX: 41.5, labelY: 71.7, icon: '洛' },
+  { name: '郑州', x: 56, y: 54.7, labelX: 61.5, labelY: 52.1, icon: '郑' },
+  { name: '开封', x: 72, y: 35.2, labelX: 77.5, labelY: 32.6, icon: '开' },
+  { name: '濮阳', x: 88, y: 12.8, labelX: 76.5, labelY: 10.2, icon: '濮' }
 ];
 
 @Component
@@ -60,20 +61,15 @@ export struct MapWidget {
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      // 底图：略扁 + 限宽，避免占满首屏
-      Image($r('app.media.map_bg'))
+      // 底图：png 自带上下缘 alpha 渐隐（闹钟式模糊渐变，硬切线零容忍）
+      Image(this.isDark ? $r('app.media.map_bg_dark_v10') : $r('app.media.map_bg_v13'))
         .width('100%')
-        .aspectRatio(1.18)
+        .aspectRatio(1.34)
         .borderRadius(MAP_RADIUS)
         .objectFit(ImageFit.Cover)
         .shadow({ radius: 14, color: 'rgba(140, 90, 20, 0.18)', offsetX: 0, offsetY: 4 })
 
-      // 深夜模式：底图压暗罩（浅色插画在暗底上过刺眼，与烟熏玻璃冲突）
-      Column()
-        .width('100%')
-        .aspectRatio(1.18)
-        .borderRadius(MAP_RADIUS)
-        .backgroundColor(this.isDark ? 'rgba(28, 21, 15, 0.42)' : 'rgba(0, 0, 0, 0)')
+      // 深夜已用深金 duotone 专用图，压暗罩移除
 
       ForEach(CITY_POINTS, (c: CityPoint) => {
         Stack({ alignContent: Alignment.Center }) {
@@ -130,10 +126,10 @@ export struct MapWidget {
         .position({ x: 10, y: 10 })
     }
     .width('100%')
-    .aspectRatio(1.18)
+    .aspectRatio(1.34)
     .constraintSize({ maxWidth: 380 })
     .borderRadius(MAP_RADIUS)
     .clip(true)
-    .border({ width: 1, color: palette(this.isDark).ring })
+    .border({ width: 1, color: 'rgba(255,255,255,0)' })
   }
 }

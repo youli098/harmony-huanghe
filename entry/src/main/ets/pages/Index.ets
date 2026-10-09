@@ -11,6 +11,7 @@ import { CityPage } from './CityPage';
 import {
   Theme, initTheme, STATUS_BAR_PAD, palette, isDark, glassSheenColors, glassSweepColors} from '../theme/Theme';
 import { Motion } from '../theme/Motion';
+import { curves } from '@kit.ArkUI';
 
 /**
  * 主容器：悬浮玻璃胶囊导航（首页 / 探索 / 笔记 / 我的）
@@ -22,8 +23,6 @@ struct Index {
   @State loaded: boolean = false;
   @StorageLink('mainTab') tab: number = 0;
   @State pressTab: number = -1;
-  /** 液态流光条 x 位置（切 Tab 一次性扫过导航胶囊） */
-  @State sweepX: number = -220;
   @StorageLink('navOverlaySite') overlaySite: string = '';
   @StorageLink('navOverlayCity') overlayCity: string = '';
   @StorageLink('isDark') @Watch('onThemeTick') isDark: boolean = false;
@@ -90,48 +89,35 @@ struct Index {
     this.loaded = true;
   }
 
-  /** 一次性流光扫过：animateTo 平移出去，结束后 1ms 无声复位（裁切区内不可见） */
-  fireSweep(): void {
-    animateTo({ duration: Motion.SWEEP, curve: Motion.CURVE_SWEEP }, () => {
-      this.sweepX = 560;
-    });
-    setTimeout(() => {
-      animateTo({ duration: 1 }, () => {
-        this.sweepX = -220;
-      });
-    }, Motion.SWEEP + 30);
-  }
-
   @Builder
   navItem(icon: string, label: string, idx: number) {
     Column({ space: 1 }) {
       VecIcon({
         name: icon,
         iconSize: 24,
-        color: this.tab === idx ? palette(this.isDark).primary : palette(this.isDark).text2
+        color: this.isDark ? '#E89A4E' : palette(this.isDark).primary
       })
       Text(label)
         .fontSize(10)
         .fontWeight(this.tab === idx ? FontWeight.Bold : FontWeight.Normal)
-        .fontColor(this.tab === idx ? palette(this.isDark).primary : palette(this.isDark).text2)
+        .fontColor(this.tab === idx ? (this.isDark ? '#E89A4E' : palette(this.isDark).primary) : (this.isDark ? palette(this.isDark).text2 : palette(this.isDark).primary))
     }
     .justifyContent(FlexAlign.Center)
     .width('25%')
     .height('100%')
     .borderRadius(16)
-    .backgroundColor(this.tab === idx ? palette(this.isDark).primarySoft : 'rgba(255, 255, 255, 0)')
+    .backgroundColor(this.tab === idx ? (this.isDark ? 'rgba(240,215,175,0.14)' : palette(this.isDark).primarySoft) : 'rgba(255, 255, 255, 0)')
     .scale({
-      x: this.pressTab === idx ? Motion.PRESS_SCALE_NAV : 1,
-      y: this.pressTab === idx ? Motion.PRESS_SCALE_NAV : 1
+      x: this.pressTab === idx ? 0.86 : 1,
+      y: this.pressTab === idx ? 0.86 : 1
     })
     .animation({
-      duration: this.pressTab === idx ? Motion.DUR_SMALL : Motion.TAP_OUT,
-      curve: Motion.EASE_OUT
+      duration: this.pressTab === idx ? 90 : 320,
+      curve: this.pressTab === idx ? Curve.EaseIn : curves.cubicBezierCurve(0.34, 1.56, 0.64, 1)
     })
     .onClick(() => {
       this.pressTab = idx;
       this.tab = idx;
-      this.fireSweep();
       setTimeout(() => {
         this.pressTab = -1;
       }, Motion.PRESS);
@@ -182,18 +168,6 @@ struct Index {
   @Builder
   floatingNav() {
     Stack() {
-      Column()
-        .width('62%')
-        .height(1.5)
-        .linearGradient({
-          angle: 90,
-          colors: [
-            ['rgba(255, 255, 255, 0)', 0.0],
-            [palette(this.isDark).navLine, 0.5],
-            ['rgba(255, 255, 255, 0)', 1.0]
-          ]
-        })
-        .position({ x: '19%', y: 1 })
 
       Row() {
         this.navItem('home', '首页', 0)
@@ -205,14 +179,6 @@ struct Index {
       .height('100%')
       .justifyContent(FlexAlign.SpaceEvenly)
 
-      // 液态流光：切 Tab 时高光扫过胶囊（translate 走 GPU 合成层，零重绘）
-      Column()
-        .width(90)
-        .height('140%')
-        .rotate({ angle: 18 })
-        .linearGradient({ angle: 90, colors: glassSweepColors(this.isDark) })
-        .translate({ x: this.sweepX })
-        .position({ x: -40, y: '-20%' })
     }
     .width('62%')
     .height(44)
@@ -222,16 +188,24 @@ struct Index {
     // 泛白修复：tint 更透，底下背景/字体透出=边缘折射感；
     // blur 不超过 28：过大在部分机型/模拟器会退化为纯色平涂（tint 色块）
     .backgroundEffect({
-      radius: 28,
-      color: this.isDark ? 'rgba(255, 248, 235, 0.14)' : 'rgba(255, 255, 255, 0.14)',
-      saturation: 2.2
+      radius: 10,
+      color: this.isDark ? 'rgba(230, 178, 116, 0.16)' : 'rgba(255, 255, 255, 0.24)',
+      saturation: 1.6
     })
+    .linearGradient({
+      angle: 180,
+      colors: this.isDark
+        ? [['rgba(255,218,172,0.38)', 0], ['rgba(255,218,172,0)', 0.035],
+           ['rgba(255,218,172,0)', 0.92], ['rgba(0,0,0,0.18)', 1]]
+        : [['rgba(255,255,255,0.72)', 0], ['rgba(255,255,255,0)', 0.035],
+           ['rgba(255,255,255,0)', 0.92], ['rgba(120,90,50,0.20)', 1]]
+    })
+
     // 液态玻璃竖截面（上沿镜面 + 底缘折射亮线），44vp 小高度长渐变防 banding
-    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-    .border({ width: 1, color: palette(this.isDark).glassBorder })
+        .border({ width: 1, color: palette(this.isDark).glassBorder })
     .shadow({
       radius: 16,
-      color: this.isDark ? 'rgba(0, 0, 0, 0.5)' : 'rgba(217, 119, 6, 0.16)',
+      color: this.isDark ? 'rgba(0, 0, 0, 0.5)' : 'rgba(90, 70, 45, 0.16)',
       offsetX: 0,
       offsetY: 5
     })
@@ -260,6 +234,18 @@ struct Index {
         .height('100%')
         .padding({ top: STATUS_BAR_PAD })
         .id(`tabroot_${this.themeRev}_${this.isDark ? 1 : 0}`)
+
+        // 顶部滚动渐隐（闹钟式）：内容滚到屏幕上缘渐隐入背景，不再硬切一条线
+        Column()
+          .width('100%')
+          .height(96)
+          .linearGradient({
+            angle: 180,
+            colors: this.isDark
+              ? [['#332A22', 0], ['rgba(51,42,34,0)', 1]]
+              : [['#FFFCF7', 0], ['rgba(255,252,247,0)', 1]]
+          })
+          .position({ x: 0, y: 0 })
 
         if (this.overlayCity.length === 0 && this.overlaySite.length === 0) {
           this.floatingNav()

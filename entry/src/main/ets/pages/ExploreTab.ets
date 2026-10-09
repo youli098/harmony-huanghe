@@ -221,8 +221,7 @@ export struct ExploreTab {
     })
     .border({ width: 1, color: this.openMenu === id ? 'rgba(217, 119, 6, 0.45)' : palette(this.isDark).glassBorder })
     .shadow(glassShadow(this.isDark))
-    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-    .stateStyles({
+        .stateStyles({
       normal: {
         .scale({ x: 1, y: 1 })
       },
@@ -289,8 +288,7 @@ export struct ExploreTab {
     .borderRadius(RADIUS_MD)
     // 更透的液态玻璃：tint 压到 0.55，模糊半径加大，下层内容隐约可见
     .backgroundEffect({ radius: 36, color: palette(this.isDark).glassColor, saturation: 2.2 })
-    .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-    .border({ width: 1, color: palette(this.isDark).glassColor })
+        .border({ width: 1, color: palette(this.isDark).glassColor })
     .shadow({ radius: 28, color: 'rgba(120, 80, 20, 0.20)', offsetX: 0, offsetY: 10 })
     .opacity(this.menuOpacity)
     .position({ x: this.popupX, y: this.popupY })
@@ -318,8 +316,7 @@ export struct ExploreTab {
             color: palette(this.isDark).inputBg,
             saturation: palette(this.isDark).saturation
           })
-          .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-          .border({ width: 1, color: palette(this.isDark).glassBorder })
+                    .border({ width: 1, color: palette(this.isDark).glassBorder })
           .onChange((v: string) => {
             this.keyword = v;
             this.doFilter();
@@ -339,7 +336,7 @@ export struct ExploreTab {
 
         // 结果列表
         Scroll() {
-          Column({ space: 10 }) {
+          Column({ space: 3 }) {
             if (this.results.length === 0) {
               Text('没有匹配的遗址，换个筛选条件试试')
                 .fontSize(13)
@@ -366,14 +363,19 @@ export struct ExploreTab {
                     .position({ x: '15%', y: 6 })
                   Text(siteIcon(s.id))
                     .fontSize(26)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(this.isDark ? '#FFE7B3' : '#8A5A1D')
                 }
                 .width(58)
                 .height(58)
                 .borderRadius(RADIUS_MD)
                 .linearGradient({
                   angle: 135,
-                  colors: [[typeFill(s.type).from, 0], [typeFill(s.type).to, 1]]
+                  colors: this.isDark
+                    ? [['#5A462E', 0], ['#3E3022', 1]]
+                    : [[typeFill(s.type).from, 0], [typeFill(s.type).to, 1]]
                 })
+                .border({ width: 1.5, color: this.isDark ? 'rgba(255, 231, 179, 0.45)' : 'rgba(255, 255, 255, 0.85)' })
                 .shadow({ radius: 8, color: 'rgba(120, 80, 20, 0.22)', offsetX: 0, offsetY: 3 })
 
                 Column({ space: 4 }) {
@@ -413,10 +415,9 @@ export struct ExploreTab {
                 color: this.isDark ? palette(this.isDark).cardFill : palette(this.isDark).glassColor,
                 saturation: palette(this.isDark).saturation
               })
-              .border({ width: 1, color: palette(this.isDark).glassHighlight })
+              .border({ width: 1, color: 'rgba(255,255,255,0)' })
               .shadow(glassShadow(this.isDark))
-              .linearGradient({ angle: 180, colors: glassSheenColors(this.isDark) })
-              .id(`explore_${s.id}`)
+                            .id(`explore_${s.id}`)
               // 液态触感：按压回缩（只动 scale，GPU 合成层零重绘）
             .stateStyles({
               normal: {
