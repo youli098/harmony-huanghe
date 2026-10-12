@@ -534,11 +534,20 @@ export struct SiteDetail {
 
   @Builder
   sectionTitle(title: string) {
-    Text(title)
-      .fontSize(16)
-      .fontWeight(FontWeight.Bold)
-      .fontColor(palette(this.isDark).text)
-      .margin({ top: 6 })
+    Row({ space: 8 }) {
+      Column()
+        .width(3)
+        .height(15)
+        .borderRadius(2)
+        .backgroundColor(palette(this.isDark).primary)
+      Text(title)
+        .fontSize(15)
+        .fontWeight(FontWeight.Bold)
+        .fontColor(palette(this.isDark).text)
+    }
+    .alignItems(VerticalAlign.Center)
+    .width('100%')
+    .margin({ top: 10, bottom: 2 })
   }
 
   build() {
@@ -598,18 +607,200 @@ export struct SiteDetail {
               }
               .alignItems(HorizontalAlign.Start)
               .width('100%')
-              .padding(14)
-              .borderRadius(RADIUS_LG)
-              .backgroundColor(palette(this.isDark).glassColor)
+
+              
+              // 图文介绍（每处遗址唯一插画 + 正文；插画按 site id 在 rawfile 懒加载）
+              Column({ space: 10 }) {
+                this.sectionTitle('图文介绍')
+                Image($rawfile(`site_${this.siteId}.jpg`))
+                  .width('100%')
+                  .height(190)
+                  .borderRadius(RADIUS_MD)
+                  .objectFit(ImageFit.Cover)
+                  .border({ width: 1, color: palette(this.isDark).glassBorder })
+                  .shadow({ radius: 10, color: 'rgba(120, 80, 20, 0.16)', offsetX: 0, offsetY: 3 })
+                Text(this.site.description)
+                  .fontSize(13)
+                  .fontColor(palette(this.isDark).text)
+                  .lineHeight(24)
+              }
+              .alignItems(HorizontalAlign.Start)
+              .width('100%')
+
+              
+              // 考古发现
+              if (this.site.discovery.length > 0) {
+                Column({ space: 6 }) {
+                  this.sectionTitle('考古发现')
+                  ForEach(this.site.discovery, (d: string, idx: number) => {
+                    Row({ space: 8 }) {
+                      Text('●')
+                        .fontSize(5)
+                        .fontColor(palette(this.isDark).primary)
+                        .margin({ top: 7 })
+                      Text(d)
+                        .fontSize(12)
+                        .fontColor(palette(this.isDark).text)
+                        .lineHeight(20)
+                        .layoutWeight(1)
+                      this.itemActions(discoveryRef(this.site as Site, idx))
+                    }
+                    .alignItems(VerticalAlign.Top)
+                    .width('100%')
+                  }, (d: string, idx: number) => `d${idx}_${d}`)
+                }
+                .id('sec_discovery')
+                .alignItems(HorizontalAlign.Start)
+                .width('100%')
+              }
+
+              // 文物条目（赛题必做 2：可收藏文物）
+              if (this.site.relics && this.site.relics.length > 0) {
+                Column({ space: 8 }) {
+                  this.sectionTitle('文物条目')
+                  ForEach(this.site.relics, (r: SiteRelic) => {
+                    Column({ space: 4 }) {
+                      Row({ space: 8 }) {
+                        Text(r.name)
+                          .fontSize(13)
+                          .fontWeight(FontWeight.Bold)
+                          .fontColor(palette(this.isDark).text)
+                          .layoutWeight(1)
+                        this.itemActions(relicRef(this.site as Site, r))
+                      }
+                      .width('100%')
+                      Text(r.summary)
+                        .fontSize(12)
+                        .fontColor(palette(this.isDark).text2)
+                        .lineHeight(18)
+                    }
+                    .alignItems(HorizontalAlign.Start)
+                    .width('100%')
+                    .padding(10)
+                    .borderRadius(RADIUS_MD)
+                    .backgroundColor(palette(isDark()).primarySoft)
+                  }, (r: SiteRelic) => r.id)
+                }
+                .id('sec_relic')
+                .alignItems(HorizontalAlign.Start)
+                .width('100%')
+              }
+
+              // 历史事件
+              if (this.site.events.length > 0) {
+                Column({ space: 8 }) {
+                  this.sectionTitle('历史事件')
+                  ForEach(this.site.events, (ev: SiteEvent, idx: number) => {
+                    Column({ space: 3 }) {
+                      Row({ space: 8 }) {
+                        Text(ev.year)
+                          .fontSize(11)
+                          .fontColor('#FFFFFF')
+                          .padding({ left: 8, right: 8, top: 2, bottom: 2 })
+                          .backgroundColor(palette(this.isDark).primary)
+                          .borderRadius(8)
+                        Text(ev.title)
+                          .fontSize(13)
+                          .fontWeight(FontWeight.Bold)
+                          .fontColor(palette(this.isDark).text)
+                          .layoutWeight(1)
+                        this.itemActions(eventRef(this.site as Site, idx))
+                      }
+                      .width('100%')
+                      Text(ev.desc)
+                        .fontSize(12)
+                        .fontColor(palette(this.isDark).text2)
+                        .lineHeight(20)
+                    }
+                    .alignItems(HorizontalAlign.Start)
+                    .width('100%')
+                    .padding(10)
+                    .borderRadius(RADIUS_MD)
+                    .backgroundColor(palette(isDark()).primarySoft)
+                  }, (ev: SiteEvent, idx: number) => `e${idx}_${ev.year}${ev.title}`)
+                }
+                .id('sec_event')
+                .alignItems(HorizontalAlign.Start)
+                .width('100%')
+              }
+
+              // 相关诗词
+              if (this.site.poems.length > 0) {
+                Column({ space: 8 }) {
+                  this.sectionTitle('相关诗词')
+                  ForEach(this.site.poems, (p: SitePoem, idx: number) => {
+                    Column({ space: 6 }) {
+                      Row() {
+                        Text(p.content)
+                          .fontSize(14)
+                          .fontColor(palette(this.isDark).text)
+                          .lineHeight(26)
+                          .layoutWeight(1)
+                        this.itemActions(poemRef(this.site as Site, idx))
+                      }
+                      .width('100%')
+                      .alignItems(VerticalAlign.Top)
+                      Row() {
+                        Text(`— ${p.author}《${p.title}》`)
+                          .fontSize(11)
+                          .fontColor(palette(this.isDark).primaryDeep)
+                      }
+                      .width('100%')
+                      .justifyContent(FlexAlign.End)
+                      if (p.note.length > 0) {
+                        Text(p.note)
+                          .fontSize(11)
+                          .fontColor(palette(this.isDark).text2)
+                          .lineHeight(18)
+                      }
+                    }
+                    .alignItems(HorizontalAlign.Start)
+                    .width('100%')
+                    .padding(14)
+                    .borderRadius(RADIUS_LG)
+                    .backgroundColor(palette(this.isDark).glassColor)
               .backgroundEffect({
                 radius: palette(this.isDark).blurRadius,
                 color: palette(this.isDark).glassColor,
                 saturation: palette(this.isDark).saturation
               })
-              .border({ width: 1, color: palette(this.isDark).glassBorder })
-              .shadow(glassShadow(this.isDark))
-              
-              // 收藏 · 笔记：标签 + 写笔记 + 本遗址笔记列表，合成一块
+                    .border({ width: 1, color: palette(this.isDark).glassBorder })
+                  }, (p: SitePoem, idx: number) => `p${idx}_${p.title}`)
+                }
+                .id('sec_poem')
+                .alignItems(HorizontalAlign.Start)
+                .width('100%')
+              }
+
+              // 现代文旅
+              Column({ space: 6 }) {
+                this.sectionTitle('现代文旅信息')
+                Text(`地址：${this.site.tourism.address}`)
+                  .infoStyle()
+                Text(`开放：${this.site.tourism.openTime}`)
+                  .infoStyle()
+                Text(`门票：${this.site.tourism.ticket}`)
+                  .infoStyle()
+                Text(`等级：${this.site.tourism.level}`)
+                  .infoStyle()
+                Text(`贴士：${this.site.tourism.tips}`)
+                  .infoStyle()
+              }
+              .alignItems(HorizontalAlign.Start)
+              .width('100%')
+
+              // 学习进度完成哨兵：滚到「现代文旅」即视为读完全档案
+              Text('✓ 已读完全档案 · 学习进度已同步')
+                .fontSize(11)
+                .fontColor(palette(this.isDark).primaryDeep)
+                .width('100%')
+                .textAlign(TextAlign.Center)
+                .padding({ top: 6, bottom: 2 })
+                .onAppear(() => {
+                  this.markLearnedDone();
+                })
+
+              // ===== 我的记录（收藏标签 · 笔记）=====
               Column({ space: 10 }) {
                 Row() {
                   Text('收藏 · 笔记')
@@ -842,205 +1033,6 @@ export struct SiteDetail {
               .border({ width: 1, color: palette(this.isDark).glassBorder })
               .shadow(glassShadow(this.isDark))
               
-              // 图文介绍（每处遗址唯一插画 + 正文；插画按 site id 在 rawfile 懒加载）
-              Column({ space: 10 }) {
-                this.sectionTitle('图文介绍')
-                Image($rawfile(`site_${this.siteId}.jpg`))
-                  .width('100%')
-                  .height(190)
-                  .borderRadius(RADIUS_MD)
-                  .objectFit(ImageFit.Cover)
-                  .border({ width: 1, color: palette(this.isDark).glassBorder })
-                  .shadow({ radius: 10, color: 'rgba(120, 80, 20, 0.16)', offsetX: 0, offsetY: 3 })
-                Text(this.site.description)
-                  .fontSize(13)
-                  .fontColor(palette(this.isDark).text)
-                  .lineHeight(24)
-              }
-              .alignItems(HorizontalAlign.Start)
-              .width('100%')
-              .padding(14)
-              .borderRadius(RADIUS_LG)
-              .backgroundColor(palette(this.isDark).glassColor)
-              .backgroundEffect({
-                radius: palette(this.isDark).blurRadius,
-                color: palette(this.isDark).glassColor,
-                saturation: palette(this.isDark).saturation
-              })
-              .border({ width: 1, color: palette(this.isDark).glassBorder })
-              .shadow(glassShadow(this.isDark))
-              
-              // 考古发现
-              if (this.site.discovery.length > 0) {
-                Column({ space: 6 }) {
-                  this.sectionTitle('考古发现')
-                  ForEach(this.site.discovery, (d: string, idx: number) => {
-                    Row({ space: 8 }) {
-                      Text('●')
-                        .fontSize(5)
-                        .fontColor(palette(this.isDark).primary)
-                        .margin({ top: 7 })
-                      Text(d)
-                        .fontSize(12)
-                        .fontColor(palette(this.isDark).text)
-                        .lineHeight(20)
-                        .layoutWeight(1)
-                      this.itemActions(discoveryRef(this.site as Site, idx))
-                    }
-                    .alignItems(VerticalAlign.Top)
-                    .width('100%')
-                  }, (d: string, idx: number) => `d${idx}_${d}`)
-                }
-                .id('sec_discovery')
-                .alignItems(HorizontalAlign.Start)
-                .width('100%')
-              }
-
-              // 文物条目（赛题必做 2：可收藏文物）
-              if (this.site.relics && this.site.relics.length > 0) {
-                Column({ space: 8 }) {
-                  this.sectionTitle('文物条目')
-                  ForEach(this.site.relics, (r: SiteRelic) => {
-                    Column({ space: 4 }) {
-                      Row({ space: 8 }) {
-                        Text(r.name)
-                          .fontSize(13)
-                          .fontWeight(FontWeight.Bold)
-                          .fontColor(palette(this.isDark).text)
-                          .layoutWeight(1)
-                        this.itemActions(relicRef(this.site as Site, r))
-                      }
-                      .width('100%')
-                      Text(r.summary)
-                        .fontSize(12)
-                        .fontColor(palette(this.isDark).text2)
-                        .lineHeight(18)
-                    }
-                    .alignItems(HorizontalAlign.Start)
-                    .width('100%')
-                    .padding(10)
-                    .borderRadius(RADIUS_MD)
-                    .backgroundColor(palette(isDark()).primarySoft)
-                  }, (r: SiteRelic) => r.id)
-                }
-                .id('sec_relic')
-                .alignItems(HorizontalAlign.Start)
-                .width('100%')
-              }
-
-              // 历史事件
-              if (this.site.events.length > 0) {
-                Column({ space: 8 }) {
-                  this.sectionTitle('历史事件')
-                  ForEach(this.site.events, (ev: SiteEvent, idx: number) => {
-                    Column({ space: 3 }) {
-                      Row({ space: 8 }) {
-                        Text(ev.year)
-                          .fontSize(11)
-                          .fontColor('#FFFFFF')
-                          .padding({ left: 8, right: 8, top: 2, bottom: 2 })
-                          .backgroundColor(palette(this.isDark).primary)
-                          .borderRadius(8)
-                        Text(ev.title)
-                          .fontSize(13)
-                          .fontWeight(FontWeight.Bold)
-                          .fontColor(palette(this.isDark).text)
-                          .layoutWeight(1)
-                        this.itemActions(eventRef(this.site as Site, idx))
-                      }
-                      .width('100%')
-                      Text(ev.desc)
-                        .fontSize(12)
-                        .fontColor(palette(this.isDark).text2)
-                        .lineHeight(20)
-                    }
-                    .alignItems(HorizontalAlign.Start)
-                    .width('100%')
-                    .padding(10)
-                    .borderRadius(RADIUS_MD)
-                    .backgroundColor(palette(isDark()).primarySoft)
-                  }, (ev: SiteEvent, idx: number) => `e${idx}_${ev.year}${ev.title}`)
-                }
-                .id('sec_event')
-                .alignItems(HorizontalAlign.Start)
-                .width('100%')
-              }
-
-              // 相关诗词
-              if (this.site.poems.length > 0) {
-                Column({ space: 8 }) {
-                  this.sectionTitle('相关诗词')
-                  ForEach(this.site.poems, (p: SitePoem, idx: number) => {
-                    Column({ space: 6 }) {
-                      Row() {
-                        Text(p.content)
-                          .fontSize(14)
-                          .fontColor(palette(this.isDark).text)
-                          .lineHeight(26)
-                          .layoutWeight(1)
-                        this.itemActions(poemRef(this.site as Site, idx))
-                      }
-                      .width('100%')
-                      .alignItems(VerticalAlign.Top)
-                      Row() {
-                        Text(`— ${p.author}《${p.title}》`)
-                          .fontSize(11)
-                          .fontColor(palette(this.isDark).primaryDeep)
-                      }
-                      .width('100%')
-                      .justifyContent(FlexAlign.End)
-                      if (p.note.length > 0) {
-                        Text(p.note)
-                          .fontSize(11)
-                          .fontColor(palette(this.isDark).text2)
-                          .lineHeight(18)
-                      }
-                    }
-                    .alignItems(HorizontalAlign.Start)
-                    .width('100%')
-                    .padding(14)
-                    .borderRadius(RADIUS_LG)
-                    .backgroundColor(palette(this.isDark).glassColor)
-              .backgroundEffect({
-                radius: palette(this.isDark).blurRadius,
-                color: palette(this.isDark).glassColor,
-                saturation: palette(this.isDark).saturation
-              })
-                    .border({ width: 1, color: palette(this.isDark).glassBorder })
-                  }, (p: SitePoem, idx: number) => `p${idx}_${p.title}`)
-                }
-                .id('sec_poem')
-                .alignItems(HorizontalAlign.Start)
-                .width('100%')
-              }
-
-              // 现代文旅
-              Column({ space: 6 }) {
-                this.sectionTitle('现代文旅信息')
-                Text(`地址：${this.site.tourism.address}`)
-                  .infoStyle()
-                Text(`开放：${this.site.tourism.openTime}`)
-                  .infoStyle()
-                Text(`门票：${this.site.tourism.ticket}`)
-                  .infoStyle()
-                Text(`等级：${this.site.tourism.level}`)
-                  .infoStyle()
-                Text(`贴士：${this.site.tourism.tips}`)
-                  .infoStyle()
-              }
-              .alignItems(HorizontalAlign.Start)
-              .width('100%')
-
-              // 学习进度完成哨兵：滚到「现代文旅」即视为读完全档案
-              Text('✓ 已读完全档案 · 学习进度已同步')
-                .fontSize(11)
-                .fontColor(palette(this.isDark).primaryDeep)
-                .width('100%')
-                .textAlign(TextAlign.Center)
-                .padding({ top: 6, bottom: 2 })
-                .onAppear(() => {
-                  this.markLearnedDone();
-                })
 
               // 相关推荐（赛题 F5：智能关联推荐 + 关联原因标注）
               if (this.relatedRelics.length > 0) {

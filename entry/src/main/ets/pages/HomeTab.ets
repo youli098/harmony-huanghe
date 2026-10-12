@@ -38,12 +38,14 @@ export struct HomeTab {
       AppBackground()
       Scroll() {
         Column({ space: 3 }) {
+          Column().width('100%').height(20)
           Column({ space: 6 }) {
             Text('申忆')
               .fontSize(32)
               .fontWeight(FontWeight.Bold)
               .fontColor(palette(this.isDark).text)
               .margin({ top: 16 })
+          .zIndex(10)
             Text(`沿黄河河南段 · ${this.sites.length} 处文化遗产 · 你的专属文化记忆库`)
               .fontSize(12)
               .fontColor(palette(this.isDark).text2)
@@ -153,6 +155,8 @@ export struct HomeTab {
       .height('100%')
       .align(Alignment.Top)
       .scrollBar(BarState.Off)
+        .fadingEdge(true)
+
     }
     .width('100%')
     .height('100%')

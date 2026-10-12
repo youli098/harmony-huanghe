@@ -450,6 +450,11 @@ export struct MineTab {
             .layoutWeight(1)
 
             Toggle({ type: ToggleType.Switch, isOn: this.isDark })
+              .onClick(() => {
+                const nv = !this.isDark;
+                setDarkMode(nv);
+                this.isDark = nv;
+              })
               .selectedColor(palette(this.isDark).primary)
               .switchPointColor('#FFFFFF')
               .onChange((on: boolean) => {
@@ -460,6 +465,11 @@ export struct MineTab {
           }
           .width('100%')
           .padding(14)
+          .onClick(() => {
+            const nv = !this.isDark;
+            setDarkMode(nv);
+            this.isDark = nv;
+          })
           .borderRadius(RADIUS_LG)
           .backgroundColor(palette(this.isDark).cardFill)
           .backgroundEffect({

@@ -62,13 +62,24 @@ export struct MapWidget {
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
       // 底图：png 自带上下缘 alpha 渐隐（闹钟式模糊渐变，硬切线零容忍）
-      Image(this.isDark ? $r('app.media.map_bg_dark_v10') : $r('app.media.map_bg_v13'))
+      Image(this.isDark ? $r('app.media.map_bg_dark_v11') : $r('app.media.map_bg_v14'))
         .width('100%')
         .aspectRatio(1.34)
         .borderRadius(MAP_RADIUS)
         .objectFit(ImageFit.Cover)
         .shadow({ radius: 14, color: 'rgba(140, 90, 20, 0.18)', offsetX: 0, offsetY: 4 })
 
+      // 割裂线雾：外部渐变层（图内容完整，雾叠在图下缘之上）
+      Column()
+        .width('100%')
+        .height(90)
+        .linearGradient({
+          angle: 180,
+          colors: this.isDark
+            ? [['rgba(43,36,32,0)', 0], ['rgba(43,36,32,0.75)', 0.6], ['rgba(43,36,32,1)', 1]]
+            : [['rgba(252,243,227,0)', 0], ['rgba(252,243,227,0.75)', 0.6], ['rgba(252,243,227,1)', 1]]
+        })
+        .position({ x: 0, y: '92%' })
       // 深夜已用深金 duotone 专用图，压暗罩移除
 
       ForEach(CITY_POINTS, (c: CityPoint) => {
