@@ -1,0 +1,63 @@
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium]stress length : 1
+[Hypium] rootSuite:{"description":"","childSuites":[{"description":"RecommendAlgorithm","childSuites":[],"specs":[{"description":"打分权重序：标签重合(5)>同年代(3)>同城市(2)>同类型(1)>无关(0)","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"推荐结果排除自身与已收藏条目","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"topN 截断生效","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"行为加成生效且封顶4分（收藏再多不淹没站点相似度）","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"推荐理由与打分维度一一对应（可解释推荐）","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"行为命中时理由标注「结合你的收藏与浏览」","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""}],"beforeAll":[],"afterAll":[],"beforeItSpecified":{},"afterItSpecified":{},"beforeEach":[],"beforeEachIt":[],"afterEach":[],"afterEachIt":[],"duration":0,"hookError":null,"isSkip":false,"skipReason":""},{"description":"BackupCodec","childSuites":[],"specs":[{"description":"normalizeFavId 复合键格式 kind:siteId:itemKey","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"旧版收藏条目归一化（id=siteId → 复合键 + title 回退）","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"新版收藏条目幂等（归一化不改字段）","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"缺省字段回填：schemaVersion=1 / 空集合 / 空图谱","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"完整备份包字段保留（收藏/笔记/共建/文档/资料/进度/图谱）","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""}],"beforeAll":[],"afterAll":[],"beforeItSpecified":{},"afterItSpecified":{},"beforeEach":[],"beforeEachIt":[],"afterEach":[],"afterEachIt":[],"duration":0,"hookError":null,"isSkip":false,"skipReason":""},{"description":"ContentAndSearch","childSuites":[],"specs":[{"description":"全部遗址内容字段完整（图文/考古/事件/诗词/文旅/标签/文物）","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"三维度筛选（年代/类型/城市）结果与条件一致","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""},{"description":"关键词检索命中名称；未知关键词零结果","fi":0,"duration":0,"startTime":0,"isExecuted":false,"isSkip":false,"skipReason":"","expectMsg":""}],"beforeAll":[null],"afterAll":[],"beforeItSpecified":{},"afterItSpecified":{},"beforeEach":[],"beforeEachIt":[],"afterEach":[],"afterEachIt":[],"duration":0,"hookError":null,"isSkip":false,"skipReason":""}],"specs":[],"beforeAll":[],"afterAll":[],"beforeItSpecified":{},"afterItSpecified":{},"beforeEach":[],"beforeEachIt":[],"afterEach":[],"afterEachIt":[],"duration":0,"hookError":null,"isSkip":false,"skipReason":""}
+[Hypium][start] start run suites
+[Hypium][suite start]RecommendAlgorithm
+[Hypium]start running case '打分权重序：标签重合(5)>同年代(3)>同城市(2)>同类型(1)>无关(0)'
+[HuangHeMemory] INFO: SiteRepository loaded: 6 sites
+[Hypium][pass]打分权重序：标签重合(5)>同年代(3)>同城市(2)>同类型(1)>无关(0) ; consuming 1ms
+[Hypium]start running case '推荐结果排除自身与已收藏条目'
+[HuangHeMemory] INFO: SiteRepository loaded: 3 sites
+[Hypium][pass]推荐结果排除自身与已收藏条目 ; consuming 0ms
+[Hypium]start running case 'topN 截断生效'
+[HuangHeMemory] INFO: SiteRepository loaded: 4 sites
+[Hypium][pass]topN 截断生效 ; consuming 1ms
+[Hypium]start running case '行为加成生效且封顶4分（收藏再多不淹没站点相似度）'
+[HuangHeMemory] INFO: SiteRepository loaded: 8 sites
+[Hypium][pass]行为加成生效且封顶4分（收藏再多不淹没站点相似度） ; consuming 1ms
+[Hypium]start running case '推荐理由与打分维度一一对应（可解释推荐）'
+[HuangHeMemory] INFO: SiteRepository loaded: 6 sites
+[Hypium][pass]推荐理由与打分维度一一对应（可解释推荐） ; consuming 1ms
+[Hypium]start running case '行为命中时理由标注「结合你的收藏与浏览」'
+[HuangHeMemory] INFO: SiteRepository loaded: 3 sites
+[Hypium][pass]行为命中时理由标注「结合你的收藏与浏览」 ; consuming 0ms
+[suite end] RecommendAlgorithm consuming 4 ms
+[Hypium][suite start]BackupCodec
+[Hypium]start running case 'normalizeFavId 复合键格式 kind:siteId:itemKey'
+[Hypium][pass]normalizeFavId 复合键格式 kind:siteId:itemKey ; consuming 0ms
+[Hypium]start running case '旧版收藏条目归一化（id=siteId → 复合键 + title 回退）'
+[Hypium][pass]旧版收藏条目归一化（id=siteId → 复合键 + title 回退） ; consuming 1ms
+[Hypium]start running case '新版收藏条目幂等（归一化不改字段）'
+[Hypium][pass]新版收藏条目幂等（归一化不改字段） ; consuming 1ms
+[Hypium]start running case '缺省字段回填：schemaVersion=1 / 空集合 / 空图谱'
+[Hypium][pass]缺省字段回填：schemaVersion=1 / 空集合 / 空图谱 ; consuming 1ms
+[Hypium]start running case '完整备份包字段保留（收藏/笔记/共建/文档/资料/进度/图谱）'
+[Hypium][pass]完整备份包字段保留（收藏/笔记/共建/文档/资料/进度/图谱） ; consuming 0ms
+[suite end] BackupCodec consuming 3 ms
+[Hypium][suite start]ContentAndSearch
+[HuangHeMemory] INFO: SiteRepository loaded: 57 sites
+[Hypium]start running case '全部遗址内容字段完整（图文/考古/事件/诗词/文旅/标签/文物）'
+[Hypium][pass]全部遗址内容字段完整（图文/考古/事件/诗词/文旅/标签/文物） ; consuming 1ms
+[Hypium]start running case '三维度筛选（年代/类型/城市）结果与条件一致'
+[Hypium][pass]三维度筛选（年代/类型/城市）结果与条件一致 ; consuming 1ms
+[Hypium]start running case '关键词检索命中名称；未知关键词零结果'
+[Hypium][pass]关键词检索命中名称；未知关键词零结果 ; consuming 2ms
+[suite end] ContentAndSearch consuming 4 ms
+[Hypium]total cases:14;failure 0,error 0,pass 14; consuming 11ms
+[Hypium][end] run suites end
+
+===== hypium 结果（真实引擎执行真实源码）=====
+
+总计: 0 条用例, 通过 0, 失败 0

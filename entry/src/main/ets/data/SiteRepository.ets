@@ -34,17 +34,22 @@ export class SiteRepository {
       const raw: Uint8Array = await ctx.resourceManager.getRawFileContent('sites.json');
       const decoder: util.TextDecoder = util.TextDecoder.create('utf-8');
       const text: string = decoder.decodeToString(raw);
-      const file: SitesFile = JSON.parse(text) as SitesFile;
-      if (file === undefined || file.sites === undefined || file.sites.length === 0) {
-        throw new Error('sites.json 结构无效');
-      }
-      sites = file.sites;
-      loaded = true;
-      logInfo(`SiteRepository loaded: ${sites.length} sites`);
+      SiteRepository.loadFromJson(text);
     } catch (e) {
       logError('load sites.json failed', e as Error);
       throw new Error('预置内容加载失败，请重装应用');
     }
+  }
+
+  /** 从 JSON 文本装载：load 与单元测试共用同一条解析/校验路径 */
+  static loadFromJson(text: string): void {
+    const file: SitesFile = JSON.parse(text) as SitesFile;
+    if (file === undefined || file.sites === undefined || file.sites.length === 0) {
+      throw new Error('sites.json 结构无效');
+    }
+    sites = file.sites;
+    loaded = true;
+    logInfo(`SiteRepository loaded: ${sites.length} sites`);
   }
 
   static isLoaded(): boolean {
