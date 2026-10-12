@@ -42,6 +42,8 @@ export struct SiteDetail {
   @State coeditText: string = '';
   @State coeditEditor: string = '';
   @State recommendations: Site[] = [];
+  /** 本次推荐使用的行为线索（理由行要说明「结合你的收藏与浏览」） */
+  @State recHint: BehaviorHint | null = null;
   @State relatedRelics: SiteRelic[] = [];
   /** 知识节点网络分组（同年代/同城市/同类型） */
   @State graphGroups: GraphGroup[] = [];
@@ -73,6 +75,7 @@ export struct SiteDetail {
     this.myNotes = [];
     this.relatedRelics = [];
     this.recommendations = [];
+    this.recHint = null;
     if (this.siteId.length === 0) {
       this.site = null;
       return;
@@ -322,9 +325,18 @@ export struct SiteDetail {
       });
       const hint: BehaviorHint = { favIds: favIds, viewedIds: viewedIds };
       this.recommendations = SiteRepository.recommend(snapshot, 3, hint);
+      this.recHint = hint;
     } catch (e) {
       // 行为数据不可用时保留纯属性相似度推荐
     }
+  }
+
+  /** 推荐理由行：与打分维度一一对应（可解释推荐，评审展示点） */
+  private recReason(r: Site): string {
+    if (!this.site) {
+      return '';
+    }
+    return SiteRepository.explain(this.site, r, this.recHint !== null ? this.recHint : undefined);
   }
 
   async loadFavState(): Promise<void> {
@@ -1223,37 +1235,17 @@ export struct SiteDetail {
                           .fontWeight(FontWeight.Bold)
                           .fontColor(palette(this.isDark).text)
                           .maxLines(1)
-                        Row({ space: 4 }) {
-                          Text(`${r.era} · ${r.city} · ${r.type}`)
-                            .fontSize(11)
-                            .fontColor(palette(this.isDark).text2)
-                            .layoutWeight(1)
-                          if (this.site && r.era === this.site.era) {
-                            Text('同年代')
-                              .fontSize(9)
-                              .fontColor('#FFFFFF')
-                              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-                              .borderRadius(6)
-                              .backgroundColor('#D97706')
-                          }
-                          if (this.site && r.city === this.site.city) {
-                            Text('同城市')
-                              .fontSize(9)
-                              .fontColor('#FFFFFF')
-                              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-                              .borderRadius(6)
-                              .backgroundColor('#3A93A8')
-                          }
-                          if (this.site && r.type === this.site.type) {
-                            Text('同类型')
-                              .fontSize(9)
-                              .fontColor('#FFFFFF')
-                              .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-                              .borderRadius(6)
-                              .backgroundColor('#7E643C')
-                          }
-                        }
-                        .width('100%')
+                        Text(`${r.era} · ${r.city} · ${r.type}`)
+                          .fontSize(11)
+                          .fontColor(palette(this.isDark).text2)
+                          .width('100%')
+                        // 可解释推荐：理由与打分维度一一对应（同年代/同城市/同类型/共同标签/行为加成）
+                        Text(this.recReason(r))
+                          .fontSize(10)
+                          .fontColor(palette(this.isDark).primaryDeep)
+                          .maxLines(1)
+                          .textOverflow({ overflow: TextOverflow.Ellipsis })
+                          .width('100%')
                       }
                       .alignItems(HorizontalAlign.Start)
                       .layoutWeight(1)
