@@ -13,4 +13,6 @@
 /.workbuddy
 /.worktrees
 /generated-*.png
-/docs/_fix_workspace_xml.pyhs_err*.log
+/docs/_fix_workspace_xml.py
+hs_err*.log
+entry/.preview/
