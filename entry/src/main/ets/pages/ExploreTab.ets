@@ -32,6 +32,11 @@ export struct ExploreTab {
   @State menuOpacity: number = 0;
   @State menuOpenAnim: boolean = false;
   private closeTimer: number = -1;
+  /** 大标题联动收缩（iOS/澎湃式）：下滑标题高度平滑收到 0 淡出，回顶部自然展开 */
+  private static readonly TITLE_H: number = 46;
+  @State titleH: number = ExploreTab.TITLE_H;
+  @State titleOp: number = 1;
+  private scrollCtl: Scroller = new Scroller();
 
   aboutToAppear(): void {
     this.doFilter();
@@ -46,6 +51,14 @@ export struct ExploreTab {
 
   doFilter(): void {
     this.results = SiteRepository.filter(this.selEra, this.selType, this.selCity, this.keyword);
+    // 筛选结果变化时列表回到顶部，标题同步展开
+    this.titleH = ExploreTab.TITLE_H;
+    this.titleOp = 1;
+    try {
+      this.scrollCtl.scrollTo({ xOffset: 0, yOffset: 0 });
+    } catch (e) {
+      // aboutToAppear 阶段列表尚未挂载，忽略
+    }
   }
 
   openDetail(id: string): void {
@@ -280,6 +293,7 @@ export struct ExploreTab {
       .width('100%')
       .height('100%')
       .scrollBar(BarState.Off)
+        .fadingEdge(true)
       .align(Alignment.Top)
     }
     .width(this.popupW)
@@ -294,15 +308,32 @@ export struct ExploreTab {
     .position({ x: this.popupX, y: this.popupY })
   }
 
+  /** 列表滚动 → 大标题联动收缩（连续插值：高度+透明度跟随滚动位移，无跳变） */
+  private onListScroll(): void {
+    const yVp = this.getUIContext().px2vp(this.scrollCtl.currentOffset().yOffset);
+    const h = Math.max(0, ExploreTab.TITLE_H - yVp);
+    this.titleH = h;
+    this.titleOp = h / ExploreTab.TITLE_H;
+  }
+
   build() {
     Stack() {
       AppBackground()
+
       Column({ space: 10 }) {
-        Text('探索文化遗产')
-          .fontSize(20)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(palette(this.isDark).text)
-          .margin({ top: 16 })
+        // 大标题：随列表滚动联动收缩（下滑高度收到 0 淡出，回顶部展开），不再焊死顶部
+        Column() {
+          Text('探索文化遗产')
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(palette(this.isDark).text)
+            .margin({ top: 16 })
+        }
+        .width('100%')
+        .height(this.titleH)
+        .opacity(this.titleOp)
+        .clip(true)
+        .alignItems(HorizontalAlign.Start)
 
         // 关键词检索
         TextInput({ placeholder: '搜索遗址 / 文物 / 关键词…' })
@@ -335,7 +366,7 @@ export struct ExploreTab {
           .fontColor(palette(this.isDark).text2)
 
         // 结果列表
-        Scroll() {
+        Scroll(this.scrollCtl) {
           Column({ space: 3 }) {
             if (this.results.length === 0) {
               Text('没有匹配的遗址，换个筛选条件试试')
@@ -442,8 +473,11 @@ export struct ExploreTab {
         .layoutWeight(1)
         .align(Alignment.Top)
         .scrollBar(BarState.Off)
+        .onScroll(() => {
+          this.onListScroll();
+        })
       }
-      .padding({ left: 16, right: 16 })
+      .padding({ left: 16, right: 16, top: 46 })
       .width('100%')
       .height('100%')
 
@@ -458,6 +492,7 @@ export struct ExploreTab {
           })
         this.menuPanel()
       }
+
     }
     .id('exploreRoot')
     .width('100%')
