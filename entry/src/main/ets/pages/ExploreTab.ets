@@ -309,13 +309,21 @@ export struct ExploreTab {
 
       // 整页单 Scroll：标题/搜索/筛选/结果全部随内容自然滚走（对齐 HomeTab，不做吸顶）
       Scroll(this.scrollCtl) {
-      Column({ space: 10 }) {
-        Text('探索文化遗产')
-          .fontSize(20)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(palette(this.isDark).text)
-          .margin({ top: 16 })
-          .width('100%')
+      Column({ space: 8 }) {
+        // 标题行：计数右对齐合并，砍掉整行「共 N 处」
+        Row() {
+          Text('探索文化遗产')
+            .fontSize(20)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(palette(this.isDark).text)
+            .layoutWeight(1)
+          Text(`共 ${this.results.length} 处`)
+            .fontSize(11)
+            .fontColor(palette(this.isDark).text2)
+        }
+        .width('100%')
+        .margin({ top: 8 })
+        .alignItems(VerticalAlign.Center)
 
         // 关键词检索
         TextInput({ placeholder: '搜索遗址 / 文物 / 关键词…' })
@@ -342,10 +350,6 @@ export struct ExploreTab {
           this.filterTrigger(2, '城市')
         }
         .width('100%')
-
-        Text(`共 ${this.results.length} 处`)
-          .fontSize(11)
-          .fontColor(palette(this.isDark).text2)
 
         // 结果列表
           Column({ space: 3 }) {
@@ -451,11 +455,12 @@ export struct ExploreTab {
           .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
           .width('100%')
         }
-        .padding({ left: 16, right: 16, top: 46 })
+        .padding({ left: 16, right: 16, top: 6 })
         .width('100%')
       }
       .scrollBar(BarState.Off)
       .align(Alignment.Top)
+      .fadingEdge(true)
       .width('100%')
       .height('100%')
 
