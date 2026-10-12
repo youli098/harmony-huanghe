@@ -1,5 +1,6 @@
 import { Site, eraOrder } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
+import { SiteDataSource } from '../data/SiteDataSource';
 import { siteIcon } from '../data/SiteIcon';
 import { MapWidget } from './MapWidget';
 import { Theme, AppBackground, RADIUS_MD, RADIUS_LG, NAV_SAFE_BOTTOM, CONTENT_MAX_WIDTH, palette, glassShadow, glassSheenColors, isDark} from '../theme/Theme';
@@ -13,6 +14,8 @@ export struct HomeTab {
   @StorageProp('themeTick') @Watch('onThemeTick') themeTick: number = 0;
   @State themeRev: number = 0;
   @State sites: Site[] = [];
+  /** 卡片懒加载数据源（List 虚拟化，见 SiteDataSource 注释） */
+  private cardDs: SiteDataSource = new SiteDataSource([]);
 
   onThemeTick(): void {
     this.themeRev += 1;
@@ -20,6 +23,7 @@ export struct HomeTab {
 
   aboutToAppear(): void {
     this.sites = SiteRepository.getAll().slice().sort((a: Site, b: Site) => eraOrder(a.era) - eraOrder(b.era));
+    this.cardDs.update(this.sites);
   }
 
   openDetail(id: string): void {
@@ -36,7 +40,9 @@ export struct HomeTab {
   build() {
     Stack() {
       AppBackground()
-      Scroll() {
+      // List+LazyForEach 虚拟化：57 张毛玻璃卡片只构建可视区±缓存，滚动不再掉帧
+      List({ space: 3 }) {
+        ListItem() {
         Column({ space: 3 }) {
           Column().width('100%').height(20)
           Column({ space: 6 }) {
@@ -60,7 +66,16 @@ export struct HomeTab {
             .fontColor(palette(this.isDark).text)
             .margin({ top: 2 })
 
-          ForEach(this.sites, (s: Site) => {
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16 })
+          .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
+        }
+        .width('100%')
+
+        LazyForEach(this.cardDs, (s: Site) => {
+          ListItem() {
+          Column() {
             Stack() {
               Column({ space: 8 }) {
                 Row({ space: 12 }) {
@@ -145,18 +160,23 @@ export struct HomeTab {
             .onClick(() => {
               this.openDetail(s.id);
             })
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16 })
+          .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
+          }
+          .width('100%')
           }, (s: Site) => s.id)
+
+        // 底部安全区（List 无 padding 属性，用占位项收尾）
+        ListItem() {
+          Column().width('100%').height(NAV_SAFE_BOTTOM)
         }
-        .padding({ left: 16, right: 16, bottom: NAV_SAFE_BOTTOM })
-        .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
-        .width('100%')
       }
       .width('100%')
       .height('100%')
-      .align(Alignment.Top)
       .scrollBar(BarState.Off)
-        .fadingEdge(true)
-
+      .fadingEdge(true)
     }
     .width('100%')
     .height('100%')

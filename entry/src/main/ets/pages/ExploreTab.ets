@@ -1,5 +1,6 @@
 import { Site, ERAS, TYPES, CITIES } from '../model/Site';
 import { SiteRepository } from '../data/SiteRepository';
+import { SiteDataSource } from '../data/SiteDataSource';
 import { siteIcon, typeFill } from '../data/SiteIcon';
 import { componentUtils } from '@kit.ArkUI';
 import {
@@ -21,6 +22,8 @@ export struct ExploreTab {
   @State selType: string = '';
   @State selCity: string = '';
   @State results: Site[] = [];
+  /** 卡片懒加载数据源（List 虚拟化，见 SiteDataSource 注释） */
+  private cardDs: SiteDataSource = new SiteDataSource([]);
   /** 当前展开的下拉：0 年代 / 1 类型 / 2 城市 / -1 全收起 */
   @State openMenu: number = -1;
   /** 玻璃面板位置与宽度（vp，由触发器实测坐标换算） */
@@ -48,6 +51,7 @@ export struct ExploreTab {
 
   doFilter(): void {
     this.results = SiteRepository.filter(this.selEra, this.selType, this.selCity, this.keyword);
+    this.cardDs.update(this.results);
     // 筛选结果变化时整页回到顶部
     try {
       this.scrollCtl.scrollTo({ xOffset: 0, yOffset: 0 });
@@ -307,8 +311,9 @@ export struct ExploreTab {
     Stack() {
       AppBackground()
 
-      // 整页单 Scroll：标题/搜索/筛选/结果全部随内容自然滚走（对齐 HomeTab，不做吸顶）
-      Scroll(this.scrollCtl) {
+      // 整页 List+LazyForEach：标题/搜索/筛选/结果全部随内容自然滚走，卡片懒加载（对齐 HomeTab）
+      List({ scroller: this.scrollCtl, space: 3 }) {
+        ListItem() {
       Column({ space: 8 }) {
         // 标题行：计数右对齐合并，砍掉整行「共 N 处」
         Row() {
@@ -350,17 +355,17 @@ export struct ExploreTab {
           this.filterTrigger(2, '城市')
         }
         .width('100%')
+        }
+        .padding({ left: 16, right: 16, top: 6, bottom: 5 })
+        .width('100%')
+        }
+        .width('100%')
 
-        // 结果列表
-          Column({ space: 3 }) {
-            if (this.results.length === 0) {
-              Text('没有匹配的遗址，换个筛选条件试试')
-                .fontSize(13)
-                .fontColor(palette(this.isDark).text2)
-                .margin({ top: 40 })
-            }
-            ForEach(this.results, (s: Site) => {
-              Row({ space: 12 }) {
+        // 结果列表（懒加载：只构建可视区±缓存卡片）
+        LazyForEach(this.cardDs, (s: Site) => {
+          ListItem() {
+          Column() {
+            Row({ space: 12 }) {
                 // 专属图标：实心渐变填充（配色按遗址类型）+ Q 版标志物
                 Stack({ alignContent: Alignment.Center }) {
                   // 顶部内高光，制造填充块的立体感
@@ -449,17 +454,29 @@ export struct ExploreTab {
               .onClick(() => {
                 this.openDetail(s.id);
               })
-            }, (s: Site) => s.id)
           }
-          .padding({ bottom: NAV_SAFE_BOTTOM })
-          .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
           .width('100%')
+          .padding({ left: 16, right: 16 })
+          .constraintSize({ maxWidth: CONTENT_MAX_WIDTH })
+          }
+          .width('100%')
+        }, (s: Site) => s.id)
+
+        if (this.results.length === 0) {
+          ListItem() {
+            Text('没有匹配的遗址，换个筛选条件试试')
+              .fontSize(13)
+              .fontColor(palette(this.isDark).text2)
+              .margin({ top: 40 })
+          }
         }
-        .padding({ left: 16, right: 16, top: 6 })
-        .width('100%')
+
+        // 底部安全区（List 无 padding 属性，用占位项收尾）
+        ListItem() {
+          Column().width('100%').height(NAV_SAFE_BOTTOM)
+        }
       }
       .scrollBar(BarState.Off)
-      .align(Alignment.Top)
       .fadingEdge(true)
       .width('100%')
       .height('100%')
