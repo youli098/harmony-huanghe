@@ -239,6 +239,7 @@ export struct MineTab {
   /** 图谱总览数据：全部遗址按年代聚类（创新拓展 1 全局视图） */
   graphNodes(): GNode[] {
     const out: GNode[] = [];
+    out.push({ id: 'graph_center', label: '黄河文明', group: '', isHub: true });
     SiteRepository.getAll().forEach((s: Site) => {
       out.push({ id: s.id, label: s.name, group: s.era });
     });

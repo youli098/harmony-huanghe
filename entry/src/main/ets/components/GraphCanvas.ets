@@ -114,27 +114,36 @@ export struct GraphCanvas {
       });
       return out;
     }
-    // cluster：组枢纽 2 列网格 + 组内小圆环绕（无标签时光点间距足够）
-    const cols = 2;
-    const rows = Math.ceil(groups.length / cols);
-    const cellW = w / cols;
-    const cellH = h / Math.max(1, rows);
-    groups.forEach((g: string, gi: number) => {
-      const gx = (gi % cols + 0.5) * cellW;
-      const gy = (Math.floor(gi / cols) + 0.5) * cellH;
-      const color = GROUP_COLORS[gi % GROUP_COLORS.length];
-      // 枢纽 = 组名（虚拟节点，不响应点击）
+    // cluster：中心节点 + 各分组枢纽环绕中心 + 组内卫星绕枢纽
+    const cx: number = w / 2;
+    const cy: number = h / 2;
+    // 中心（图谱主节点，取输入里的 isHub）
+    const centers: GNode[] = this.nodes.filter((n: GNode) => n.isHub);
+    if (centers.length > 0) {
       out.push({
-        id: `hub_${g}`, label: g, color: color,
-        x: gx, y: gy, isHub: true, hx: gx, hy: gy
+        id: centers[0].id, label: centers[0].label, color: GOLD,
+        x: cx, y: cy, isHub: true, hx: cx, hy: cy
+      });
+    }
+    const nG: number = groups.length > 0 ? groups.length : 1;
+    const ringRx: number = w * 0.32;
+    const ringRy: number = h * 0.30;
+    const satR: number = Math.min(w, h) * 0.15;
+    groups.forEach((g: string, gi: number) => {
+      const ga: number = -Math.PI * 3 / 4 + (gi / nG) * Math.PI * 2;
+      const gx: number = cx + ringRx * Math.cos(ga);
+      const gy: number = cy + ringRy * Math.sin(ga);
+      // 分组枢纽 = 组名（虚拟节点，不响应点击），连中心
+      out.push({
+        id: `hub_${g}`, label: g, color: GOLD_DEEP,
+        x: gx, y: gy, isHub: true, hx: cx, hy: cy
       });
       const inGroup = this.nodes.filter((n: GNode) => n.group === g && !n.isHub);
-      const r = Math.min(cellW, cellH) * 0.36;
       inGroup.forEach((n: GNode, i: number) => {
-        const a = (i / Math.max(1, inGroup.length)) * Math.PI * 2 - Math.PI / 2;
+        const a: number = (i / Math.max(1, inGroup.length)) * Math.PI * 2 - Math.PI / 2;
         out.push({
-          id: n.id, label: n.label, color: color,
-          x: gx + r * Math.cos(a), y: gy + r * Math.sin(a),
+          id: n.id, label: n.label, color: GOLD,
+          x: gx + satR * Math.cos(a), y: gy + satR * Math.sin(a),
           isHub: false, hx: gx, hy: gy
         });
       });
@@ -164,8 +173,20 @@ export struct GraphCanvas {
     ctx.clearRect(0, 0, this.w, this.graphH);
     const base: number = this.dark ? 0.60 : 0.42;
     const fade: number = this.dark ? 0.18 : 0.12;
+    // 中心暖金径向柔光（极简金弧的「渐变」来源）
+    const roots: GPos[] = this.pos.filter((p: GPos) => p.isHub && p.x === p.hx && p.y === p.hy);
+    if (roots.length > 0) {
+      const rt: GPos = roots[0];
+      const gr: number = Math.min(this.w, this.graphH) * 0.32;
+      const glow = ctx.createRadialGradient(rt.x, rt.y, 0, rt.x, rt.y, gr);
+      glow.addColorStop(0, this.withAlpha(GOLD, this.dark ? 0.22 : 0.20));
+      glow.addColorStop(1, this.withAlpha(GOLD, 0));
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, this.w, this.graphH);
+    }
     this.pos.forEach((p: GPos) => {
-      if (p.isHub) {
+      // 中心节点自身不画连线（自父跳过）；分组枢纽连中心、卫星连枢纽
+      if (p.x === p.hx && p.y === p.hy) {
         return;
       }
       const dx: number = p.x - p.hx;
@@ -214,9 +235,9 @@ export struct GraphCanvas {
           .height(p.isHub ? 20 : 7)
           if (this.showLabels || p.isHub || p.id === this.selId) {
             Text(p.label)
-              .fontSize(p.isHub ? this.labelSize + 2 : this.labelSize)
-              .fontWeight(p.id === this.selId ? FontWeight.Bold : (p.isHub ? FontWeight.Medium : FontWeight.Regular))
-              .fontColor(p.id === this.selId ? GOLD_TEXT : this.faint())
+              .fontSize((p.isHub && p.x === p.hx && p.y === p.hy) ? this.labelSize + 3 : (p.isHub ? this.labelSize + 2 : this.labelSize))
+              .fontWeight((p.id === this.selId || (p.isHub && p.x === p.hx && p.y === p.hy)) ? FontWeight.Bold : (p.isHub ? FontWeight.Medium : FontWeight.Regular))
+              .fontColor((p.id === this.selId || (p.isHub && p.x === p.hx && p.y === p.hy)) ? GOLD_TEXT : this.faint())
               .maxLines(1)
               .width(p.isHub ? 96 : 76)
               .textAlign(TextAlign.Center)
