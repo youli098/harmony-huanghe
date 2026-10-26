@@ -898,17 +898,21 @@ export struct NotesTab {
             .fontColor(palette(this.isDark).text)
           Blank()
           // 新建笔记
-          Text('＋ 写笔记')
-            .fontSize(13)
-            .fontWeight(FontWeight.Bold)
-            .fontColor('#FFFFFF')
-            .padding({ left: 14, right: 14, top: 8, bottom: 8 })
-            .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
-            .borderRadius(18)
-            .shadow({ radius: 8, color: 'rgba(217, 119, 6, 0.35)', offsetX: 0, offsetY: 3 })
-            .onClick(() => {
-              this.openNew();
-            })
+          Row() {
+            Text('＋ 写笔记')
+              .fontSize(13)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#FFFFFF')
+          }
+          .padding({ left: 14, right: 14, top: 8, bottom: 8 })
+          .borderRadius(18)
+          .clip(true)
+          .backgroundColor('#F59E0B')
+          .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
+          .shadow({ radius: 8, color: 'rgba(217, 119, 6, 0.35)', offsetX: 0, offsetY: 3 })
+          .onClick(() => {
+            this.openNew();
+          })
         }
         .width('100%')
         .margin({ top: 16 })
@@ -1402,19 +1406,24 @@ export struct NotesTab {
             .width('100%')
 
             // 保存
-            Text('保存（自动同步到其他设备）')
-              .fontSize(14)
-              .fontWeight(FontWeight.Bold)
-              .fontColor('#FFFFFF')
-              .textAlign(TextAlign.Center)
-              .width('100%')
-              .padding(12)
-              .borderRadius(RADIUS_MD)
-              .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
-              .opacity(this.editSiteId.length > 0 && this.editText.trim().length > 0 ? 1.0 : 0.45)
-              .onClick(() => {
-                this.saveEdit();
-              })
+            Row() {
+              Text('保存（自动同步到其他设备）')
+                .fontSize(14)
+                .fontWeight(FontWeight.Bold)
+                .fontColor('#FFFFFF')
+                .textAlign(TextAlign.Center)
+                .width('100%')
+            }
+            .width('100%')
+            .padding(12)
+            .borderRadius(RADIUS_MD)
+            .clip(true)
+            .backgroundColor('#F59E0B')
+            .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
+            .opacity(this.editSiteId.length > 0 && this.editText.trim().length > 0 ? 1.0 : 0.45)
+            .onClick(() => {
+              this.saveEdit();
+            })
           }
           .padding(16)
           .borderRadius({ topLeft: 20, topRight: 20 })

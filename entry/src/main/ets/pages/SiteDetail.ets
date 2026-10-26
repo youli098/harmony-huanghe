@@ -1130,18 +1130,23 @@ export struct SiteDetail {
                       this.coeditText = v;
                     })
                   Row({ space: 8 }) {
-                    Text('保存并同步')
-                      .fontSize(12)
-                      .fontWeight(FontWeight.Bold)
-                      .fontColor('#FFFFFF')
-                      .textAlign(TextAlign.Center)
-                      .layoutWeight(1)
-                      .padding(8)
-                      .borderRadius(RADIUS_MD)
-                      .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
-                      .onClick(() => {
-                        this.saveCoEditAction();
-                      })
+                    Row() {
+                      Text('保存并同步')
+                        .fontSize(12)
+                        .fontWeight(FontWeight.Bold)
+                        .fontColor('#FFFFFF')
+                        .textAlign(TextAlign.Center)
+                        .width('100%')
+                    }
+                    .layoutWeight(1)
+                    .padding(8)
+                    .borderRadius(RADIUS_MD)
+                    .clip(true)
+                    .backgroundColor('#F59E0B')
+                    .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
+                    .onClick(() => {
+                      this.saveCoEditAction();
+                    })
                     Text('取消')
                       .fontSize(12)
                       .fontColor(palette(this.isDark).text2)

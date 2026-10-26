@@ -1086,18 +1086,23 @@ export struct MineTab {
               })
 
             // 保存
-            Text('保存（自动同步到其他设备）')
-              .fontSize(14)
-              .fontWeight(FontWeight.Bold)
-              .fontColor('#FFFFFF')
-              .textAlign(TextAlign.Center)
-              .width('100%')
-              .padding(12)
-              .borderRadius(RADIUS_MD)
-              .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
-              .onClick(() => {
-                this.saveProfile();
-              })
+            Row() {
+              Text('保存（自动同步到其他设备）')
+                .fontSize(14)
+                .fontWeight(FontWeight.Bold)
+                .fontColor('#FFFFFF')
+                .textAlign(TextAlign.Center)
+                .width('100%')
+            }
+            .width('100%')
+            .padding(12)
+            .borderRadius(RADIUS_MD)
+            .clip(true)
+            .backgroundColor('#F59E0B')
+            .linearGradient({ angle: 135, colors: [['#F59E0B', 0], ['#D97706', 1]] })
+            .onClick(() => {
+              this.saveProfile();
+            })
           }
           .padding(16)
           .borderRadius({ topLeft: 20, topRight: 20 })
